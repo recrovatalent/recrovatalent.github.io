@@ -497,3 +497,45 @@ function install214(){
 install214();
 window.addEventListener('load',function(){setTimeout(install214,60)});
 })();
+
+/* v217: instant silent tab switching - no entrance-animation replay (ghosting), no scroll jump; visible build label in Settings */
+;(function(){
+var Y={},tmr=null;
+function cur(){try{return page}catch(e){return null}}
+addEventListener('scroll',function(){if(window.__rvBusy)return;var c=cur();if(c)Y[c]=window.scrollY},{passive:true});
+var og=window.go;
+if(typeof og==='function'&&!og.rv217){
+ window.go=function(p){
+  var before=cur(),a=document.getElementById('app');
+  if(before===p){if(window.scrollY>4)window.scrollTo({top:0,behavior:'smooth'});return og.apply(this,arguments)}
+  var target=Y[p]||0;
+  if(a){a.classList.remove('rvpg');a.style.minHeight=document.documentElement.scrollHeight+'px'}
+  var r=og.apply(this,arguments);
+  if(a){
+   window.__rvBusy=1;
+   window.scrollTo(0,target);
+   clearTimeout(tmr);
+   tmr=setTimeout(function(){a.style.minHeight='';window.scrollTo(0,Y[p]||0);window.__rvBusy=0},380);
+  }
+  return r;
+ };
+ window.go.rv217=1;
+}
+function buildLabel(){
+ try{
+  if(document.getElementById('rvbuild'))return;
+  var app=document.getElementById('app');if(!app)return;
+  var card=app.querySelector('.settingslist')||app.querySelector('.card');if(!card)return;
+  var mine=+((document.querySelector('meta[name=rv]')||{}).content||0);
+  var ar=(typeof lang!=='undefined'&&lang==='ar');
+  var d=document.createElement('div');d.id='rvbuild';
+  d.style.cssText='text-align:center;font-size:12px;opacity:.7;margin:16px 0 10px;cursor:pointer;user-select:none';
+  d.textContent=(ar?'الإصدار ':'Version ')+mine;
+  d.onclick=function(){try{window.rvVer()}catch(e){}};
+  app.appendChild(d);
+ }catch(e){}
+}
+var os=window.settings;
+if(typeof os==='function'&&!os.rv217){window.settings=function(){var r=os.apply(this,arguments);setTimeout(buildLabel,80);return r};window.settings.rv217=1}
+setTimeout(buildLabel,1500);
+})();
