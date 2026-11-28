@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>About Us - Recrova Talent</title>
+<meta name="description" content="About Recrova Talent: a jobs and professional network platform founded on 24 November 2026 by founder & CEO Mostafa Ashraf. Connecting Talent. Creating Futures.">
+<link rel="canonical" href="https://recrovatalent.github.io/about.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Recrova Talent"><meta property="og:title" content="About Us - Recrova Talent"><meta property="og:description" content="About Recrova Talent: a jobs and professional network founded on 24 November 2026 by founder & CEO Mostafa Ashraf."><meta property="og:url" content="https://recrovatalent.github.io/about.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Recrova Talent","alternateName":["Recrova","ريكروفا","ريكروفا تالنت"],"url":"https://recrovatalent.github.io/","logo":{"@type":"ImageObject","url":"https://wfznzvctfxddafsiycwv.supabase.co/storage/v1/object/public/recrova-images/brand/1-logo-r-512.png","width":512,"height":512},"foundingDate":"2026-11-24","founder":{"@type":"Person","name":"Mostafa Ashraf","jobTitle":"Founder & CEO"},"description":"Recrova Talent is a jobs and professional network platform. Connecting Talent. Creating Futures."}</script>
+<style>
+:root{--bg:#f6f3ff;--card:#fff;--tx:#12104F;--mu:#6b6890;--bd:#e7e3f0;--pr:#5B2DE8}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0b22;--card:#1a1740;--tx:#ecebff;--mu:#a9a6d0;--bd:#2f2b63;--pr:#a78bfa}}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--tx);line-height:1.65}
+header{background:linear-gradient(110deg,#0F0B4A,#21136a);padding:14px 20px;display:flex;align-items:center;justify-content:space-between}header a.lg{color:#fff;text-decoration:none;font-weight:700;font-size:20px}header span{color:#c9b2ff;font-weight:400}
+.lb{background:#fff;color:#4a21c9;border:0;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
+main{max-width:760px;margin:22px auto;padding:0 16px 48px}h1{font-size:28px;margin:8px 0 4px}h2{font-size:19px;margin:0 0 6px}
+.sub{color:var(--mu);margin:0 0 18px}.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 20px;margin:0 0 12px}
+a{color:var(--pr)}.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.facts{grid-template-columns:1fr}}
+.fact{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}.fact small{display:block;color:var(--mu)}.fact b{font-size:16px}
+footer{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;text-align:center;color:var(--mu);font-size:13px;padding:14px 16px 34px}footer div{flex-basis:100%}.bk{display:inline-block;margin:0 0 12px;font-weight:600;text-decoration:none}
+.btn{display:inline-block;background:var(--pr);color:#fff;border-radius:999px;padding:12px 22px;font-weight:700;font-size:15px;text-decoration:none}
+</style></head><body>
+<header><a class="lg" href="/">Recrova <span>Talent</span></a><button class="lb" id="lb" onclick="tg()">العربية</button></header>
+<main id="m"></main>
+<footer id="ft"></footer>
+<script>
+var L=localStorage.lang==='ar'?'ar':'en';
+var X={
+en:{h:'About Us',s:'Recrova Talent - Connecting Talent. Creating Futures.',
+what:'What is Recrova Talent?',whatb:'Recrova Talent is a jobs and professional network platform. It brings people and companies together in one place: build your professional profile, grow your network, follow companies, find jobs and apply, or post jobs and hire the right people. It is free to use, on the web and as an Android app.',
+facts:[['Platform','Recrova Talent'],['Founder & CEO','Mostafa Ashraf'],['Founded','24 November 2026'],['Website','recrovatalent.github.io']],
+visit:'Visit Recrova Talent',home:'Back to Recrova Talent',pv:'Privacy Policy',help:'Help Center',ab:'About Us'},
+ar:{h:'من نحن',s:'Recrova Talent - نصل المواهب. نصنع المستقبل.',
+what:'ما هي Recrova Talent؟',whatb:'Recrova Talent منصة توظيف وشبكة مهنية. تجمع الأشخاص والشركات في مكان واحد: أنشئ ملفك المهني، وسّع شبكتك، تابع الشركات، ابحث عن الوظائف وقدّم عليها، أو انشر الوظائف ووظّف الأشخاص المناسبين. المنصة مجانية، على الويب وكتطبيق أندرويد.',
+facts:[['المنصة','Recrova Talent'],['المؤسس والرئيس التنفيذي','مصطفى أشرف (Mostafa Ashraf)'],['تاريخ التأسيس','24 نوفمبر 2026'],['الموقع','recrovatalent.github.io']],
+visit:'زيارة Recrova Talent',home:'العودة إلى Recrova Talent',pv:'سياسة الخصوصية',help:'مركز المساعدة',ab:'من نحن'}};
+function tg(){L=L==='ar'?'en':'ar';localStorage.lang=L;draw()}
+function draw(){var x=X[L];document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';document.getElementById('lb').textContent=L==='ar'?'English':'العربية';
+document.title=x.h+' - Recrova Talent';
+var o='<a class="bk" href="/">'+(L==='ar'?'→ ':'← ')+x.home+'</a><h1>'+x.h+'</h1><p class="sub">'+x.s+'</p>';
+o+='<div class="card"><h2>'+x.what+'</h2><p>'+x.whatb+'</p></div>';
+o+='<div class="card"><div class="facts">'+x.facts.map(function(f){return '<div class="fact"><small>'+f[0]+'</small><b>'+f[1]+'</b></div>'}).join('')+'</div></div>';
+o+='<p style="text-align:center;margin:18px 0"><a class="btn" href="https://recrovatalent.github.io/">'+x.visit+'</a></p>';
+document.getElementById('m').innerHTML=o;
+document.getElementById('ft').innerHTML='<a href="privacy.html">'+x.pv+'</a><a href="terms.html">'+(L==='ar'?'شروط الاستخدام':'Terms of Use')+'</a><a href="help.html">'+x.help+'</a><a href="#">'+x.ab+'</a><div>© 2026 Recrova Talent</div>'}
+draw();
+</script></body></html>
