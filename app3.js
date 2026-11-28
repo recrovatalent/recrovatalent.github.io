@@ -786,8 +786,8 @@ async function gate(){
  try{
   if(shown||typeof sb==='undefined')return;
   var s=await sb.auth.getSession();var u=s&&s.data&&s.data.session&&s.data.session.user;if(!u)return;
-  var r=await sb.from('profiles').select('suspended').eq('id',u.id).maybeSingle();
-  if(!r.data||!r.data.suspended)return;
+  var r=await sb.rpc('my_suspended');
+  if(r.data!==true)return;
   shown=true;
   var o=document.createElement('div');o.id='rvsusp';
   o.style.cssText='position:fixed;inset:0;z-index:99999;background:#f4f1fb;color:#1f1535;display:flex;align-items:center;justify-content:center;padding:28px;text-align:center;direction:'+(ar()?'rtl':'ltr');
