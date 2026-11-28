@@ -498,11 +498,21 @@ install214();
 window.addEventListener('load',function(){setTimeout(install214,60)});
 })();
 
-/* v217: instant silent tab switching - no entrance-animation replay (ghosting), no scroll jump; visible build label in Settings */
+/* v217/v220: instant silent tab switching - no entrance-animation replay (ghosting), scroll restored in the same frame and held until the page is tall enough; visible build label */
 ;(function(){
-var Y={},tmr=null;
+var Y={},iv=null;
 function cur(){try{return page}catch(e){return null}}
 addEventListener('scroll',function(){if(window.__rvBusy)return;var c=cur();if(c)Y[c]=window.scrollY},{passive:true});
+function settle(target){
+ var n=0;clearInterval(iv);
+ iv=setInterval(function(){
+  n++;
+  var max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+  var y=Math.min(target,max);
+  if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);
+  if((max>=target&&Math.abs(window.scrollY-target)<2)||n>26){clearInterval(iv);window.__rvBusy=0}
+ },60);
+}
 var og=window.go;
 if(typeof og==='function'&&!og.rv217){
  window.go=function(p){
@@ -513,9 +523,10 @@ if(typeof og==='function'&&!og.rv217){
   var r=og.apply(this,arguments);
   if(a){
    window.__rvBusy=1;
-   window.scrollTo(0,target);
-   clearTimeout(tmr);
-   tmr=setTimeout(function(){a.style.minHeight='';window.scrollTo(0,Y[p]||0);window.__rvBusy=0},380);
+   var max0=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+   window.scrollTo(0,Math.min(target,max0));
+   settle(target);
+   setTimeout(function(){a.style.minHeight=''},1200);
   }
   return r;
  };
@@ -551,5 +562,5 @@ var of=window.forgotFlow;
 if(typeof of==='function'&&!of.rv219){window.forgotFlow=function(email){var r=of.apply(this,arguments);try{if(email){var f=document.getElementById('fpem');if(f&&!f.value)f.value=email}}catch(e){}return r};window.forgotFlow.rv219=1}
 var os=window.settings;
 if(typeof os==='function'&&!os.rv217){window.settings=function(){var r=os.apply(this,arguments);setTimeout(function(){buildLabel();addForgot()},80);return r};window.settings.rv217=1}
-setTimeout(buildLabel,1500);
+setTimeout(function(){buildLabel();addForgot()},1500);
 })();
