@@ -738,3 +738,42 @@ function chk(){
 setTimeout(chk,2500);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
 })();
+
+/* v225: Settings "Version & updates" section: current version, check, update-now (clear caches + reload), last checked */
+;(function(){
+function ar(){return typeof lang!=='undefined'&&lang==='ar'}
+function mine(){return parseInt((document.querySelector('meta[name=rv]')||{}).content,10)||0}
+function fmt(d){var h=d.getHours(),m=('0'+d.getMinutes()).slice(-2),p=h>=12?(ar()?'م':'PM'):(ar()?'ص':'AM');h=h%12||12;return h+':'+m+' '+p}
+function apply(){
+ var done=function(){location.reload()};
+ try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister()}catch(e){}})}).catch(function(){})}catch(e){}
+ try{caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(done,done)}catch(e){done()}
+}
+function check(box,manual){
+ var st=box.querySelector('#rvvst'),lc=box.querySelector('#rvvlc'),bt=box.querySelector('#rvvbtn');
+ st.textContent=ar()?'جارٍ التحقق...':'Checking...';
+ fetch('/index.html?vc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+  var m=t.match(/name="rv"\s+content="(\d+)"/);if(!m)throw 0;
+  var live=parseInt(m[1],10);window.__rvLast=new Date();
+  lc.textContent=(ar()?'آخر تحقق: ':'Last checked: ')+fmt(window.__rvLast);
+  if(live>mine()){st.textContent=(ar()?'تحديث متاح (الإصدار ':'Update available (version ')+live+')';st.style.color='#b45309';bt.textContent=ar()?'تحديث الآن':'Update now';bt.style.display='block';bt.onclick=apply}
+  else{st.textContent=ar()?'أنت على أحدث إصدار':'You are up to date';st.style.color='#15803d';bt.style.display='none'}
+ }).catch(function(){st.textContent=ar()?'تعذر التحقق، تأكد من الاتصال':'Could not check, check your connection';lc.textContent=''});
+}
+function mount(){
+ try{
+  var app=document.getElementById('app');if(!app||document.getElementById('rvvbox'))return;
+  var old=document.getElementById('rvbuild');if(!old)return;
+  var box=document.createElement('div');box.id='rvvbox';box.className='card';box.style.cssText='margin:14px 0;text-align:center';
+  box.innerHTML='<div style="font-weight:700;margin-bottom:6px"></div><div id="rvvcur" style="font-size:14px"></div><div id="rvvst" style="font-size:14px;margin-top:6px;font-weight:600"></div><div id="rvvlc" style="font-size:12px;opacity:.7;margin-top:4px"></div><button type="button" id="rvvbtn" class="btn" style="display:none;width:100%;margin-top:10px"></button><button type="button" id="rvvchk" class="btn o" style="width:100%;margin-top:8px"></button>';
+  box.firstChild.textContent=ar()?'الإصدار والتحديثات':'Version & updates';
+  box.querySelector('#rvvcur').textContent=(ar()?'الإصدار الحالي: ':'Current version: ')+mine();
+  box.querySelector('#rvvchk').textContent=ar()?'التحقق من التحديثات':'Check for updates';
+  box.querySelector('#rvvchk').onclick=function(){check(box,1)};
+  old.replaceWith(box);
+  var d=document.getElementById('rvdiag');if(d)box.appendChild(d);
+  check(box);
+ }catch(e){}
+}
+setInterval(mount,1000);
+})();
