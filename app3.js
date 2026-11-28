@@ -431,3 +431,42 @@ function wrapGo(){
 wrapGo();
 window.addEventListener('load',function(){setTimeout(wrapGo,50)});
 })();
+
+/* v210: "New posts" pill on the feed (60s check, tap to load) */
+;(function(){
+function AR(){return typeof lang!=='undefined'&&lang==='ar'}
+var st=document.createElement('style');st.textContent='#rvnewpill{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9000;background:#5b2de8;color:#fff;border:0;border-radius:999px;padding:9px 20px;font:inherit;font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;display:none}#rvnewpill.show{display:block}';document.head.appendChild(st);
+var pill=document.createElement('button');pill.id='rvnewpill';pill.type='button';document.body.appendChild(pill);
+function pillText(){pill.textContent=AR()?'منشورات جديدة':'New posts'}
+pillText();
+pill.onclick=async function(){
+ pill.classList.remove('show');
+ window.scrollTo({top:0,behavior:'smooth'});
+ try{if(typeof loadPosts==='function')await loadPosts()}catch(e){}
+ try{var r=await sb.from('posts').select('created_at').is('archived_at',null).order('created_at',{ascending:false}).limit(1);window.__feedTop=(r.data&&r.data[0]&&r.data[0].created_at)||null}catch(e){}
+};
+function markTop(){
+ setTimeout(async function(){
+  try{var r=await sb.from('posts').select('created_at').is('archived_at',null).order('created_at',{ascending:false}).limit(1);window.__feedTop=(r.data&&r.data[0]&&r.data[0].created_at)||null}catch(e){}
+ },800);
+}
+function wrapLP(){
+ var o=window.loadPosts;
+ if(typeof o!=='function'||o.rv210)return;
+ window.loadPosts=async function(){var r=await o.apply(this,arguments);pill.classList.remove('show');markTop();return r};
+ window.loadPosts.rv210=1;
+}
+wrapLP();window.addEventListener('load',function(){setTimeout(wrapLP,400)});
+setInterval(async function(){
+ try{
+  if(typeof page==='undefined'||page!=='feed'){pill.classList.remove('show');return}
+  if(typeof me==='undefined'||!me)return;
+  if(!document.getElementById('posts'))return;
+  if(document.hidden)return;
+  if(!window.__feedTop){markTop();return}
+  var r=await sb.from('posts').select('created_at').is('archived_at',null).order('created_at',{ascending:false}).limit(1);
+  var newest=(r.data&&r.data[0]&&r.data[0].created_at)||null;
+  if(newest&&window.__feedTop&&newest>window.__feedTop){pillText();pill.classList.add('show')}
+ }catch(e){}
+},60000);
+})();
