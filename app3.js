@@ -629,3 +629,48 @@ try{
  setTimeout(function(){document.body.classList.remove('rvskel');clearInterval(iv)},8000);
 }catch(e){}
 })();
+
+/* v223: password recovery that never asks for an email when we already know the account */
+;(function(){
+var E=function(id){return document.getElementById(id)};
+function isAr(){try{return lang==='ar'}catch(e){return false}}
+function tx(en,a){return isAr()?a:en}
+function mask(em){try{var p=String(em).split('@');if(p.length!==2)return String(em);var n=p[0];return (n[0]||'')+'***@'+p[1]}catch(e){return String(em)}}
+function shell(inner){var app=E('app');if(app)app.innerHTML='<div class="card auth fpflow">'+inner+'</div>'}
+function msg(c,t){var m=E('fpmsg');if(m){m.className=c;m.textContent=t}}
+function codeScreen(em,note){
+ shell('<h2>'+tx('Enter the code','أدخل الرمز')+'</h2><p class="help">'+tx('We sent a code to ','أرسلنا رمزاً إلى ')+'<b dir="ltr">'+mask(em).replace(/</g,'')+'</b>. '+tx('Check your inbox and spam.','تحقق من الوارد والرسائل المزعجة.')+(note?'<br>'+note:'')+'</p><label for="fpcode">'+tx('Code from email','الرمز من البريد')+'</label><input id="fpcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" style="letter-spacing:6px;font-size:20px;text-align:center"><button class="btn authbtn" id="fpver" type="button">'+tx('Verify code','تأكيد الرمز')+'</button><div id="fpmsg" role="status" style="margin-top:12px;font-size:14px"></div><p class="fprow" style="text-align:center;margin:16px 0 0;font-size:14px"><a href="#" id="fpagain">'+tx('Send a new code','إرسال رمز جديد')+'</a> &middot; <a href="#" id="fpback">'+tx('Back','رجوع')+'</a></p>');
+ E('fpback').onclick=function(ev){ev.preventDefault();try{if(typeof settings==='function'&&me)settings(1);else render()}catch(e){render()}};
+ E('fpagain').onclick=async function(ev){ev.preventDefault();try{await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});msg('ok',tx('A new code was sent.','تم إرسال رمز جديد.'))}catch(e){msg('ok',tx('A new code was sent.','تم إرسال رمز جديد.'))}};
+ E('fpcode').onkeydown=function(ev){if(ev.key==='Enter')E('fpver').click()};
+ E('fpver').onclick=async function(){
+  var c=(E('fpcode').value||'').replace(/\s/g,'');
+  if(c.length<6){msg('err',tx('Enter the code from the email.','اكتب الرمز من البريد.'));return}
+  var b=E('fpver');b.disabled=true;
+  try{recovering=true}catch(e){}
+  var r=await sb.auth.verifyOtp({email:em,token:c,type:'recovery'});
+  b.disabled=false;
+  if(r.error){try{recovering=false}catch(e){}msg('err',tx('That code is wrong or expired. Try again or send a new code.','الرمز خاطئ أو منتهي. حاول مجدداً أو أرسل رمزاً جديداً.'));return}
+  try{recoveryView()}catch(e){location.reload()}
+ };
+ var f=E('fpcode');if(f)setTimeout(function(){try{f.focus()}catch(e){}},250);
+}
+async function sendThenCode(em,note){
+ shell('<h2>'+tx('Sending a code','جارٍ إرسال الرمز')+'</h2><p class="help">'+tx('To ','إلى ')+'<b dir="ltr">'+mask(em).replace(/</g,'')+'</b>…</p>');
+ try{await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname})}catch(e){}
+ codeScreen(em,note||'');
+}
+window.forgotFlow=function(email){
+ if(email){return sendThenCode(email)}
+ shell('<h2>'+tx('Recover your account','استعادة حسابك')+'</h2><p class="help">'+tx('Enter the email of your account. We will send a code to it.','اكتب بريد حسابك وسنرسل إليه رمزًا.')+'</p><label for="fpem">'+tx('Email','البريد الإلكتروني')+'</label><input id="fpem" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"><button class="btn authbtn" id="fpsend" type="button">'+tx('Send code','إرسال الرمز')+'</button><div id="fpmsg" role="status" style="margin-top:12px;font-size:14px"></div><p class="fprow" style="text-align:center;margin:16px 0 0;font-size:14px"><a href="#" id="fpback">'+tx('Back to login','العودة لتسجيل الدخول')+'</a></p>');
+ var e0=E('em');if(e0&&e0.value)E('fpem').value=e0.value.trim();
+ E('fpback').onclick=function(ev){ev.preventDefault();try{render()}catch(e){}};
+ E('fpem').onkeydown=function(ev){if(ev.key==='Enter')E('fpsend').click()};
+ E('fpsend').onclick=function(){
+  var em=(E('fpem').value||'').trim().toLowerCase();
+  if(!em||em.indexOf('@')<1){msg('err',tx('Enter a valid email.','اكتب بريدًا صحيحًا.'));return}
+  sendThenCode(em,'');
+ };
+};
+window.forgotFlow.rv223=1;
+})();
