@@ -415,7 +415,7 @@ setInterval(fixMenu,400);
 var TABS={feed:1,jobs:1,network:1,alerts:1};
 var C={},Y={};
 function curPage(){try{return (typeof page!=='undefined')?page:null}catch(e){return null}}
-function restoreTo(y){var n=0;var iv=setInterval(function(){n++;window.scrollTo(0,y);if(document.documentElement.scrollHeight>=y+window.innerHeight||n>20){window.scrollTo(0,y);clearInterval(iv)}},80)}
+function restoreTo(y){var n=0;var iv=setInterval(function(){n++;window.scrollTo(0,y);if(n>14&&(document.documentElement.scrollHeight>=y+window.innerHeight||n>24)){window.scrollTo(0,y);clearInterval(iv)}},80)}
 function wrapGo(){
  var og=window.go;
  if(typeof og!=='function'||og.rv211)return;
