@@ -410,28 +410,31 @@ function fixMenu(){
 setInterval(fixMenu,400);
 })();
 
-/* v209: tap active bottom tab = smooth scroll to top; cross-tab nav starts at top */
+/* v209b: LinkedIn tab behavior - active tab tap scrolls to top + refresh; switching tabs restores exact scroll/state */
 ;(function(){
 var TABS={feed:1,jobs:1,network:1,profile:1,msgs:1,post:1,alerts:1};
+var Y={};
+function restoreTo(y){var n=0;var iv=setInterval(function(){n++;window.scrollTo(0,y);if(document.documentElement.scrollHeight>=y+window.innerHeight||n>20){window.scrollTo(0,y);clearInterval(iv)}},120)}
 function wrapGo(){
  var og=window.go;
- if(typeof og!=='function'||og.rv209)return;
+ if(typeof og!=='function'||og.rv209b)return;
  window.go=function(p){
-  var same=false;
-  try{same=(typeof page!=='undefined'&&page===p)}catch(e){}
-  if(same&&TABS[p]){
-   if(window.scrollY>10){window.scrollTo({top:0,behavior:'smooth'});return}
-  }
+  var cur=null;try{cur=(typeof page!=='undefined')?page:null}catch(e){}
+  var same=cur===p;
+  if(same&&TABS[p]&&window.scrollY>10){window.scrollTo({top:0,behavior:'smooth'});return}
+  if(cur&&TABS[cur]&&!same)Y[cur]=window.scrollY;
   var r=og.apply(this,arguments);
-  if(!same)window.scrollTo(0,0);
+  if(!same){
+   var y=Y[p];
+   if(y&&y>10)restoreTo(y);else window.scrollTo(0,0);
+  }
   return r;
  };
- window.go.rv209=1;
+ window.go.rv209b=1;
 }
 wrapGo();
 window.addEventListener('load',function(){setTimeout(wrapGo,50)});
 })();
-
 /* v210: "New posts" pill on the feed (60s check, tap to load) */
 ;(function(){
 function AR(){return typeof lang!=='undefined'&&lang==='ar'}
