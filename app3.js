@@ -410,27 +410,35 @@ function fixMenu(){
 setInterval(fixMenu,400);
 })();
 
-/* v209b: LinkedIn tab behavior - active tab tap scrolls to top + refresh; switching tabs restores exact scroll/state */
+/* v211: keep-alive tabs - switching tabs restores the cached DOM + exact scroll instantly (no refetch, no re-render); tapping the active tab scrolls to top and refreshes; pull-to-refresh and the new-posts pill are the other refresh paths */
 ;(function(){
-var TABS={feed:1,jobs:1,network:1,profile:1,msgs:1,post:1,alerts:1};
-var Y={};
-function restoreTo(y){var n=0;var iv=setInterval(function(){n++;window.scrollTo(0,y);if(document.documentElement.scrollHeight>=y+window.innerHeight||n>20){window.scrollTo(0,y);clearInterval(iv)}},120)}
+var TABS={feed:1,jobs:1,network:1,alerts:1};
+var C={},Y={};
+function curPage(){try{return (typeof page!=='undefined')?page:null}catch(e){return null}}
+function restoreTo(y){var n=0;var iv=setInterval(function(){n++;window.scrollTo(0,y);if(document.documentElement.scrollHeight>=y+window.innerHeight||n>20){window.scrollTo(0,y);clearInterval(iv)}},80)}
 function wrapGo(){
  var og=window.go;
- if(typeof og!=='function'||og.rv209b)return;
+ if(typeof og!=='function'||og.rv211)return;
  window.go=function(p){
-  var cur=null;try{cur=(typeof page!=='undefined')?page:null}catch(e){}
+  var cur=curPage();
   var same=cur===p;
-  if(same&&TABS[p]&&window.scrollY>10){window.scrollTo({top:0,behavior:'smooth'});return}
-  if(cur&&TABS[cur]&&!same)Y[cur]=window.scrollY;
-  var r=og.apply(this,arguments);
-  if(!same){
-   var y=Y[p];
-   if(y&&y>10)restoreTo(y);else window.scrollTo(0,0);
+  if(same){if(TABS[p]&&window.scrollY>10)window.scrollTo({top:0,behavior:'smooth'});return og.apply(this,arguments)}
+  var app=document.getElementById('app');
+  if(!app)return og.apply(this,arguments);
+  if(cur&&TABS[cur]){var box=C[cur]||(C[cur]=document.createElement('div'));while(app.firstChild)box.appendChild(app.firstChild);Y[cur]=window.scrollY}
+  if(TABS[p]&&C[p]&&C[p].firstChild){
+   while(C[p].firstChild)app.appendChild(C[p].firstChild);
+   C[p]=null;
+   try{window.onlySaved=false;page=p;viewId=null;history.replaceState(null,"",location.pathname)}catch(e){}
+   try{document.querySelectorAll('nav#nav button[data-p]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-p')===p)})}catch(e){}
+   var y=Y[p]||0;if(y>10)restoreTo(y);else window.scrollTo(0,0);
+   return;
   }
+  var r=og.apply(this,arguments);
+  var y2=Y[p];if(y2&&y2>10)restoreTo(y2);else window.scrollTo(0,0);
   return r;
  };
- window.go.rv209b=1;
+ window.go.rv211=1;
 }
 wrapGo();
 window.addEventListener('load',function(){setTimeout(wrapGo,50)});
