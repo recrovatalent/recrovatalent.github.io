@@ -694,7 +694,8 @@ try{
 }catch(e){}
 function mount(){
  try{
-  var v=document.getElementById('rvbuild');if(!v||document.getElementById('rvdiag'))return;
+  var v=document.getElementById('rvvbox');if(!v||document.getElementById('rvdiag'))return;
+  if(!(typeof me!=='undefined'&&me&&me.id==='95ab8503-f329-4731-ade5-73e034d6b6a0'))return;
   var ar=(typeof lang!=='undefined'&&lang==='ar');
   var b=document.createElement('button');b.id='rvdiag';b.type='button';b.className='btn o';b.style.cssText='display:block;margin:6px auto;font-size:12px;padding:6px 12px';
   b.textContent=ar?'تقرير التشخيص':'Diagnostics';
@@ -767,7 +768,7 @@ function mount(){
  try{
   var app=document.getElementById('app');if(!app||document.getElementById('rvvbox'))return;
   var old=document.getElementById('rvbuild');if(!old)return;
-  if(!isApp()){old.onclick=null;old.style.cursor='default';return}
+  if(!isApp()){old.remove();return}
   var box=document.createElement('div');box.id='rvvbox';box.className='card';box.style.cssText='margin:14px 0;text-align:center';
   box.innerHTML='<div style="font-weight:700;margin-bottom:6px"></div><div id="rvvcur" style="font-size:14px"></div><div id="rvvst" style="font-size:14px;margin-top:6px;font-weight:600"></div><div id="rvvlc" style="font-size:12px;opacity:.7;margin-top:4px"></div><button type="button" id="rvvbtn" class="btn" style="display:none;width:100%;margin-top:10px"></button><button type="button" id="rvvchk" class="btn o" style="width:100%;margin-top:8px"></button>';
   box.firstChild.textContent=ar()?'الإصدار والتحديثات':'Version & updates';
