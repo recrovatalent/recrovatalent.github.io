@@ -535,7 +535,21 @@ function buildLabel(){
   app.appendChild(d);
  }catch(e){}
 }
+function addForgot(){
+ try{
+  var cur=document.getElementById('scurrent');if(!cur)return;
+  var box=cur.parentNode;if(!box||box.querySelector('.rvforgot'))return;
+  var ar=(typeof lang!=='undefined'&&lang==='ar');
+  var b=document.createElement('button');b.type='button';b.className='btn o rvforgot';
+  b.style.cssText='width:100%;margin-top:12px';
+  b.textContent=ar?'نسيت كلمة المرور؟ أرسل رمزاً إلى بريدي':'Forgot password? Send a code to my email';
+  b.onclick=function(){try{window.forgotFlow((typeof me!=='undefined'&&me&&me.email)||'')}catch(e){}};
+  box.appendChild(b);
+ }catch(e){}
+}
+var of=window.forgotFlow;
+if(typeof of==='function'&&!of.rv219){window.forgotFlow=function(email){var r=of.apply(this,arguments);try{if(email){var f=document.getElementById('fpem');if(f&&!f.value)f.value=email}}catch(e){}return r};window.forgotFlow.rv219=1}
 var os=window.settings;
-if(typeof os==='function'&&!os.rv217){window.settings=function(){var r=os.apply(this,arguments);setTimeout(buildLabel,80);return r};window.settings.rv217=1}
+if(typeof os==='function'&&!os.rv217){window.settings=function(){var r=os.apply(this,arguments);setTimeout(function(){buildLabel();addForgot()},80);return r};window.settings.rv217=1}
 setTimeout(buildLabel,1500);
 })();
