@@ -160,7 +160,7 @@ window.rvPop=function(anchor,items){
 ;(function(){
 function evBtn(sel,id){var b=null;var ev=window.event;if(ev&&ev.target&&ev.target.closest)b=ev.target.closest('button');return b||document.querySelector(sel)}
 window.chatMenu=async function(id){
- var btn=evBtn('.dmmore',id);var ar=AR();
+ var btn=evBtn('.dmmore',id);var ar=(typeof lang!=="undefined"&&lang==="ar");
  var r=await Promise.all([sb.from('user_blocks').select('blocked_id').eq('blocker_id',me.id).eq('blocked_id',id),sb.from('user_mutes').select('muted_id').eq('muter_id',me.id).eq('muted_id',id)]);
  var blocked=!!(r[0].data&&r[0].data.length),muted=!!(r[1].data&&r[1].data.length);
  var items=[];
@@ -173,7 +173,7 @@ window.chatMenu=async function(id){
  rvPop(btn||document.body,items);
 };
 window.userMenu=async function(id){
- var btn=evBtn('button[onclick^="userMenu"]',id);var ar=AR();
+ var btn=evBtn('button[onclick^="userMenu"]',id);var ar=(typeof lang!=="undefined"&&lang==="ar");
  var items=[];
  items.push([ar?'نسخ رابط الملف الشخصي':'Copy profile link',async function(){var u=location.origin+location.pathname+'?profile='+id;try{await navigator.clipboard.writeText(u);alert(ar?'تم نسخ الرابط':'Link copied')}catch(e){rvPrompt(ar?'رابط الملف':'Profile link',u)}}]);
  if(id!==me.id){
