@@ -190,6 +190,7 @@ window.userMenu=async function(id){
 
 /* v204: owner Reports screen (unified reports list with snapshots + actions) */
 ;(function(){
+var OWNER="95ab8503-f329-4731-ade5-73e034d6b6a0";
 function AR2(){return (typeof lang!=='undefined'&&lang==='ar')}
 var REASONS={spam:['سبام أو محتوى مضلل','Spam or misleading'],fake:['حساب مزيف','Fake account'],scam:['احتيال أو طلب أموال','Scam or asks for money'],abuse:['محتوى مسيء','Abusive or inappropriate'],other:['سبب آخر','Other']};
 var TYPES={post:['منشور','Post'],job:['وظيفة','Job'],account:['حساب','Account'],message:['رسالة','Message'],photo:['صورة','Photo']};
