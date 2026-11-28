@@ -226,3 +226,45 @@ window.rvRepAct=async function(id,st){var r=await sb.rpc('set_report_status',{ri
 window.rvRepRemove=async function(id){var ar=AR2();if(!await rvConfirm(ar?'حذف المحتوى المبلغ عنه نهائياً؟':'Remove the reported content permanently?'))return;var r=await sb.rpc('admin_remove_reported',{rid:id});if(r.error)alert(r.error.message);else rvReports()};
 ;(function wrap2(){var os=window.settings;if(typeof os!=='function'||os.rv204)return;window.settings=function(section){var ar=AR2();if(section===13){rvReports();return}var r=os.apply(this,arguments);setTimeout(function(){if(me&&me.id===OWNER){var b12=document.querySelector('#app button[onclick="settings(12)"]');if(b12&&!document.querySelector('#app button[onclick="settings(13)"]')){var b=document.createElement('button');b.setAttribute('onclick','settings(13)');b.innerHTML=(ar?'البلاغات':'Reports')+' <span style="float:inline-end">›</span>';b12.insertAdjacentElement('afterend',b)}}},140);return r};window.settings.rv204=1})();
 })();
+
+/* v206: owner analytics dashboard (counts only, SVG charts, no libs) */
+;(function(){
+var OWNER2='95ab8503-f329-4731-ade5-73e034d6b6a0';
+function AR3(){return (typeof lang!=='undefined'&&lang==='ar')}
+function rvChart(series,w,h){
+ var max=Math.max.apply(null,series.concat([1]));
+ var step=w/Math.max(1,series.length-1);
+ var pts=series.map(function(v,i){return [i*step,h-6-(v/max)*(h-26)]});
+ var line=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ');
+ var area=line+' L'+w+','+(h-6)+' L0,'+(h-6)+' Z';
+ var dots=pts.map(function(p,i){return series[i]>0?'<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.5" fill="#a78bfa"/>':''}).join('');
+ return '<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:auto;display:block"><path d="'+area+'" fill="rgba(124,58,237,.18)"/><path d="'+line+'" fill="none" stroke="#7c3aed" stroke-width="2"/>'+dots+'</svg><div style="display:flex;justify-content:space-between;font-size:11px;color:#8b86ad"><span>'+(AR3()?'قبل ٣٠ يوم':'30d ago')+'</span><span>'+(AR3()?'اليوم':'today')+'</span></div>';
+}
+window.rvAnalytics=async function(){
+ var ar=AR3(),app=document.getElementById('app');
+ if(!me||me.id!==OWNER2){app.innerHTML='<div class="card"><p class="muted">'+(ar?'غير مسموح. هذه الميزة لحساب المالك فقط.':'Not allowed. Owner account only.')+'</p></div>';return}
+ app.innerHTML='<button class="btn o" onclick="settingsRoot()">'+(ar?'رجوع إلى الإعدادات':'Back to Settings')+'</button><div class="card"><h2>'+(ar?'الإحصائيات':'Analytics')+'</h2><div id="anbody"><p class="muted">'+(ar?'جاري التحميل...':'Loading...')+'</p></div></div>';
+ var r=await sb.rpc('admin_analytics');
+ var el=document.getElementById('anbody');if(!el)return;
+ if(r.error){el.innerHTML='<p class="muted">'+esc(/not_allowed/i.test(r.error.message)?(ar?'غير مسموح. هذه الميزة لحساب المالك فقط.':'Not allowed. Owner account only.'):r.error.message)+'</p>';return}
+ var d=r.data||{},t=d.totals||{};
+ window.__anData=d;
+ var cards=[[t.users,ar?'مستخدم':'Users'],[t.companies,ar?'شركة':'Companies'],[t.verified,ar?'حساب موثّق':'Verified'],[t.suspended,ar?'حساب موقوف':'Suspended'],[t.posts,ar?'منشور':'Posts'],[t.comments,ar?'تعليق':'Comments'],[(t.jobs_open||0)+' / '+(t.jobs||0),ar?'وظائف مفتوحة/الكل':'Jobs open/all'],[t.jobs_verified,ar?'وظائف موثّقة':'Verified jobs'],[t.applications,ar?'طلب توظيف':'Applications'],[t.follows,ar?'متابعة':'Follows'],[t.messages,ar?'رسالة (عدد فقط)':'Messages (count only)'],[t.reports_open+' / '+(t.reports_total||0),ar?'بلاغات مفتوحة/الكل':'Reports open/all']];
+ var ret=(d.cohort?Math.round((d.cohort_active||0)*100/d.cohort):0);
+ var METRICS=[['signups',ar?'تسجيلات':'Signups'],['posts',ar?'منشورات':'Posts'],['jobs',ar?'وظائف':'Jobs'],['applications',ar?'طلبات':'Applications'],['messages',ar?'رسائل':'Messages']];
+ window.__anMetric=window.__anMetric||'signups';
+ el.innerHTML='<div class="row" style="gap:8px;margin-bottom:12px">'+[[d.active7||0,ar?'نشط خلال ٧ أيام':'Active 7d'],[d.active30||0,ar?'نشط خلال ٣٠ يوم':'Active 30d'],[ret+'%',ar?'معدل العودة':'Retention']].map(function(c){return '<div style="flex:1;border:1px solid rgba(124,58,237,.25);border-radius:10px;padding:10px;text-align:center"><b style="font-size:20px">'+c[0]+'</b><div class="muted" style="font-size:12px">'+c[1]+'</div></div>'}).join('')+'</div>'
+ +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+cards.map(function(c){return '<div style="border:1px solid rgba(124,58,237,.25);border-radius:10px;padding:10px"><b style="font-size:17px">'+(c[0]===undefined?0:c[0])+'</b><div class="muted" style="font-size:12px">'+c[1]+'</div></div>'}).join('')+'</div>'
+ +'<h3 style="margin:14px 0 6px">'+(ar?'آخر ٣٠ يوم':'Last 30 days')+'</h3>'
+ +'<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+METRICS.map(function(m){return '<button class="btn o" style="padding:5px 12px;font-size:13px;'+(window.__anMetric===m[0]?'border-color:#7c3aed;color:#a78bfa':'')+'" onclick="window.__anMetric=\''+m[0]+'\';rvAnChart()">'+m[1]+'</button>'}).join('')+'</div>'
+ +'<div id="anchart"></div>';
+ rvAnChart();
+};
+window.rvAnChart=function(){
+ var d=window.__anData||{},el=document.getElementById('anchart');if(!el)return;
+ var m=window.__anMetric||'signups';
+ var vals=(d.series||[]).map(function(s){return s[m]||0});
+ el.innerHTML=rvChart(vals,340,150);
+};
+;(function wrap3(){var os=window.settings;if(typeof os!=='function'||os.rv206)return;window.settings=function(section){var ar=AR3();if(section===14){rvAnalytics();return}var r=os.apply(this,arguments);setTimeout(function(){if(me&&me.id===OWNER2){var b13=document.querySelector('#app button[onclick="settings(13)"]');if(b13&&!document.querySelector('#app button[onclick="settings(14)"]')){var b=document.createElement('button');b.setAttribute('onclick','settings(14)');b.innerHTML=(ar?'الإحصائيات':'Analytics')+' <span style="float:inline-end">›</span>';b13.insertAdjacentElement('afterend',b)}}},160);return r};window.settings.rv206=1})();
+})();
