@@ -800,3 +800,39 @@ function start(){
 }
 start();
 })();
+
+/* v233: visited screens stay alive in memory. Leaving Feed/Jobs/Network detaches the real DOM (images already decoded, scroll kept); coming back re-attaches it in one step: no fetch, no redraw. Data refresh stays with the existing pollers. */
+;(function(){
+var KEEP={feed:1,jobs:1,network:1},K={},MAXAGE=10*60*1000;
+function app(){return document.getElementById('app')}
+var prev=window.go;
+if(typeof prev!=='function'||prev.rv233)return;
+window.go=function(p){
+ try{
+  var a=app(),cur=(function(){try{return page}catch(e){return null}})();
+  if(a&&cur&&cur!==p&&typeof me!=='undefined'&&me&&!window.__rvNoKeep){
+   if(KEEP[cur]&&a.firstElementChild&&!document.getElementById('rvsusp')){
+    var f=document.createDocumentFragment();while(a.firstChild)f.appendChild(a.firstChild);
+    K[cur]={f:f,t:Date.now(),y:window.scrollY,uid:me.id};
+    // put nodes back immediately for the normal path, we only keep a clone-free snapshot when switching to a kept page
+    a.appendChild(f);K[cur].nodes=[].slice.call(a.childNodes);
+   }
+   var k=K[p];
+   if(KEEP[p]&&k&&k.uid===me.id&&Date.now()-k.t<MAXAGE&&k.nodes&&k.nodes.length){
+    window.onlySaved=false;page=p;try{if(p!=='user'){viewId=null;history.replaceState(null,'',location.pathname)}}catch(e){}
+    try{setNav()}catch(e){}
+    window.__rvBusy=1;
+    var nodes=k.nodes;a.textContent='';var fr=document.createDocumentFragment();nodes.forEach(function(n){fr.appendChild(n)});a.appendChild(fr);
+    window.scrollTo(0,k.y||0);
+    setTimeout(function(){window.__rvBusy=0},120);
+    window.__rvKeepHits=(window.__rvKeepHits||0)+1;
+    return;
+   }
+  }
+ }catch(e){}
+ return prev.apply(this,arguments);
+};
+window.go.rv233=1;window.go.rv217=1;window.go.rv211=1;
+/* any real data change must drop kept screens so nothing stale shows after sign-out/sign-in */
+try{window.addEventListener('rv-drop',function(){K={}})}catch(e){}
+})();
