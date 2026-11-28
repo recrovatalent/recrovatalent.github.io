@@ -187,3 +187,41 @@ window.userMenu=async function(id){
  rvPop(btn||document.body,items);
 };
 })();
+
+/* v204: owner Reports screen (unified reports list with snapshots + actions) */
+;(function(){
+function AR2(){return (typeof lang!=='undefined'&&lang==='ar')}
+var REASONS={spam:['سبام أو محتوى مضلل','Spam or misleading'],fake:['حساب مزيف','Fake account'],scam:['احتيال أو طلب أموال','Scam or asks for money'],abuse:['محتوى مسيء','Abusive or inappropriate'],other:['سبب آخر','Other']};
+var TYPES={post:['منشور','Post'],job:['وظيفة','Job'],account:['حساب','Account'],message:['رسالة','Message'],photo:['صورة','Photo']};
+window.rvReports=async function(){
+ var ar=AR2(),app=document.getElementById('app');
+ if(!me||me.id!==OWNER){app.innerHTML='<div class="card"><p class="muted">'+(ar?'غير مسموح. هذه الميزة لحساب المالك فقط.':'Not allowed. Owner account only.')+'</p></div>';return}
+ window.__repFilter=window.__repFilter||'open';
+ app.innerHTML='<button class="btn o" onclick="settingsRoot()">'+(ar?'رجوع إلى الإعدادات':'Back to Settings')+'</button><div class="card"><h2>'+(ar?'البلاغات':'Reports')+'</h2><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">'+[['open',ar?'مفتوحة':'Open'],['actioned',ar?'تم اتخاذ إجراء':'Actioned'],['dismissed',ar?'مرفوضة':'Dismissed'],['all',ar?'الكل':'All']].map(function(f){return '<button class="btn o" style="'+(window.__repFilter===f[0]?'border-color:#7c3aed;color:#7c3aed':'')+'" onclick="window.__repFilter=\''+f[0]+"';rvReports()\">"+f[1]+'</button>'}).join('')+'</div><div id="repres"><p class="muted">'+(ar?'جاري التحميل...':'Loading...')+'</p></div></div>';
+ var q=sb.from('reports').select('id,item_type,item_id,author_id,reporter_id,reason,note,snapshot,status,created_at').order('created_at',{ascending:false}).limit(100);
+ if(window.__repFilter!=='all')q=q.eq('status',window.__repFilter);
+ var r=await q;
+ var res=document.getElementById('repres');if(!res)return;
+ if(r.error){res.innerHTML='<p class="muted">'+esc(r.error.message)+'</p>';return}
+ var rows=r.data||[];
+ var ids={};rows.forEach(function(x){if(x.reporter_id)ids[x.reporter_id]=1;if(x.author_id)ids[x.author_id]=1});
+ var names={};var idl=Object.keys(ids);
+ if(idl.length){var ps=await sb.from('profiles').select('id,name').in('id',idl);(ps.data||[]).forEach(function(p){names[p.id]=p.name})}
+ res.innerHTML=rows.map(function(x){
+  var s=x.snapshot||{};
+  var prev=s.body?String(s.body).slice(0,140):(s.title?(String(s.title)+(s.company?' · '+s.company:'')):(s.name||s.headline||''));
+  var dt=new Date(x.created_at).toLocaleString(ar?'ar-EG':'en-US',{year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
+  return '<div style="border-top:1px solid rgba(124,58,237,.18);padding:10px 0"><div class="row" style="justify-content:space-between"><b>'+(TYPES[x.item_type]?TYPES[x.item_type][ar?0:1]:esc(x.item_type))+' · '+esc((REASONS[x.reason]||[x.reason,x.reason])[ar?0:1])+'</b><span class="tag">'+esc(x.status)+'</span></div>'
+  +(prev?'<p style="margin:6px 0;font-size:14px">'+esc(prev)+'</p>':'')
+  +(x.note?'<p class="muted" style="margin:2px 0;font-size:13px">'+esc(String(x.note).slice(0,200))+'</p>':'')
+  +'<p class="muted" style="font-size:12px">'+(ar?'المبلِّغ: ':'By: ')+esc(names[x.reporter_id]||'?')+' · '+(ar?'الحساب المبلغ عنه: ':'About: ')+esc(names[x.author_id]||'-')+' · '+dt+'</p>'
+  +'<div class="row" style="gap:6px;flex-wrap:wrap">'
+  +(x.author_id?'<button class="btn o" onclick="rvAcctOpen(\''+x.author_id+'\')">'+(ar?'مراجعة الحساب':'Review account')+'</button>':'')
+  +(x.status==='open'?'<button class="btn o" onclick="rvRepAct('+x.id+",'dismissed')\">"+(ar?'رفض البلاغ':'Dismiss')+'</button><button class="btn o" onclick="rvRepAct('+x.id+",'actioned')\">"+(ar?'تم اتخاذ إجراء':'Mark actioned')+'</button><button class="btn o" style="color:#dc2626" onclick="rvRepRemove('+x.id+')">'+(ar?'حذف المحتوى':'Remove item')+'</button>':'')
+  +'</div></div>'
+ }).join('')||'<p class="muted">'+(ar?'لا توجد بلاغات.':'No reports.')+'</p>';
+};
+window.rvRepAct=async function(id,st){var r=await sb.rpc('set_report_status',{rid:id,st:st});if(r.error)alert(r.error.message);else rvReports()};
+window.rvRepRemove=async function(id){var ar=AR2();if(!await rvConfirm(ar?'حذف المحتوى المبلغ عنه نهائياً؟':'Remove the reported content permanently?'))return;var r=await sb.rpc('admin_remove_reported',{rid:id});if(r.error)alert(r.error.message);else rvReports()};
+;(function wrap2(){var os=window.settings;if(typeof os!=='function'||os.rv204)return;window.settings=function(section){var ar=AR2();if(section===13){rvReports();return}var r=os.apply(this,arguments);setTimeout(function(){if(me&&me.id===OWNER){var b12=document.querySelector('#app button[onclick="settings(12)"]');if(b12&&!document.querySelector('#app button[onclick="settings(13)"]')){var b=document.createElement('button');b.setAttribute('onclick','settings(13)');b.innerHTML=(ar?'البلاغات':'Reports')+' <span style="float:inline-end">›</span>';b12.insertAdjacentElement('afterend',b)}}},140);return r};window.settings.rv204=1})();
+})();
