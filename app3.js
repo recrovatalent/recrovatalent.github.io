@@ -677,51 +677,6 @@ window.forgotFlow=function(email){
 window.forgotFlow.rv223=1;
 })();
 
-/* v224: on-device scroll diagnostics (iOS cannot be reproduced server-side). Records who moves the scroll position; shown under the version label in Settings. */
-;(function(){
-var LOG=[],t0=Date.now();
-function add(s){LOG.push(((Date.now()-t0)/1000).toFixed(2)+'s '+s);if(LOG.length>70)LOG.shift()}
-function who(){try{var st=(new Error()).stack.split('\n').slice(3,5).map(function(x){return x.replace(/https?:\/\/[^\/]*\//,'').trim()}).join(' < ');return st.slice(0,110)}catch(e){return '?'}}
-try{
- var os=window.scrollTo;
- window.scrollTo=function(a,b){var y=(typeof a==='object'&&a)?a.top:b;add('scrollTo y='+Math.round(y||0)+' from '+Math.round(window.scrollY)+' '+who());return os.apply(this,arguments)};
- var oi=Element.prototype.scrollIntoView;
- Element.prototype.scrollIntoView=function(){add('scrollIntoView '+(this.id||this.className||this.tagName)+' '+who());return oi.apply(this,arguments)};
- var og2=window.go;
- if(typeof og2==='function'&&!og2.rvd){window.go=function(p){add('go('+p+') at y='+Math.round(window.scrollY)+' page='+(function(){try{return page}catch(e){return '?'}})());return og2.apply(this,arguments)};window.go.rvd=1;window.go.rv217=1;window.go.rv211=1}
- var lastY=window.scrollY,lt=0;
- addEventListener('scroll',function(){var n=Date.now();if(n-lt<250)return;lt=n;var y=window.scrollY;if(Math.abs(y-lastY)>120)add('scroll jump '+Math.round(lastY)+' -> '+Math.round(y));lastY=y},{passive:true});
-}catch(e){}
-function mount(){
- try{
-  var v=document.getElementById('rvvbox');if(!v||document.getElementById('rvdiag'))return;
-  if(!(typeof me!=='undefined'&&me&&me.id==='95ab8503-f329-4731-ade5-73e034d6b6a0'))return;
-  var ar=(typeof lang!=='undefined'&&lang==='ar');
-  var b=document.createElement('button');b.id='rvdiag';b.type='button';b.className='btn o';b.style.cssText='display:block;margin:6px auto;font-size:12px;padding:6px 12px';
-  b.textContent=ar?'تقرير التشخيص':'Diagnostics';
-  b.onclick=function(){var t=document.getElementById('rvdiagbox');if(t){t.remove();return}t=document.createElement('textarea');t.id='rvdiagbox';t.readOnly=true;t.style.cssText='width:100%;height:220px;font-size:11px;direction:ltr;margin-top:6px';t.value=['v'+((document.querySelector('meta[name=rv]')||{}).content||'?'),navigator.userAgent.slice(0,90),'inner '+innerWidth+'x'+innerHeight,'standalone='+(navigator.standalone===true||(matchMedia&&matchMedia('(display-mode: standalone)').matches))].concat(LOG).join('\n');v.parentNode.insertBefore(t,v.nextSibling.nextSibling)};
-  v.after(b);
- }catch(e){}
-}
-setInterval(mount,1200);
-})();
-
-/* v224b: version always visible in the page footer (every screen), independent of the Settings screen */
-;(function(){
-function put(){
- try{
-  var f=document.getElementById('rvfoot');if(!f)return;
-  var mine=(document.querySelector('meta[name=rv]')||{}).content||'?';
-  var ar=(typeof lang!=='undefined'&&lang==='ar');
-  var s=document.getElementById('rvfootver');
-  var txt=(ar?'الإصدار ':'Version ')+mine;
-  if(s){if(s.textContent!==txt)s.textContent=txt;return}
-  s=document.createElement('div');s.id='rvfootver';s.style.cssText='margin-top:8px;font-size:11px;opacity:.75';s.textContent=txt;f.appendChild(s);
- }catch(e){}
-}
-setInterval(put,1500);setTimeout(put,800);
-})();
-
 /* v224c: version check on every open/focus: fetch index.html fresh, compare rv meta with the running build, purge caches and reload once if newer */
 ;(function(){
 function chk(){
