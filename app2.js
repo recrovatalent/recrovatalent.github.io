@@ -815,11 +815,17 @@ new MutationObserver(function(){clearTimeout(sync.t);sync.t=setTimeout(sync,150)
 setInterval(sync,1500);sync()})();
 /* ==== perf pass: stale-while-revalidate tabs + lazy images ==== */
 ;(function(){
-var MAP={feed:'posts',jobs:'jl',network:'pl'};window.__tabcache=window.__tabcache||{};
+var MAP={feed:'posts',jobs:'jl',network:'pl'};
+var SKIP={user:1,post:1,follows:1,msgs:1,settings:1,search:1};
+window.__tabcache=window.__tabcache||{};
+function cid(p){return MAP[p]||'app'}
+function snap(p){try{if(SKIP[p])return;var e=document.getElementById(cid(p));if(e&&e.innerHTML.length>400&&e.textContent.indexOf('Loading')<0)window.__tabcache[p]={h:e.innerHTML,t:Date.now()}}catch(e){}}
 function wrap(){var g=window.go;if(typeof g!=='function'||g.rvswr)return;
-window.go=function(p){try{var c0=MAP[page];if(c0){var e0=document.getElementById(c0);if(e0&&e0.innerHTML.length>400&&e0.textContent.indexOf('Loading')<0)window.__tabcache[page]={h:e0.innerHTML,t:Date.now()}}}catch(e){}
+window.go=function(p){try{snap(page)}catch(e){}
 var r=g.apply(this,arguments);
-try{var c1=MAP[p],cc=window.__tabcache[p];if(c1&&cc&&Date.now()-cc.t<300000){var e1=document.getElementById(c1);if(e1&&e1.textContent.indexOf('Loading')>=0)e1.innerHTML=cc.h}}catch(e){}
+try{if(!SKIP[p]){var cc=window.__tabcache[p];
+if(cc&&Date.now()-cc.t<300000){var e1=document.getElementById(cid(p));
+if(e1&&e1.innerHTML!==cc.h){if(MAP[p]){if(e1.textContent.indexOf('Loading')>=0)e1.innerHTML=cc.h}else{e1.innerHTML=cc.h}}}}}catch(e){}
 return r};window.go.rvswr=1}
 if(window.go)wrap();else window.addEventListener('load',wrap)})();
 ;(function(){function laz(root){if(!root||!root.querySelectorAll)return;root.querySelectorAll('img:not([loading])').forEach(function(im){im.loading='lazy';im.decoding='async'})}
