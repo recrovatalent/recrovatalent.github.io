@@ -507,17 +507,19 @@ function settle(target){
  var n=0;clearInterval(iv);
  iv=setInterval(function(){
   n++;
+  if(window.__rvAbort){clearInterval(iv);window.__rvBusy=0;return}
   var max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
   var y=Math.min(target,max);
   if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);
-  if((max>=target&&Math.abs(window.scrollY-target)<2)||n>26){clearInterval(iv);window.__rvBusy=0}
+  if((max>=target&&Math.abs(window.scrollY-target)<2)||n>14){clearInterval(iv);window.__rvBusy=0}
  },60);
 }
 var og=window.go;
 if(typeof og==='function'&&!og.rv217){
  window.go=function(p){
   var before=cur(),a=document.getElementById('app');
-  if(before===p){if(window.scrollY>4)window.scrollTo({top:0,behavior:'smooth'});return og.apply(this,arguments)}
+  if(before===p){if(window.scrollY>4){window.scrollTo({top:0,behavior:'smooth'});return}return og.apply(this,arguments)}
+  window.__rvAbort=0;
   var target=Y[p]||0;
   if(a){a.classList.remove('rvpg');a.style.minHeight=document.documentElement.scrollHeight+'px'}
   var r=og.apply(this,arguments);
@@ -805,4 +807,15 @@ setInterval(function(){
   b.style.cssText+=';background:#15803d;color:#fff;border-color:#15803d;font-weight:700';
  })}catch(e){}
 },500);
+})();
+
+
+/* v228: iOS scroll/lag fixes. (1) any finger touch or wheel cancels the scroll-restore loop so it never fights the user. (2) Tap on current tab scrolls to top only, no full re-render. (3) press-scale only on real buttons, not on every [onclick]/link/card (on iPhone :active fires when a finger starts a scroll, so big cards were scaling and repainting while scrolling). */
+;(function(){
+function ab(){window.__rvAbort=1}
+addEventListener('touchstart',ab,{passive:true,capture:true});
+addEventListener('wheel',ab,{passive:true,capture:true});
+var st=document.createElement('style');st.id='rvnative2';
+st.textContent='a,[onclick],.card,.row{transition:none!important}a:active,[onclick]:active,.card:active,.row:active{transform:none!important;opacity:1!important}';
+document.head.appendChild(st);
 })();
