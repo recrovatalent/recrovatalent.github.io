@@ -425,7 +425,7 @@ function wrapGo(){
   if(same){if(TABS[p]&&window.scrollY>10)window.scrollTo({top:0,behavior:'smooth'});return og.apply(this,arguments)}
   var app=document.getElementById('app');
   if(!app)return og.apply(this,arguments);
-  if(cur&&TABS[cur]){var box=C[cur]||(C[cur]=document.createElement('div'));while(app.firstChild)box.appendChild(app.firstChild);Y[cur]=window.scrollY}
+  if(cur&&TABS[cur]){Y[cur]=window.scrollY;var box=C[cur]||(C[cur]=document.createElement('div'));while(app.firstChild)box.appendChild(app.firstChild)}
   if(TABS[p]&&C[p]&&C[p].firstChild){
    while(C[p].firstChild)app.appendChild(C[p].firstChild);
    C[p]=null;
