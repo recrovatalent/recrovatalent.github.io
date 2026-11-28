@@ -785,7 +785,7 @@ s.textContent='body{display:flex;flex-direction:column;min-height:100vh;min-heig
 +'html[data-theme=dark] .appbadge{background:#241f4a;border-color:#3d3570;color:#f0ecff}'
 ;
 document.head.appendChild(s);
-var APK='https://github.com/recrovatalent/recrovatalent.github.io/releases/download/app-v1/Recrova.apk';
+var APK='https://github.com/recrovatalent/recrovatalent.github.io/releases/download/app-v1/Recrova-1.0.1.apk';
 var LOGO='https://wfznzvctfxddafsiycwv.supabase.co/storage/v1/object/public/recrova-images/brand/1-logo-r-512.png';
 var DL='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>';
 var PH='<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M6.8 4.6 5.4 2.7a.5.5 0 0 1 .8-.6l1.6 1.9a10 10 0 0 1 8.4 0l1.6-1.9a.5.5 0 0 1 .8.6l-1.4 1.9A8.5 8.5 0 0 1 21 12H3a8.5 8.5 0 0 1 3.8-7.4zM8.5 9.2a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.2zm7 0a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.2zM3 13h18v4.6a2.4 2.4 0 0 1-2.4 2.4h-.3v1.5a1.5 1.5 0 0 1-3 0V20H8.7v1.5a1.5 1.5 0 0 1-3 0V20h-.3A2.4 2.4 0 0 1 3 17.6V13z"/></svg>';
