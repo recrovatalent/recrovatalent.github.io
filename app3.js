@@ -777,3 +777,32 @@ function mount(){
 }
 setInterval(mount,1000);
 })();
+
+/* v226: suspended accounts: full-screen block message + sign out; Admin restore button label/style */
+;(function(){
+function ar(){return typeof lang!=='undefined'&&lang==='ar'}
+var shown=false;
+async function gate(){
+ try{
+  if(shown||typeof sb==='undefined')return;
+  var s=await sb.auth.getSession();var u=s&&s.data&&s.data.session&&s.data.session.user;if(!u)return;
+  var r=await sb.from('profiles').select('suspended').eq('id',u.id).maybeSingle();
+  if(!r.data||!r.data.suspended)return;
+  shown=true;
+  var o=document.createElement('div');o.id='rvsusp';
+  o.style.cssText='position:fixed;inset:0;z-index:99999;background:#f4f1fb;color:#1f1535;display:flex;align-items:center;justify-content:center;padding:28px;text-align:center;direction:'+(ar()?'rtl':'ltr');
+  o.innerHTML='<div style="max-width:340px"><div style="font-size:42px">⏸</div><h2 style="margin:10px 0">'+(ar()?'حسابك موقوف':'Your account is suspended')+'</h2><p style="line-height:1.7;opacity:.85">'+(ar()?'تم إيقاف حسابك مؤقتاً من إدارة Recrova Talent. بياناتك محفوظة ولم تُحذف. للاستفسار تواصل مع الإدارة.':'Your account was suspended by the Recrova Talent admins. Your data is kept and was not deleted. Contact the admins for help.')+'</p><button id="rvsuout" class="btn" style="width:100%;margin-top:14px"></button></div>';
+  document.body.appendChild(o);
+  var b=o.querySelector('#rvsuout');b.textContent=ar()?'تسجيل الخروج':'Sign out';
+  b.onclick=async function(){try{await sb.auth.signOut()}catch(e){}location.reload()};
+ }catch(e){}
+}
+setTimeout(gate,2000);setInterval(gate,45000);document.addEventListener('visibilitychange',function(){if(!document.hidden)gate()});
+setInterval(function(){
+ try{document.querySelectorAll('button[data-act=suspend][data-v="0"]').forEach(function(b){
+  if(b.dataset.rv226)return;b.dataset.rv226=1;
+  b.textContent=ar()?'إلغاء الإيقاف (استعادة الحساب)':'Restore account (lift suspension)';
+  b.style.cssText+=';background:#15803d;color:#fff;border-color:#15803d;font-weight:700';
+ })}catch(e){}
+},500);
+})();
