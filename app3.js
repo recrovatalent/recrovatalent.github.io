@@ -564,3 +564,41 @@ var os=window.settings;
 if(typeof os==='function'&&!os.rv217){window.settings=function(){var r=os.apply(this,arguments);setTimeout(function(){buildLabel();addForgot()},80);return r};window.settings.rv217=1}
 setTimeout(function(){buildLabel();addForgot()},1500);
 })();
+
+/* v221: native feel + image handling - no tap highlight, no text selection on UI, no scrollbars, press feedback, no long-press menu, lazy/async images */
+;(function(){
+var st=document.createElement('style');st.id='rvnative';
+st.textContent='html,body{-webkit-tap-highlight-color:transparent!important;overscroll-behavior:none!important}'+
+'body,#app,nav,#nav,header,.card,.row,button,.btn,a,label,span,div{-webkit-user-select:none;user-select:none}'+
+'input,textarea,select,[contenteditable="true"],[contenteditable=""]{-webkit-user-select:text!important;user-select:text!important}'+
+'::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}'+
+'html{scrollbar-width:none}'+
+'button,.btn,a,[onclick]{transition:transform .07s ease,opacity .07s ease}'+
+'button:active,.btn:active,a:active,[onclick]:active{transform:scale(.975);opacity:.86}'+
+'.card:active{transform:none}'+
+'';
+document.head.appendChild(st);
+try{document.addEventListener('contextmenu',function(e){var t=e.target;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName))return;if(t&&t.isContentEditable)return;e.preventDefault()},false)}catch(e){}
+function imgPass(){
+ try{
+  var im=document.querySelectorAll('#app img');
+  for(var i=0;i<im.length;i++){
+   var g=im[i];
+   if(!g.getAttribute('decoding'))g.setAttribute('decoding','async');
+   if(!g.hasAttribute('loading')&&!g.closest('.dmlog'))g.setAttribute('loading','lazy');
+   if(!g.getAttribute('draggable'))g.setAttribute('draggable','false');
+  }
+ }catch(e){}
+}
+var mo=null;
+function watch(){
+ try{
+  if(mo||!window.MutationObserver)return;
+  var app=document.getElementById('app');if(!app)return;
+  var t=null;
+  mo=new MutationObserver(function(){clearTimeout(t);t=setTimeout(imgPass,120)});
+  mo.observe(app,{childList:true,subtree:true});
+ }catch(e){}
+}
+watch();setTimeout(watch,1200);setTimeout(imgPass,1500);
+})();
