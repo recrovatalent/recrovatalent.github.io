@@ -409,3 +409,25 @@ function fixMenu(){
 }
 setInterval(fixMenu,400);
 })();
+
+/* v209: tap active bottom tab = smooth scroll to top; cross-tab nav starts at top */
+;(function(){
+var TABS={feed:1,jobs:1,network:1,profile:1,msgs:1,post:1,alerts:1};
+function wrapGo(){
+ var og=window.go;
+ if(typeof og!=='function'||og.rv209)return;
+ window.go=function(p){
+  var same=false;
+  try{same=(typeof page!=='undefined'&&page===p)}catch(e){}
+  if(same&&TABS[p]){
+   if(window.scrollY>10){window.scrollTo({top:0,behavior:'smooth'});return}
+  }
+  var r=og.apply(this,arguments);
+  if(!same)window.scrollTo(0,0);
+  return r;
+ };
+ window.go.rv209=1;
+}
+wrapGo();
+window.addEventListener('load',function(){setTimeout(wrapGo,50)});
+})();
