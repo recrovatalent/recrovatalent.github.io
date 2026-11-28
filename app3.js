@@ -602,3 +602,30 @@ function watch(){
 }
 watch();setTimeout(watch,1200);setTimeout(imgPass,1500);
 })();
+
+/* v222: first-load skeletons for the feed + preconnect warmup (no blank screen, no spinner flash) */
+;(function(){
+try{
+ var st=document.createElement('style');st.id='rvskelcss';
+ st.textContent='@keyframes rvshim{0%{background-position:-220px 0}100%{background-position:320px 0}}'+
+ '.rvskel{background:#1c1933;border:1px solid #352f5c;border-radius:14px;padding:14px;margin:0 0 12px}'+
+ '.rvskel .l{height:12px;border-radius:6px;background:linear-gradient(90deg,#241f42 0%,#332c5e 40%,#241f42 80%);background-size:320px 100%;animation:rvshim 1.1s linear infinite;margin:8px 0}'+
+ '.rvskel .top{display:flex;gap:10px;align-items:center}'+
+ '.rvskel .av{width:44px;height:44px;border-radius:50%;background:linear-gradient(90deg,#241f42 0%,#332c5e 40%,#241f42 80%);background-size:320px 100%;animation:rvshim 1.1s linear infinite;flex:none}'+
+ 'body.rvskel #app::before{display:none!important}';
+ document.head.appendChild(st);
+ var q=new URLSearchParams(location.search).get('screen');
+ var want=(q===null||q===''||q==='feed');
+ if(!want)return;
+ if(document.body.classList.contains('booted'))return;
+ var app=document.getElementById('app');if(!app)return;
+ var html='';
+ for(var i=0;i<3;i++){html+='<div class="rvskel"><div class="top"><div class="av"></div><div style="flex:1"><div class="l" style="width:42%"></div><div class="l" style="width:26%"></div></div></div><div class="l" style="width:88%;margin-top:14px"></div><div class="l" style="width:64%"></div><div class="l" style="width:100%;height:34px;margin-top:12px"></div></div>'}
+ app.innerHTML=html;
+ document.body.classList.add('rvskel');
+ var iv=setInterval(function(){
+  if(document.body.classList.contains('booted')||!document.querySelector('.rvskel')){document.body.classList.remove('rvskel');clearInterval(iv)}
+ },200);
+ setTimeout(function(){document.body.classList.remove('rvskel');clearInterval(iv)},8000);
+}catch(e){}
+})();
