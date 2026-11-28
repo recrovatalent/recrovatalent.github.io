@@ -20,7 +20,8 @@ window.rvReport=function(type,id,author,snap){
   close();alert(ar?'تم استلام البلاغ. شكراً لك.':'Report received. Thank you.')};
 };
 window.postMenu=async function(id){
- var ar=AR();document.getElementById('chatmenu')?.remove();
+ var ar=AR();rvPopClose();
+ var anchor=document.querySelector('[data-postmenu="'+id+'"]');
  var r=await sb.from('posts').select('id,body,image_path,author_id,created_at,profiles!posts_author_id_fkey(name,headline,kind,verified)').eq('id',id).maybeSingle();
  var p=r.data;if(!p){alert(ar?'المنشور غير موجود':'Post not found');return}
  var a=p.profiles||{};var mine=p.author_id===me.id;
@@ -34,11 +35,9 @@ window.postMenu=async function(id){
   items.push([ar?'الإبلاغ عن المنشور':'Report post',function(){rvReport('post',p.id,p.author_id,{kind:'post',author_name:a.name||'',body:(p.body||'').slice(0,400),has_image:!!p.image_path,image_url:p.image_path?imageURL(p.image_path):null,captured_at:new Date().toISOString()})}]);
   items.push([ar?'الإبلاغ عن الكاتب':'Report author',function(){rvReport('account',p.author_id,p.author_id,{kind:'account',name:a.name||'',headline:a.headline||'',account_kind:a.kind||'',verified:!!a.verified,captured_at:new Date().toISOString()})}]);
  }
- sheet(items);
+ rvPop(anchor||document.body,items);
 };
 })();
-
-
 /* v200: owner Account review screen */
 ;(function(){
 var OWNER='95ab8503-f329-4731-ade5-73e034d6b6a0';
@@ -46,15 +45,14 @@ function AR(){return typeof lang!=='undefined'&&lang==='ar'}
 function FMT(d){try{return new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true})}catch(e){return d}}
 window.rvAcctReview=function(){
  var ar=AR(),app=document.getElementById('app');
- app.innerHTML='<button class="btn o" onclick="settingsRoot()">'+(ar?'رجوع إلى الإعدادات':'Back to Settings')+'</button><div class="card"><h2>'+(ar?'مراجعة حساب':'Account review')+'</h2><p class="muted">'+(ar?'ابحث بالاسم عن أي حساب لمراجعته.':'Search any account by name to review it.')+'</p><div style="display:flex;gap:8px"><input id="acrq" placeholder="'+(ar?'اسم الحساب':'Account name')+'" style="flex:1"><button class="btn" id="acrs">'+(ar?'بحث':'Search')+'</button></div><div id="acrres" style="margin-top:10px"></div></div><div id="acrview"></div>';
- var res=document.getElementById('acrres');
+ app.innerHTML='<button class="btn o" onclick="settingsRoot()">'+(ar?'رجوع إلى الإعدادات':'Back to Settings')+'</button><div class="card"><h2>'+(ar?'مراجعة حساب':'Account review')+'</h2><p class="muted">'+(ar?'ابحث بالاسم عن أي حساب لمراجعته.':'Search any account by name to review it.')+'</p><input id="acrq" placeholder="'+(ar?'اسم الحساب':'Account name')+'" style="width:100%"><div id="acrres" style="margin-top:10px"></div></div><div id="acrview"></div>';
+ var res=document.getElementById('acrres'),inp=document.getElementById('acrq');
  res.addEventListener('click',function(e){var row=e.target.closest('[data-open]');if(row)rvAcctOpen(row.dataset.open)});
- function go(){var q=document.getElementById('acrq').value.trim();if(q.length<2)return;res.innerHTML='...';
-  sb.from('profiles').select('id,name,headline,kind,verified,suspended,avatar_path,photo_frame').ilike('name','%'+q+'%').limit(10).then(function(r){
-   if(r.error){res.textContent=r.error.message;return}
-   res.innerHTML=(r.data||[]).map(function(p){return '<div class="srow" data-open="'+p.id+'"><span class="av">'+avatar(p)+'</span><span class="st"><b>'+esc(p.name||'')+' '+(p.verified?'✓':'')+'</b><span class="muted">'+esc(p.headline||'')+' · '+(p.kind==='company'?(ar?'شركة':'Company'):(ar?'شخص':'Person'))+(p.suspended?' · '+(ar?'موقوف':'SUSPENDED'):'')+'</span></span></div>'}).join('')||'<p class="muted">'+(ar?'لا نتائج.':'No results.')+'</p>'})}
- document.getElementById('acrs').onclick=go;
- document.getElementById('acrq').onkeydown=function(e){if(e.key==='Enter')go()};
+ function draw(list){res.innerHTML=list.map(function(p){return '<div class="srow" data-open="'+p.id+'"><span class="av">'+avatar(p)+'</span><span class="st"><b>'+esc(p.name||'')+' '+(p.verified?'✓':'')+'</b><span class="muted">'+esc(p.headline||'')+' · '+(p.kind==='company'?(ar?'شركة':'Company'):(ar?'شخص':'Person'))+(p.suspended?' · '+(ar?'موقوف':'SUSPENDED'):'')+'</span></span></div>'}).join('')||'<p class="muted">'+(ar?'لا نتائج.':'No results.')+'</p>'}
+ var seq=0;
+ function suggest(q){var my=++seq;sb.rpc('admin_search_accounts',{q:q}).then(function(r){if(my!==seq)return;if(r.error){res.innerHTML='<p class="muted">'+esc(/not_allowed/i.test(r.error.message)?(ar?'غير مسموح. هذه الميزة لحساب المالك فقط.':'Not allowed. Owner account only.'):r.error.message)+'</p>';return}draw(r.data||[])})}
+ inp.addEventListener('input',function(){clearTimeout(window.__acrt);window.__acrt=setTimeout(function(){suggest(inp.value.trim())},300)});
+ suggest('');
 };
 window.rvAcctOpen=async function(id){
  var ar=AR(),view=document.getElementById('acrview');if(!view)return rvAcctReview();
@@ -133,4 +131,59 @@ async function rvFolSweep(){
  folBusy=false;
 }
 new MutationObserver(function(){if(window.__rvf)return;window.__rvf=1;setTimeout(function(){window.__rvf=0;rvFolSweep()},300)}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+
+/* v202: anchored dropdown popover (LinkedIn-style) for post/job menus */
+;(function(){
+var st=document.createElement('style');st.textContent='.rvpop{position:fixed;z-index:99999;min-width:230px;max-width:290px;background:#fff;border:1px solid #e4ddef;border-radius:12px;box-shadow:0 10px 34px rgba(30,15,80,.28);padding:6px;display:grid;gap:2px}.rvpop button{display:block;width:100%;text-align:start;background:transparent;border:0;padding:10px 12px;border-radius:8px;font-family:inherit;font-size:14px;font-weight:600;color:#1d1a33;cursor:pointer}.rvpop button:hover{background:#f2edff}html[data-theme=dark] .rvpop{background:#241f45;border-color:#3b3470}html[data-theme=dark] .rvpop button{color:#ece9fb}html[data-theme=dark] .rvpop button:hover{background:#2f2a5c}';document.head.appendChild(st);
+window.rvPopClose=function(){var d=document.getElementById('rvpop');if(d)d.remove();document.removeEventListener('pointerdown',rvPopOut,true);document.removeEventListener('keydown',rvPopKey,true);window.removeEventListener('scroll',rvPopClose,true)};
+function rvPopOut(e){var d=document.getElementById('rvpop');if(d&&!d.contains(e.target)&&!(e.target.closest&&e.target.closest('.postmenu-btn,.jobmenu-btn')))rvPopClose()}
+function rvPopKey(e){if(e.key==='Escape')rvPopClose()}
+window.rvPop=function(anchor,items){
+ rvPopClose();
+ var d=document.createElement('div');d.className='rvpop';d.id='rvpop';
+ items.forEach(function(it){var b=document.createElement('button');b.type='button';b.textContent=it[0];b.onclick=function(){rvPopClose();it[1]&&it[1]()};d.appendChild(b)});
+ document.body.appendChild(d);
+ var r=anchor.getBoundingClientRect(),dw=d.offsetWidth,dh=d.offsetHeight;
+ var rtl=document.documentElement.dir==='rtl';
+ var x=rtl?r.left:(r.right-dw);
+ x=Math.max(8,Math.min(x,innerWidth-dw-8));
+ var y=r.bottom+6;
+ if(y+dh>innerHeight-8)y=r.top-dh-6;
+ if(y<8)y=8;
+ d.style.left=x+'px';d.style.top=y+'px';
+ setTimeout(function(){document.addEventListener('pointerdown',rvPopOut,true);document.addEventListener('keydown',rvPopKey,true);window.addEventListener('scroll',rvPopClose,true)},10);
+};
+})();
+
+/* v202b: profile + chat "..." menus use the shared anchored popover */
+;(function(){
+function evBtn(sel,id){var b=null;var ev=window.event;if(ev&&ev.target&&ev.target.closest)b=ev.target.closest('button');return b||document.querySelector(sel)}
+window.chatMenu=async function(id){
+ var btn=evBtn('.dmmore',id);var ar=AR();
+ var r=await Promise.all([sb.from('user_blocks').select('blocked_id').eq('blocker_id',me.id).eq('blocked_id',id),sb.from('user_mutes').select('muted_id').eq('muter_id',me.id).eq('muted_id',id)]);
+ var blocked=!!(r[0].data&&r[0].data.length),muted=!!(r[1].data&&r[1].data.length);
+ var items=[];
+ items.push([ar?'عرض الملف الشخصي':'Show profile',function(){openUser(id)}]);
+ items.push([ar?'نسخ رابط الملف الشخصي':'Copy profile link',async function(){var u=location.origin+location.pathname+'?profile='+id;try{await navigator.clipboard.writeText(u);alert(ar?'تم نسخ الرابط':'Link copied')}catch(e){rvPrompt(ar?'رابط الملف':'Profile link',u)}}]);
+ items.push([muted?(ar?'إلغاء الكتم':'Unmute'):(ar?'كتم':'Mute'),async function(){var x=muted?await sb.from('user_mutes').delete().eq('muter_id',me.id).eq('muted_id',id):await sb.from('user_mutes').insert({muter_id:me.id,muted_id:id});if(!x.error&&page==='msgs')msgs();alert(x.error?x.error.message:(muted?(ar?'تم إلغاء الكتم':'Unmuted'):(ar?'تم الكتم: لن تصلك إشعاراته':'Muted: no notifications from this person')))}]);
+ items.push([blocked?(ar?'إلغاء الحظر':'Unblock'):(ar?'حظر':'Block'),async function(){if(!blocked&&!await rvConfirm(ar?'حظر هذا الشخص؟ لن تتمكنوا من التراسل.':'Block this person? You will not be able to message each other.'))return;var x=blocked?await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id):await sb.from('user_blocks').insert({blocker_id:me.id,blocked_id:id});alert(x.error?x.error.message:(blocked?(ar?'تم إلغاء الحظر':'Unblocked'):(ar?'تم الحظر':'Blocked')))}]);
+ var pr=await sb.from('profiles').select('name,headline,kind,verified').eq('id',id).maybeSingle();
+ if(pr.data)items.push([ar?'الإبلاغ عن الحساب':'Report account',function(){rvReport('account',id,id,{kind:'account',name:pr.data.name||'',headline:pr.data.headline||'',account_kind:pr.data.kind||'',verified:!!pr.data.verified,captured_at:new Date().toISOString()})}]);
+ rvPop(btn||document.body,items);
+};
+window.userMenu=async function(id){
+ var btn=evBtn('button[onclick^="userMenu"]',id);var ar=AR();
+ var items=[];
+ items.push([ar?'نسخ رابط الملف الشخصي':'Copy profile link',async function(){var u=location.origin+location.pathname+'?profile='+id;try{await navigator.clipboard.writeText(u);alert(ar?'تم نسخ الرابط':'Link copied')}catch(e){rvPrompt(ar?'رابط الملف':'Profile link',u)}}]);
+ if(id!==me.id){
+  var r=await Promise.all([sb.from('user_blocks').select('blocked_id').eq('blocker_id',me.id).eq('blocked_id',id),sb.from('user_mutes').select('muted_id').eq('muter_id',me.id).eq('muted_id',id),sb.from('profiles').select('name,headline,kind,verified').eq('id',id).maybeSingle()]);
+  var blocked=!!(r[0].data&&r[0].data.length),muted=!!(r[1].data&&r[1].data.length);
+  items.push([muted?(ar?'إلغاء الكتم':'Unmute'):(ar?'كتم':'Mute'),async function(){var x=muted?await sb.from('user_mutes').delete().eq('muter_id',me.id).eq('muted_id',id):await sb.from('user_mutes').insert({muter_id:me.id,muted_id:id});alert(x.error?x.error.message:(muted?(ar?'تم إلغاء الكتم':'Unmuted'):(ar?'تم الكتم: لن تصلك إشعاراته':'Muted: no notifications from this person')))}]);
+  items.push([blocked?(ar?'إلغاء الحظر':'Unblock'):(ar?'حظر':'Block'),async function(){if(!blocked&&!await rvConfirm(ar?'حظر هذا الشخص؟ لن تتمكنوا من التراسل.':'Block this person? You will not be able to message each other.'))return;var x=blocked?await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id):await sb.from('user_blocks').insert({blocker_id:me.id,blocked_id:id});alert(x.error?x.error.message:(blocked?(ar?'تم إلغاء الحظر':'Unblocked'):(ar?'تم الحظر':'Blocked')))}]);
+  var p=r[2].data;
+  items.push([ar?'الإبلاغ عن الحساب':'Report account',function(){rvReport('account',id,id,{kind:'account',name:p?p.name||'':'',headline:p?p.headline||'':'',account_kind:p?p.kind||'':'',verified:!!(p&&p.verified),captured_at:new Date().toISOString()})}]);
+ }
+ rvPop(btn||document.body,items);
+};
 })();
