@@ -481,3 +481,19 @@ setInterval(async function(){
  }catch(e){}
 },60000);
 })();
+
+/* v214: msgs poll - invalidate stale cache before re-render so poll-driven updates render fresh data once */
+;(function(){
+function install214(){
+ if(typeof sb==='undefined'||typeof msgs!=='function')return;
+ if(window.msgsPollRefresh&&window.msgsPollRefresh.rv214)return;
+ window.msgsPollRefresh=async function(){try{var s;
+  if(chatWith){var f='and(sender_id.eq.'+me.id+',recipient_id.eq.'+chatWith+'),and(sender_id.eq.'+chatWith+',recipient_id.eq.'+me.id+')';var r=await sb.from('messages').select('id,read_at,edited_at').or(f).order('id');var ids=(r.data||[]).map(function(m){return m.id});var rr=ids.length?await sb.from('message_reactions').select('id',{count:'exact',head:true}).in('message_id',ids):{count:0};s='c'+chatWith+'|'+(r.data||[]).map(function(m){return m.id+(m.read_at?'r':'u')+(m.edited_at||'')}).join(',')+'|'+(rr.count||0)}
+  else{var r2=await sb.from('messages').select('id,read_at,recipient_id,sender_id').or('sender_id.eq.'+me.id+',recipient_id.eq.'+me.id).order('id',{ascending:false}).limit(60);s='l|'+(r2.data||[]).map(function(m){return m.id+(m.read_at?'r':'u')}).join(',')}
+  if(window.__msigHold&&Date.now()<window.__msigHold){window.__msig=s;return}
+  if(window.__msig!==undefined&&window.__msig!==s){window.__msig=s;window.__msgCache=null;msgs()}else window.__msig=s}catch(e){}};
+ window.msgsPollRefresh.rv214=1;
+}
+install214();
+window.addEventListener('load',function(){setTimeout(install214,60)});
+})();
