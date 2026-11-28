@@ -821,3 +821,26 @@ var st=document.createElement('style');st.id='rvnative2';
 st.textContent='a,[onclick],.card,.row{transition:none!important}a:active,[onclick]:active,.card:active,.row:active{transform:none!important;opacity:1!important}';
 document.head.appendChild(st);
 })();
+
+/* v230: no visible drawing. (1) kill the page entrance animation that og() re-adds on every tab switch. (2) images never pop in half-drawn: cached ones show in the same frame, new ones fade in once fully loaded (3s fallback so none stay hidden). */
+;(function(){
+var st=document.createElement('style');st.id='rvnorender';
+st.textContent='.rvpg>*,.rvpg{animation:none!important}#app img:not([data-rvl]){opacity:0}#app img[data-rvl="2"]{transition:opacity .18s ease}#app img[data-rvl]{opacity:1}';
+document.head.appendChild(st);
+function mark(img,slow){if(img.getAttribute('data-rvl'))return;img.setAttribute('data-rvl',slow?'2':'1')}
+function pass(root){
+ try{
+  var l=(root||document).querySelectorAll?(root||document).querySelectorAll('#app img:not([data-rvl])'):[];
+  for(var i=0;i<l.length;i++){(function(g){
+   if(g.complete&&(g.naturalWidth>0||!g.getAttribute('src')))mark(g,0);
+   else{g.addEventListener('load',function(){mark(g,1)},{once:true});g.addEventListener('error',function(){mark(g,0)},{once:true});setTimeout(function(){mark(g,1)},3000)}
+  })(l[i])}
+ }catch(e){}
+}
+function start(){
+ var app=document.getElementById('app');if(!app){setTimeout(start,300);return}
+ new MutationObserver(function(){pass()}).observe(app,{childList:true,subtree:true});
+ pass();
+}
+start();
+})();
