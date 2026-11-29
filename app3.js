@@ -1653,7 +1653,7 @@ window.go=function(p){
  var r=prev.apply(this,arguments);
  try{
   var k=C[p];
-  if(a&&SW[p]&&k&&cur!==p&&typeof me!=='undefined'&&me&&k.uid===me.id&&Date.now()-k.t<MAX&&(a.textContent||'').length<400){a.innerHTML=k.h;window.scrollTo(0,0)}
+  if(a&&SW[p]&&k&&cur!==p&&typeof me!=='undefined'&&me&&k.uid===me.id&&Date.now()-k.t<MAX){a.innerHTML=k.h;window.scrollTo(0,0);var n=0,iv=setInterval(function(){n++;try{if(page!==p||n>25){clearInterval(iv);return}var tx=a.textContent||'';if(tx.length<60||tx.indexOf('Loading')>=0||tx.indexOf('جارٍ')>=0)a.innerHTML=k.h}catch(e){clearInterval(iv)}},40)}
  }catch(e){}
  return r;
 };
