@@ -1174,7 +1174,7 @@ var om=window.msgs;
 if(typeof om==='function'){window.msgs=async function(){var r=await om.apply(this,arguments);try{post()}catch(e){console.log('rvchat',e)}return r}}
 var os=window.send;
 if(typeof os==='function'){window.send=async function(){var r=await os.apply(this,arguments);try{window.__rvUpd&&window.__rvUpd();var l=document.querySelector('.dmlog');if(l)l.scrollTop=l.scrollHeight}catch(e){}return r}}
-new MutationObserver(function(){if(typeof page!=='undefined'&&page!=='msgs'&&document.body.classList.contains('rvchat')){document.body.classList.remove('rvchat','rvthread')}}).observe(document.getElementById('app')||document.body,{childList:true});
+new MutationObserver(function(){try{if(typeof page!=='undefined'&&page==='msgs'){post()}else if(document.body.classList.contains('rvchat')){document.body.classList.remove('rvchat','rvthread')}}catch(e){console.log('rvchat',e)}}).observe(document.getElementById('app')||document.body,{childList:true});
 })();
 
 /* v246: hidden posts: Undo toast after Hide, Settings > Hidden posts with Unhide (hidden list lives on this device) */
