@@ -1053,6 +1053,7 @@ css.textContent=[
 '.rvhd .rvback{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}.rvhd .rvback:active{background:#ffffff18}[dir=rtl] .rvhd .rvback svg{transform:scaleX(-1)}',
 '.rvhd .dmcompact{flex:1;min-width:0;padding:0!important;border:0!important;background:transparent!important;margin:0!important}',
 '.rvhd .dmcompact .av{width:42px!important;height:42px!important}.rvhd .dmcompact .avatarinner{width:42px!important;height:42px!important}',
+'.rvhd{min-height:64px;box-sizing:border-box}.rvhd .dmwho{min-height:44px}.rvhd #presline{min-height:16px;font-size:12px;line-height:16px}.rvhd .dmhl{min-height:16px}',
 '.rvhd .dmnm{font-size:16px}.rvhd .dmhl{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
 '.rvhd .dmmore{padding:6px 12px!important;font-size:20px;border:0!important;background:transparent!important;color:#fff!important}',
 'body.rvthread .dmback{display:none}',
