@@ -1418,7 +1418,7 @@ function banner(name){var b=document.getElementById('rvactb');if(!name){if(b)b.r
 window.rvActStart=async function(pid){
  if(window.__rvActAs)window.rvActStop(true);
  var r=await sb.from('profiles').select('id,kind,name,headline,about,location,created_at,interests,avatar_path,experience,photo_frame,verified,education,skills,open_to_work,looking_for,industry,instagram,facebook,official,onboarded,accept_messages').eq('id',pid).maybeSingle();if(!r.data){alert('تعذر فتح الصفحة');return}
- real=me;realProf=prof;window.__rvActAs=pid;window.__rvActName=r.data.name;
+ real=me;realProf=prof;window.__rvActAs=pid;window.__onbDone=pid;window.__rvActName=r.data.name;
  me=Object.assign({},real,r.data,{email:real.email,is_admin:false,email_notify:false,onboarded:true});prof=r.data;
  if(!origFrom){origFrom=sb.from.bind(sb);sb.from=function(t){var q=origFrom(t);if(window.__rvActAs&&t==='messages'){var sel=q.select.bind(q),pid2=window.__rvActAs;q.select=function(){return sel.apply(null,arguments).or('sender_id.eq.'+pid2+',recipient_id.eq.'+pid2)}}return q}}
  if(!origPut){origPut=window.putFile;window.putFile=putFile=async function(f,b,p){if(!window.__rvActAs)return origPut(f,b,p);var pm=me;me=Object.assign({},me,{id:real.id});try{return await origPut(f,b,p)}finally{me=pm}}}
