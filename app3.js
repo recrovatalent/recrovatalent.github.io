@@ -1554,3 +1554,27 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 var p=0;new MutationObserver(function(){if(p)return;p=1;setTimeout(function(){p=0;sweep()},150)}).observe(document.body,{childList:true,subtree:true});
 sweep();
 })();
+
+/* v272 admin accounts: Suspended / Warned tabs */
+(function(){
+var orig=window.rvAcctReview;if(!orig)return;
+window.rvAcctReview=function(){
+ orig.apply(this,arguments);
+ var ar=AR(),app=document.getElementById('app'),card=app&&app.querySelector('.card');if(!card)return;
+ var bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;margin:10px 0;flex-wrap:wrap';
+ var T=[['s',ar?'بحث':'Search'],['suspended',ar?'الموقوفة':'Suspended'],['warned',ar?'المحذَّرة':'Warned']];
+ bar.innerHTML=T.map(function(t,i){return '<button class="btn'+(i?' o':'')+'" data-m="'+t[0]+'">'+t[1]+'</button>'}).join('');
+ card.parentNode.insertBefore(bar,card);
+ var inp=document.getElementById('acrq'),res=document.getElementById('acrres'),hint=card.querySelector('p.muted');
+ function setOn(m){bar.querySelectorAll('button').forEach(function(b){var on=b.dataset.m===m;b.classList.toggle('o',!on)})}
+ setOn('s');
+ bar.addEventListener('click',async function(e){var b=e.target.closest('button');if(!b)return;var m=b.dataset.m;setOn(m);
+  if(m==='s'){inp.style.display='';hint.style.display='';res.innerHTML='<p class="muted">'+(ar?'اكتب اسم الحساب للبحث.':'Type an account name to search.')+'</p>';return}
+  inp.style.display='none';hint.style.display='none';res.innerHTML='<p class="muted">...</p>';
+  var r=await sb.rpc('admin_list_accounts',{p_mode:m});
+  if(r.error){res.innerHTML='<p class="muted">'+esc(/not_allowed/i.test(r.error.message)?(ar?'غير مسموح. هذه الميزة لحساب المالك فقط.':'Not allowed. Owner account only.'):r.error.message)+'</p>';return}
+  var L=r.data||[];
+  res.innerHTML=L.map(function(p){var d=p.at?FMT(p.at):'';var extra=m==='warned'?((p.n>1?(ar?p.n+' تحذيرات · ':p.n+' warnings · '):'')+d+(p.detail?' · '+esc(p.detail):'')):d;
+   return '<div class="srow" data-open="'+p.id+'"><span class="av">'+avatar(p)+'</span><span class="st"><b>'+esc(p.name||'')+(p.verified?badge(true,p.id):'')+'</b><span class="muted">'+(p.suspended?(ar?'موقوف · ':'Suspended · '):'')+extra+'</span></span></div>'}).join('')||'<p class="muted">'+(m==='warned'?(ar?'لا توجد تحذيرات.':'No warnings yet.'):(ar?'لا توجد حسابات موقوفة.':'No suspended accounts.'))+'</p>'});
+};
+})();
