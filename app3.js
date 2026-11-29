@@ -1636,3 +1636,27 @@ window.reviewAppeal=async function(id,ok){
  if(row){try{await sb.storage.from(IDB).remove([row.id_front,row.id_back].filter(Boolean));await sb.from('appeal_requests').update({id_front:null,id_back:null}).eq('id',id)}catch(e){}}
  verifyAdmin()};
 })();
+
+/* v275 instant paint: own Profile and Notifications show the last seen version at once, then refresh with fresh data */
+;(function(){
+var SW={profile:1,alerts:1},C={},MAX=30*60*1000;
+var prev=window.go;if(typeof prev!=='function'||prev.rv275)return;
+window.go=function(p){
+ var a=document.getElementById('app'),cur=null;
+ try{cur=page}catch(e){}
+ try{
+  if(a&&cur&&SW[cur]&&cur!==p&&typeof me!=='undefined'&&me&&!document.getElementById('rvsusp')){
+   var h=a.innerHTML,tx=a.textContent||'';
+   if(h.length>800&&tx.indexOf('Loading')<0&&tx.indexOf('جارٍ')<0&&!a.querySelector('#pa,textarea,input[type=file]'))C[cur]={h:h,t:Date.now(),uid:me.id}
+  }
+ }catch(e){}
+ var r=prev.apply(this,arguments);
+ try{
+  var k=C[p];
+  if(a&&SW[p]&&k&&cur!==p&&typeof me!=='undefined'&&me&&k.uid===me.id&&Date.now()-k.t<MAX&&(a.textContent||'').length<400){a.innerHTML=k.h;window.scrollTo(0,0)}
+ }catch(e){}
+ return r;
+};
+window.go.rv275=1;
+try{window.addEventListener('rv-drop',function(){C={}})}catch(e){}
+})();
