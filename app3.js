@@ -1557,6 +1557,7 @@ sweep();
 
 /* v272 admin accounts: Suspended / Warned tabs */
 (function(){
+var AR=function(){return typeof lang!=='undefined'&&lang==='ar'};var FMT=function(d){try{return new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true})}catch(e){return d}};
 var orig=window.rvAcctReview;if(!orig)return;
 window.rvAcctReview=function(){
  orig.apply(this,arguments);
