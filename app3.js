@@ -3,7 +3,14 @@
 var st=document.createElement('style');st.textContent='.postmenu-btn{position:absolute;top:8px;inset-inline-end:8px;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:#6b6591;font-size:18px;line-height:1;cursor:pointer;padding:0;z-index:2}.postmenu-btn:hover{background:#eee9ff}html[data-theme=dark] .postmenu-btn{color:#a9a4c9}html[data-theme=dark] .postmenu-btn:hover{background:#2a2450}.expitem{position:relative}.card:has(.postmenu-btn)>.row:first-of-type,.expitem:has(.postmenu-btn)>.row:first-of-type{padding-inline-end:44px}';document.head.appendChild(st);
 function AR(){return typeof lang!=='undefined'&&lang==='ar'}
 function rvHidden(){try{return JSON.parse(localStorage.getItem('rvhide')||'[]')}catch(e){return[]}}
-function rvSweepHidden(){var h=rvHidden();if(!h.length)return;var s={};h.forEach(function(x){s[x]=1});document.querySelectorAll('[data-postmenu]').forEach(function(b){if(s[b.dataset.postmenu]){var c=b.closest('.card,.expitem');if(c)c.remove()}})}
+function rvUnhide(id){try{localStorage.setItem('rvhide',JSON.stringify(rvHidden().filter(function(x){return String(x)!==String(id)})))}catch(e){}document.querySelectorAll('.rvhidden').forEach(function(c){if(String(c.dataset.rvhid)===String(id)){var p=c.querySelector(':scope>.rvph');if(p)p.remove();c.classList.remove('rvhidden');delete c.dataset.rvhid}})}
+window.rvUnhide=rvUnhide;
+function rvSweepHidden(){var h=rvHidden();var s={};h.forEach(function(x){s[x]=1});
+ document.querySelectorAll('.rvhidden').forEach(function(c){if(!s[c.dataset.rvhid]){var p=c.querySelector(':scope>.rvph');if(p)p.remove();c.classList.remove('rvhidden');delete c.dataset.rvhid}});
+ if(!h.length)return;
+ var ar=typeof lang!=='undefined'&&lang==='ar';
+ document.querySelectorAll('[data-postmenu]').forEach(function(b){var id=b.dataset.postmenu;if(s[id]){var c=b.closest('.card,.expitem');if(!c||c.classList.contains('rvhidden'))return;c.classList.add('rvhidden');c.dataset.rvhid=id;var p=document.createElement('div');p.className='rvph';p.innerHTML='<span>'+(ar?'تم إخفاء هذا المنشور':'This post is hidden')+'</span><span class="rvphb"><button type="button" class="rvphu">'+(ar?'تراجع':'Undo')+'</button><button type="button" class="rvphm" aria-label="'+(ar?'المزيد':'More')+'">&#8942;</button></span>';p.querySelector('.rvphu').onclick=function(){rvUnhide(id)};p.querySelector('.rvphm').onclick=function(e){if(typeof rvPop==='function')rvPop(e.currentTarget,[[ar?'إلغاء الإخفاء (رجوع المنشور)':'Unhide post',function(){rvUnhide(id)}]]);else rvUnhide(id)};c.insertBefore(p,c.firstChild)}})}
+(function(){var st=document.createElement('style');st.id='rvphcss';st.textContent='.rvhidden>*:not(.rvph){display:none!important}.rvhidden{padding:0!important}.rvph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;color:#a59fc8;font-size:14px;min-height:48px}.rvphb{display:flex;align-items:center;gap:6px}.rvph button{background:transparent;border:0;color:#c4b5fd;font-weight:800;font-size:14px;cursor:pointer;padding:6px 8px;border-radius:10px}.rvph .rvphm{font-size:20px;color:#a59fc8;line-height:1}';document.head.appendChild(st)})();
 window.rvHidePost=function(id){var h=rvHidden();if(h.indexOf(id)<0){h.push(id);try{localStorage.setItem('rvhide',JSON.stringify(h.slice(-200)))}catch(e){}}rvSweepHidden()};
 new MutationObserver(function(){if(window.__rvh)return;window.__rvh=1;setTimeout(function(){window.__rvh=0;rvSweepHidden()},150)}).observe(document.documentElement,{childList:true,subtree:true});
 window.rvReport=function(type,id,author,snap){
@@ -1186,16 +1193,6 @@ function rvHidden(){try{return JSON.parse(localStorage.getItem('rvhide')||'[]')}
 var st=document.createElement('style');st.id='rvundocss';
 st.textContent='#rvundo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:300;display:flex;align-items:center;gap:14px;background:#2a2450;color:#fff;border:1px solid #4a3f86;border-radius:14px;padding:11px 16px;box-shadow:0 8px 24px #0008;font-size:15px;max-width:92vw}#rvundo button{background:transparent;border:0;color:#c4b5fd;font-weight:800;font-size:15px;cursor:pointer;padding:2px 4px}';
 document.head.appendChild(st);
-var old=window.rvHidePost;
-window.rvHidePost=function(id){
- old(id);
- var el=document.getElementById('rvundo');if(el)el.remove();
- el=document.createElement('div');el.id='rvundo';el.setAttribute('role','status');
- el.innerHTML='<span>'+(ar()?'تم إخفاء المنشور':'Post hidden')+'</span><button type="button">'+(ar()?'تراجع':'Undo')+'</button>';
- el.querySelector('button').onclick=function(){setH(rvHidden().filter(function(x){return String(x)!==String(id)}));el.remove();if(typeof feed==='function'){try{feed()}catch(e){location.reload()}}else location.reload()};
- document.body.appendChild(el);
- clearTimeout(window.__rvundoT);window.__rvundoT=setTimeout(function(){var e=document.getElementById('rvundo');if(e)e.remove()},6000);
-};
 window.rvHiddenList=async function(){
  var app=document.getElementById('app');if(!app)return;
  app.innerHTML='<button class="btn o" onclick="settingsRoot()">'+(ar()?'رجوع للإعدادات':'Back to Settings')+'</button><div class="card"><h2>'+(ar()?'المنشورات المخفية':'Hidden posts')+'</h2><div id="rvhl" class="muted">...</div></div>';
@@ -1213,15 +1210,5 @@ window.rvHiddenList=async function(){
  var a=box.querySelector('[data-uha]');if(a)a.onclick=function(){setH([]);window.rvHiddenList()};
  var c=box.querySelector('[data-uhc]');if(c)c.onclick=function(){setH(rvHidden().filter(function(x){return found[x]}));window.rvHiddenList()};
 };
-function add(){
- try{
-  var l=document.querySelector('.rvsetlist');if(!l||l.querySelector('.rvhid'))return;
-  if(!l.querySelector('.rvblk'))return;
-  var b=document.createElement('button');b.className='rvhid';b.type='button';
-  b.innerHTML=(ar()?'المنشورات المخفية':'Hidden posts')+' <span>›</span>';
-  b.onclick=function(){window.rvHiddenList()};
-  l.insertBefore(b,l.querySelector('.rvblk').nextSibling);
- }catch(e){}
-}
-setInterval(add,600);
+
 })();
