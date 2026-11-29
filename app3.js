@@ -1647,7 +1647,7 @@ window.go=function(p){
  try{
   if(a&&cur&&SW[cur]&&cur!==p&&typeof me!=='undefined'&&me&&!document.getElementById('rvsusp')){
    var h=a.innerHTML,tx=a.textContent||'';
-   if(h.length>800&&tx.indexOf('Loading')<0&&tx.indexOf('جارٍ')<0&&!a.querySelector('#pa,textarea,input[type=file]'))C[cur]={h:h,t:Date.now(),uid:me.id}
+   if(h.length>800&&tx.indexOf('Loading')<0&&tx.indexOf('جارٍ')<0&&!a.querySelector('#pa,textarea'))C[cur]={h:h,t:Date.now(),uid:me.id}
   }
  }catch(e){}
  var r=prev.apply(this,arguments);
@@ -1657,6 +1657,6 @@ window.go=function(p){
  }catch(e){}
  return r;
 };
-window.go.rv275=1;
+window.go.rv275=1;window.go.rv275b=1;
 try{window.addEventListener('rv-drop',function(){C={}})}catch(e){}
 })();
