@@ -1506,3 +1506,32 @@ function alertsFix(){document.querySelectorAll('.alertcopy>span:not(.alertbody)'
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.rvmen');if(!a)return;e.preventDefault();e.stopPropagation();if(typeof openUser==='function')openUser(a.dataset.id)},true);
 sweep();
 })();
+
+/* v270 show email in About (optional, user-controlled) */
+(function(){
+var cache={};
+function ar(){return typeof lang!=='undefined'&&lang==='ar'}
+var css=document.createElement('style');css.textContent='.rvem{margin-top:6px;font-size:14px}.rvem a{color:#a78bfa}.rvemset{margin:12px 0;padding:12px;border:1px solid #3a3270;border-radius:12px;background:#17133a}.rvemset label{display:flex;align-items:center;gap:8px;font-weight:600}.rvemset input[type=email]{width:100%;box-sizing:border-box;margin-top:8px}.rvemset small{display:block;margin-top:6px;color:#9a95c8}';document.head.appendChild(css);
+async function inject(){
+ if(typeof sb==='undefined'||typeof me==='undefined'||!me)return;
+ var card=document.querySelector('#app .card.profiledata');
+ if(card&&!card.querySelector('.rvem')){
+  var uid=(typeof page!=='undefined'&&page==='user'&&typeof viewId!=='undefined'&&viewId)?viewId:me.id;
+  card.dataset.em='1';var d=document.createElement('div');d.className='rvem';d.style.display='none';card.appendChild(d);
+  if(cache[uid]===undefined){var r=await sb.rpc('get_contact',{uid:uid});cache[uid]=r.data||null}
+  if(cache[uid]&&d.isConnected){d.style.display='';d.innerHTML='✉ ';var a=document.createElement('a');a.href='mailto:'+cache[uid];a.textContent=cache[uid];d.appendChild(a)}
+ }
+ var pa=document.getElementById('pa');
+ if(pa&&!document.getElementById('rvemset')){
+  var box=document.createElement('div');box.id='rvemset';box.className='rvemset';
+  box.innerHTML='<label><input type="checkbox" id="rvemck"><span>'+(ar()?'إظهار إيميل التواصل في نبذة عنّي':'Show a contact email in my About')+'</span></label><input type="email" id="rvemin" dir="ltr" placeholder="name@example.com"><small id="rvemst">'+(ar()?'اختياري. الناس بيشوفوه في صفحتك فقط لو فعّلت الخيار.':'Optional. People only see it if this is on.')+'</small>';
+  pa.insertAdjacentElement('afterend',box);
+  var ck=box.querySelector('#rvemck'),inp=box.querySelector('#rvemin'),st=box.querySelector('#rvemst');
+  var c=await sb.rpc('my_contact');var row=c.data&&c.data[0]||{};ck.checked=!!row.show_email;inp.value=row.contact_email||me.email||'';
+  var save=async function(){st.textContent='...';var x=await sb.rpc('set_contact',{show:ck.checked,mail:inp.value});if(x.error){st.textContent=x.error.message;if(ck.checked&&/email/i.test(x.error.message))ck.checked=false;return}delete cache[me.id];st.textContent=ar()?'تم الحفظ':'Saved'};
+  ck.onchange=save;inp.onchange=function(){if(ck.checked)save()};
+ }
+}
+var p=0;new MutationObserver(function(){if(p)return;p=1;setTimeout(function(){p=0;inject()},150)}).observe(document.body,{childList:true,subtree:true});
+inject();
+})();
