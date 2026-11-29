@@ -1639,24 +1639,17 @@ window.reviewAppeal=async function(id,ok){
 
 /* v275 instant paint: own Profile and Notifications show the last seen version at once, then refresh with fresh data */
 ;(function(){
-var SW={profile:1,alerts:1},C={},MAX=30*60*1000;
-var prev=window.go;if(typeof prev!=='function'||prev.rv275)return;
-window.go=function(p){
- var a=document.getElementById('app'),cur=null;
- try{cur=page}catch(e){}
- try{
-  if(a&&cur&&SW[cur]&&cur!==p&&typeof me!=='undefined'&&me&&!document.getElementById('rvsusp')){
-   var h=a.innerHTML,tx=a.textContent||'';
-   if(h.length>800&&tx.indexOf('Loading')<0&&tx.indexOf('جارٍ')<0&&!a.querySelector('#pa,textarea'))C[cur]={h:h,t:Date.now(),uid:me.id}
-  }
- }catch(e){}
- var r=prev.apply(this,arguments);
- try{
-  var k=C[p];
-  if(a&&SW[p]&&k&&cur!==p&&typeof me!=='undefined'&&me&&k.uid===me.id&&Date.now()-k.t<MAX){a.innerHTML=k.h;window.scrollTo(0,0);var n=0,iv=setInterval(function(){n++;try{if(page!==p||n>25){clearInterval(iv);return}var tx=a.textContent||'';if(tx.length<60||tx.indexOf('Loading')>=0||tx.indexOf('جارٍ')>=0)a.innerHTML=k.h}catch(e){clearInterval(iv)}},40)}
- }catch(e){}
- return r;
-};
-window.go.rv275=1;window.go.rv275b=1;
+var C={},MAX=30*60*1000;
+function wrapFn(name){
+ var o=window[name];if(typeof o!=='function'||o.rv275)return;
+ var f=async function(){
+  var a=document.getElementById('app'),edit=arguments[0]===true,mine=(typeof me!=='undefined'&&me)?me.id:null;
+  try{var k=C[name];if(a&&!edit&&mine&&k&&k.uid===mine&&Date.now()-k.t<MAX&&!document.getElementById('rvsusp')){a.innerHTML=k.h;window.scrollTo(0,0)}}catch(e){}
+  var r=await o.apply(this,arguments);
+  try{setTimeout(function(){try{var b=document.getElementById('app');if(!edit&&mine&&b&&page===(name==='alerts'?'alerts':'profile')){var h=b.innerHTML,tx=b.textContent||'';if(h.length>300&&tx.indexOf('Loading')<0&&tx.indexOf('جارٍ')<0&&!b.querySelector('#pa,textarea'))C[name]={h:h,t:Date.now(),uid:mine}}}catch(e){}},700)}catch(e){}
+  return r};
+ f.rv275=1;window[name]=f;
+}
+wrapFn('profile');wrapFn('alerts');
 try{window.addEventListener('rv-drop',function(){C={}})}catch(e){}
 })();
