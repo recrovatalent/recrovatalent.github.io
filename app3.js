@@ -998,7 +998,7 @@ function render(inp,file){
   var b=e.target.closest('button[data-a]');if(!b)return;e.preventDefault();var a=b.getAttribute('data-a');
   if(a==='x'){clear(inp);return}
   if(a==='rep'){inp.click();return}
-  var im=d.querySelector('img');
+  var im=d.querySelector('img');if(!im.naturalWidth)return;
   var c=document.createElement('canvas'),w=im.naturalWidth,h=im.naturalHeight;
   var sc=Math.min(1,2000/Math.max(w,h));w=Math.round(w*sc);h=Math.round(h*sc);
   if(a==='rot'){c.width=h;c.height=w;var x=c.getContext('2d');x.translate(h,0);x.rotate(Math.PI/2);x.drawImage(im,0,0,w,h)}
