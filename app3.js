@@ -1342,10 +1342,12 @@ window.rvPageManage=async function(pid){
  var pg=(await myPages()).find(function(x){return x.id===pid});if(!pg)return;var role=pg.role;
  var o=document.createElement('div');o.className='rvpmo';o.innerHTML='<div class="rvpm"><div class="rvpmh"><span>إدارة الصفحة: '+E(pg.name)+' ('+(RL[role]||role)+')</span><button type="button" id="rvpmx">✕</button></div><div class="rvpmt"></div><div class="rvpmc"></div></div>';document.body.appendChild(o);
  var tabs=o.querySelector('.rvpmt'),c=o.querySelector('.rvpmc');o.querySelector('#rvpmx').onclick=function(){o.remove();if(typeof render==='function')render()};
- var T=[['post','نشر باسم الصفحة'],['edit','تعديل البيانات'],['team','الفريق'],['stats','الإحصائيات'],['posts','المنشورات']];
+ var T=[['act','التصرف كالصفحة'],['post','نشر باسم الصفحة'],['edit','تعديل البيانات'],['team','الفريق'],['stats','الإحصائيات'],['posts','المنشورات']].concat((role==='owner'||role==='admin')?[['status','حالة الصفحة']]:[]);
  T.forEach(function(t){var b=document.createElement('button');b.type='button';b.textContent=t[1];b.dataset.k=t[0];b.onclick=function(){show(t[0])};tabs.appendChild(b)});
  function show(k){tabs.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)});c.innerHTML='<p style="color:#aaa">...</p>';V[k]()}
  var V={
+ act:function(){var on=window.__rvActAs===pid;c.innerHTML='<p>وضع التصرف كالصفحة: كل نشر وإعجاب وتعليق ورد ورسالة بيطلع باسم <b>'+E(pg.name)+'</b> وصورتها، لحد ما ترجع لحسابك. زرار الرجوع بيفضل ظاهر تحت.</p><p style="color:#aaa;font-size:13px">لو عملت تحديث للصفحة أو سجلت خروج، الوضع بيتقفل لوحده وترجع لحسابك.</p><button class="go" type="button" id="aa">'+(on?'الرجوع لحسابي':'ابدأ التصرف كـ '+E(pg.name))+'</button>';c.querySelector('#aa').onclick=async function(){if(on){window.rvActStop()}else{await window.rvActStart(pid)}o.remove()}},
+ status:async function(){var r=await sb.from('profiles').select('suspended').eq('id',pid).maybeSingle();var sus=!!(r.data&&r.data.suspended);c.innerHTML='<p>الحالة الحالية: <b>'+(sus?'متوقفة (مخفية عن الجميع)':'نشطة')+'</b></p><p style="color:#aaa;font-size:13px">إيقاف الصفحة بيخفيها هي ومنشوراتها عن الناس. تقدر ترجعها في أي وقت من هنا. الصلاحية للمالك والمدير فقط.</p><button class="go '+(sus?'':'dg')+'" type="button" id="st" style="'+(sus?'':'background:#a3203a')+'">'+(sus?'إعادة تفعيل الصفحة':'إيقاف الصفحة')+'</button>';c.querySelector('#st').onclick=async function(){if(!confirm(sus?'إعادة تفعيل الصفحة؟':'إيقاف الصفحة وإخفاؤها عن الناس؟'))return;var x=await sb.rpc('page_set_active',{pid:pid,active:sus});if(x.error)msg(c,x.error.message,1);else V.status()}},
  post:function(){c.innerHTML='<label>النص</label><textarea id="pmt" rows="5" placeholder="اكتب منشور باسم الصفحة"></textarea><label>صورة (اختياري)</label><input type="file" id="pmf" accept="image/*"><button class="go" type="button" id="pmg">نشر باسم '+E(pg.name)+'</button>';
   c.querySelector('#pmg').onclick=async function(){var b=this,v=c.querySelector('#pmt').value.trim(),f=c.querySelector('#pmf').files[0];if(!v&&!f)return;b.disabled=true;msg(c,'جاري النشر...');var path=null;try{if(f)path=await putFile(f,'recrova-images','post');var r=await sb.from('posts').insert({author_id:pid,body:v,image_path:path});if(r.error)throw r.error;c.querySelector('#pmt').value='';c.querySelector('#pmf').value='';msg(c,'تم النشر باسم الصفحة')}catch(e){msg(c,e.message||'حدث خطأ',1)}b.disabled=false}},
  edit:async function(){var r=await sb.from('profiles').select('name,headline,industry,location,about,instagram,facebook,avatar_path').eq('id',pid).maybeSingle();var p=r.data||{};
@@ -1362,7 +1364,7 @@ window.rvPageManage=async function(pid){
   c.querySelectorAll('[data-ar]').forEach(function(b){b.onclick=async function(){var x=await sb.from('posts').update({archived_at:b.dataset.ar==='1'?new Date().toISOString():null}).eq('id',b.dataset.id);if(x.error)msg(c,x.error.message,1);else V.posts()}});
   c.querySelectorAll('[data-del]').forEach(function(b){b.onclick=async function(){if(!confirm('حذف المنشور نهائيًا؟'))return;var x=await sb.from('posts').delete().eq('id',b.dataset.del);if(x.error)msg(c,x.error.message,1);else V.posts()}})}
  };
- show('post');
+ show('act');
 };
 var busy=0;
 async function inject(){document.querySelectorAll('.rvpmb').forEach(function(x){x.remove()});return;if(busy)return;busy=1;try{
@@ -1407,3 +1409,21 @@ new MutationObserver(function(){if(document.querySelector('.dmlog'))paint()}).ob
 (function(){if(!/CriOS/.test(navigator.userAgent))return;var st=document.createElement('style');st.textContent='body.rvkb .rvcwrap{padding-bottom:62px!important}';document.head.appendChild(st)})();
 
 ;(function(){var st=document.createElement('style');st.textContent='#app{padding-bottom:120px!important}';document.head.appendChild(st)})();
+
+/* v262 act-as page */
+(function(){
+var real=null,realProf=null,origFrom=null,origPut=null;
+var st=document.createElement('style');st.textContent='#rvactb{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:450;background:#5b2fd6;color:#fff;border-radius:22px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:10px;font-size:13px;box-shadow:0 6px 20px #0008;direction:rtl;max-width:94vw}#rvactb button{border:0;border-radius:16px;background:#fff;color:#5b2fd6;font-weight:700;padding:6px 12px;font-size:13px}';document.head.appendChild(st);
+function banner(name){var b=document.getElementById('rvactb');if(!name){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='rvactb';document.body.appendChild(b)}b.innerHTML='<span>تتصرف كـ <b></b></span><button type="button">رجوع لحسابي</button>';b.querySelector('b').textContent=name;b.querySelector('button').onclick=function(){window.rvActStop()}}
+window.rvActStart=async function(pid){
+ if(window.__rvActAs)window.rvActStop(true);
+ var r=await sb.from('profiles').select('*').eq('id',pid).maybeSingle();if(!r.data){alert('تعذر فتح الصفحة');return}
+ real=me;realProf=prof;window.__rvActAs=pid;window.__rvActName=r.data.name;
+ me=Object.assign({},real,r.data,{email:real.email});prof=r.data;
+ if(!origFrom){origFrom=sb.from.bind(sb);sb.from=function(t){var q=origFrom(t);if(window.__rvActAs&&t==='messages'){var sel=q.select.bind(q),pid2=window.__rvActAs;q.select=function(){return sel.apply(null,arguments).or('sender_id.eq.'+pid2+',recipient_id.eq.'+pid2)}}return q}}
+ if(!origPut){origPut=window.putFile;window.putFile=putFile=async function(f,b,p){if(!window.__rvActAs)return origPut(f,b,p);var pm=me;me=Object.assign({},me,{id:real.id});try{return await origPut(f,b,p)}finally{me=pm}}}
+ window.__msgCache=null;banner(r.data.name);go('feed');
+};
+window.rvActStop=function(quiet){if(!window.__rvActAs)return;me=real;prof=realProf;window.__rvActAs=null;window.__msgCache=null;banner(null);if(!quiet)go('feed')};
+setInterval(function(){if(window.__rvActAs&&(!me||me.id!==window.__rvActAs)){window.__rvActAs=null;banner(null)}},1500);
+})();
