@@ -1474,7 +1474,7 @@ function isTarget(el){return el&&el.tagName==='TEXTAREA'&&(el.id==='np'||/^(comm
 function esc2(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 document.addEventListener('input',function(e){
  var el=e.target;if(!isTarget(el))return;
- var pos=el.selectionStart,before=el.value.slice(0,pos);var m=/(^|\s)@([^\s@]{0,30})$/.exec(before);
+ var pos=el.selectionStart,before=el.value.slice(0,pos);var m=/(^|\s)@([^\s@]{0,30}(?:\s[^\s@]{1,30})?)$/.exec(before);
  if(!m){close();return}
  var q=m[2];clearTimeout(tmr);var my=++seq;
  tmr=setTimeout(async function(){
