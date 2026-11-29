@@ -1176,3 +1176,51 @@ var os=window.send;
 if(typeof os==='function'){window.send=async function(){var r=await os.apply(this,arguments);try{window.__rvUpd&&window.__rvUpd();var l=document.querySelector('.dmlog');if(l)l.scrollTop=l.scrollHeight}catch(e){}return r}}
 new MutationObserver(function(){if(typeof page!=='undefined'&&page!=='msgs'&&document.body.classList.contains('rvchat')){document.body.classList.remove('rvchat','rvthread')}}).observe(document.getElementById('app')||document.body,{childList:true});
 })();
+
+/* v246: hidden posts: Undo toast after Hide, Settings > Hidden posts with Unhide (hidden list lives on this device) */
+;(function(){
+function ar(){return typeof lang!=='undefined'&&lang==='ar'}
+function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function setH(h){try{localStorage.setItem('rvhide',JSON.stringify(h))}catch(e){}}
+var st=document.createElement('style');st.id='rvundocss';
+st.textContent='#rvundo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:300;display:flex;align-items:center;gap:14px;background:#2a2450;color:#fff;border:1px solid #4a3f86;border-radius:14px;padding:11px 16px;box-shadow:0 8px 24px #0008;font-size:15px;max-width:92vw}#rvundo button{background:transparent;border:0;color:#c4b5fd;font-weight:800;font-size:15px;cursor:pointer;padding:2px 4px}';
+document.head.appendChild(st);
+var old=window.rvHidePost;
+window.rvHidePost=function(id){
+ old(id);
+ var el=document.getElementById('rvundo');if(el)el.remove();
+ el=document.createElement('div');el.id='rvundo';el.setAttribute('role','status');
+ el.innerHTML='<span>'+(ar()?'تم إخفاء المنشور':'Post hidden')+'</span><button type="button">'+(ar()?'تراجع':'Undo')+'</button>';
+ el.querySelector('button').onclick=function(){setH(rvHidden().filter(function(x){return String(x)!==String(id)}));el.remove();if(typeof feed==='function'){try{feed()}catch(e){location.reload()}}else location.reload()};
+ document.body.appendChild(el);
+ clearTimeout(window.__rvundoT);window.__rvundoT=setTimeout(function(){var e=document.getElementById('rvundo');if(e)e.remove()},6000);
+};
+window.rvHiddenList=async function(){
+ var app=document.getElementById('app');if(!app)return;
+ app.innerHTML='<button class="btn o" onclick="settingsRoot()">'+(ar()?'رجوع للإعدادات':'Back to Settings')+'</button><div class="card"><h2>'+(ar()?'المنشورات المخفية':'Hidden posts')+'</h2><div id="rvhl" class="muted">...</div></div>';
+ var ids=rvHidden(),box=document.getElementById('rvhl');if(!box)return;
+ if(!ids.length){box.textContent=ar()?'لا توجد منشورات مخفية.':'No hidden posts.';return}
+ var r=await sb.from('posts').select('id,body,author_id,image_path,created_at').in('id',ids);
+ var posts=r.data||[],pr={};
+ if(posts.length){var pp=await sb.from('profiles').select('id,name').in('id',posts.map(function(p){return p.author_id}));(pp.data||[]).forEach(function(x){pr[x.id]=x.name})}
+ var found={};posts.forEach(function(p){found[p.id]=1});
+ var rows=posts.sort(function(a,b){return ids.indexOf(b.id)-ids.indexOf(a.id)}).map(function(p){return '<div class="row" style="align-items:center;gap:10px;margin-top:12px;padding-bottom:10px;border-bottom:1px solid #2a2450"><div style="flex:1;min-width:0"><b>'+esc2(pr[p.author_id]||'')+'</b><div class="muted" style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc2((p.body||(p.image_path?(ar()?'منشور بصورة':'Photo post'):'')).slice(0,80))+'</div></div><button class="btn o" data-uh="'+esc2(p.id)+'">'+(ar()?'إظهار':'Unhide')+'</button></div>'}).join('');
+ var gone=ids.filter(function(x){return !found[x]}).length;
+ box.className='';
+ box.innerHTML=rows+(gone?'<div class="muted" style="margin-top:12px;font-size:13px">'+(ar()?'منشورات محذوفة أو غير متاحة: ':'Deleted or unavailable posts: ')+gone+' <button class="btn o" data-uhc="1" style="margin-inline-start:8px">'+(ar()?'مسحها من القائمة':'Clear')+'</button></div>':'')+'<div style="margin-top:14px"><button class="btn o" data-uha="1">'+(ar()?'إظهار الكل':'Unhide all')+'</button></div>';
+ box.querySelectorAll('[data-uh]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-uh');setH(rvHidden().filter(function(x){return String(x)!==id}));window.rvHiddenList()}});
+ var a=box.querySelector('[data-uha]');if(a)a.onclick=function(){setH([]);window.rvHiddenList()};
+ var c=box.querySelector('[data-uhc]');if(c)c.onclick=function(){setH(rvHidden().filter(function(x){return found[x]}));window.rvHiddenList()};
+};
+function add(){
+ try{
+  var l=document.querySelector('.rvsetlist');if(!l||l.querySelector('.rvhid'))return;
+  if(!l.querySelector('.rvblk'))return;
+  var b=document.createElement('button');b.className='rvhid';b.type='button';
+  b.innerHTML=(ar()?'المنشورات المخفية':'Hidden posts')+' <span>›</span>';
+  b.onclick=function(){window.rvHiddenList()};
+  l.insertBefore(b,l.querySelector('.rvblk').nextSibling);
+ }catch(e){}
+}
+setInterval(add,600);
+})();
