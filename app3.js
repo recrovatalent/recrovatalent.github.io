@@ -1535,3 +1535,22 @@ async function inject(){
 var p=0;new MutationObserver(function(){if(p)return;p=1;setTimeout(function(){p=0;inject()},150)}).observe(document.body,{childList:true,subtree:true});
 inject();
 })();
+
+/* v271 hashtags: #tag in post text becomes a link that opens the Posts search */
+(function(){
+var css=document.createElement('style');css.textContent='a.rvtag{color:#a78bfa;font-weight:600;text-decoration:none}';document.head.appendChild(css);
+var RE=/(^|[\s(])#([A-Za-z0-9_\u0600-\u06FF]{2,40})/g;
+function sweep(){
+ var root=document.getElementById('app');if(!root||root.textContent.indexOf('#')<0)return;
+ var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),nodes=[],n;
+ while(n=w.nextNode()){if(n.nodeValue.indexOf('#')<0)continue;var pe=n.parentNode;if(!pe||!pe.closest)continue;if(pe.closest('a,button,textarea,input,script,style,h1,h2,h3,h4,select,[contenteditable]'))continue;if(pe.tagName!=='P'&&!pe.closest('p'))continue;RE.lastIndex=0;if(RE.test(n.nodeValue))nodes.push(n)}
+ nodes.forEach(function(n){var s=n.nodeValue,frag=document.createDocumentFragment(),last=0,m;RE.lastIndex=0;
+  while(m=RE.exec(s)){var st=m.index+m[1].length;if(st>last)frag.appendChild(document.createTextNode(s.slice(last,st)));var a=document.createElement('a');a.className='rvtag';a.href='#';a.dataset.tag=m[2];a.textContent='#'+m[2];frag.appendChild(a);last=st+1+m[2].length}
+  if(last<s.length)frag.appendChild(document.createTextNode(s.slice(last)));n.parentNode.replaceChild(frag,n)})}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.rvtag');if(!a)return;e.preventDefault();e.stopPropagation();
+ if(typeof gs==='undefined'||typeof search!=='function')return;
+ try{document.querySelectorAll('dialog[open]').forEach(function(d){try{d.close()}catch(x){}})}catch(x){}
+ gs.q='#'+a.dataset.tag;gs.tab='posts';search();if(typeof gDebounce==='function')gDebounce();window.scrollTo(0,0)},true);
+var p=0;new MutationObserver(function(){if(p)return;p=1;setTimeout(function(){p=0;sweep()},150)}).observe(document.body,{childList:true,subtree:true});
+sweep();
+})();
