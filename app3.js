@@ -836,3 +836,18 @@ window.go.rv233=1;window.go.rv217=1;window.go.rv211=1;
 /* any real data change must drop kept screens so nothing stale shows after sign-out/sign-in */
 try{window.addEventListener('rv-drop',function(){K={}})}catch(e){}
 })();
+
+/* v235: found the cause of "scroll down then jumps up" and visible redraw. (1) an old tab cache in app2.js put stale HTML back after every tab switch and then forced scrollTo(saved spot) six times over 4 seconds, yanking the user back up while they scrolled. Disabled; v233 keep-alive replaces it for Feed/Jobs/Network. (2) content-visibility:auto with a guessed 160px card height made iPhone Safari re-measure cards while scrolling (scroll jumps). Turned off. */
+;(function(){
+try{window.__tabcache=new Proxy({},{get:function(){return undefined},set:function(){return true}})}catch(e){}
+var st=document.createElement('style');st.id='rvnocv';
+st.textContent='.card,.jdetail,#pl>.p,ul.list>li{content-visibility:visible!important;contain-intrinsic-size:none!important}';
+document.head.appendChild(st);
+})();
+
+/* v235b: Settings must not duplicate the Admin entry (it lives in the ... menu) */
+;(function(){
+var st=document.createElement('style');st.id='rvnoadminrow';st.textContent='.settingslist button[onclick="settings(11)"]{display:none!important}';document.head.appendChild(st);
+function hide(){try{document.querySelectorAll('.settingslist button').forEach(function(b){var t=(b.textContent||'').replace('›','').trim();if(t==='Admin'||t==='الإدارة'||t==='Admin inbox'||t==='صندوق الإدارة')b.style.display='none'})}catch(e){}}
+setInterval(hide,700);
+})();
