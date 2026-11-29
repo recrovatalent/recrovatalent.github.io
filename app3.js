@@ -1076,7 +1076,7 @@ css.textContent=[
 '.dmlog .dmentry.rvwav{padding-left:38px}.dmlog .rvsav{position:absolute;left:0;bottom:2px;width:30px;height:30px;padding:0;border:0;background:transparent;overflow:hidden;border-radius:50%}.dmlog .rvsav .avatarinner{width:30px!important;height:30px!important;font-size:11px}',
 '.rvday{align-self:center;text-align:center;margin:14px auto 8px;font-size:12px;color:#a59fc8;background:#1d1945;border-radius:12px;padding:3px 12px;width:max-content}',
 /* composer */
-'body.rvkb .rvcwrap{padding-bottom:64px!important}.rvcwrap{flex:none;padding:6px 10px calc(env(safe-area-inset-bottom,0px) + 8px);background:#17133a;border-top:1px solid #2f2860}',
+'body.rvkb .rvcwrap{padding-bottom:6px!important}.rvcwrap{flex:none;padding:6px 10px calc(env(safe-area-inset-bottom,0px) + 8px);background:#17133a;border-top:1px solid #2f2860}',
 '#dmreply:not(:empty){display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:7px 10px;border-inline-start:3px solid #a78bfa;background:#26214a;border-radius:10px;font-size:13px;color:#d9d3f7}',
 '#dmfilelabel:not(:empty){font-size:12px;color:#c4b5fd;padding:0 6px 6px}',
 '.rvbar{display:flex;align-items:flex-end;gap:6px}',
