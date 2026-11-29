@@ -879,3 +879,21 @@ function add(){
 }
 setInterval(add,800);
 })();
+
+/* v237: apply the Admin-row removal and the Blocked accounts row to the real Settings home (.rvsetlist) */
+;(function(){
+var st=document.createElement('style');st.id='rvnoadminrow2';st.textContent='.rvsetlist button[onclick="settings(25)"]{display:none!important}';document.head.appendChild(st);
+function ar(){return typeof lang!=='undefined'&&lang==='ar'}
+function add(){
+ try{
+  var l=document.querySelector('.rvsetlist');if(!l||l.querySelector('.rvblk'))return;
+  if(!l.querySelector('button[onclick="settings(20)"]'))return;
+  var b=document.createElement('button');b.className='rvblk';b.type='button';
+  b.innerHTML=(ar()?'الحسابات المحظورة':'Blocked accounts')+' <span>›</span>';
+  b.onclick=function(){window.rvBlockedList()};
+  var adm=l.querySelector('button[onclick="settings(25)"]');
+  if(adm)l.insertBefore(b,adm);else l.appendChild(b);
+ }catch(e){}
+}
+setInterval(add,600);
+})();
