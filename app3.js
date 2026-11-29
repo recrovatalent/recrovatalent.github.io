@@ -1020,7 +1020,7 @@ if(window.__rvChat)return;window.__rvChat=1;
 var ar=function(){return typeof lang!=='undefined'&&lang==='ar'};
 var css=document.createElement('style');css.id='rvchatcss';
 css.textContent=[
-'body.rvchat #rvfoot{display:none!important}',
+'body.rvchat #rvfoot,body.rvchat .appbadges{display:none!important}',
 'body.rvchat main#app{padding-bottom:0}',
 /* list */
 '.rvlisthd{padding:14px 14px 4px}.rvlisthd h2{margin:0 0 10px;font-size:22px;font-weight:800;color:#fff}',
@@ -1109,6 +1109,8 @@ function list(dm){
  rows.forEach(function(r){
   var m=(r.getAttribute('onclick')||'').match(/chatWith='([^']+)'/);if(!m)return;var id=m[1];
   var last=null,a=window.dmMessages||[];for(var i=a.length-1;i>=0;i--){var x=a[i];if((x.sender_id===id&&x.recipient_id===me.id)||(x.recipient_id===id&&x.sender_id===me.id)){last=x;break}}
+  if(last&&!r.querySelector('.rvmeta,.rvtm')){var t=document.createElement('span');t.className='rvtm';t.textContent=shortTime(new Date(last.created_at));r.querySelector('.dmthreadtext').insertAdjacentElement('afterend',t)}
+  if(last&&last.sender_id===me.id){var sm=r.querySelector('.dmthreadtext small');if(sm&&!/^(أنت|You)/.test(sm.textContent))sm.textContent=(ar()?'أنت: ':'You: ')+sm.textContent}
   if(r.querySelector('.dmunread'))r.classList.add('rvun');
  });
  checkEmpty(dm);
