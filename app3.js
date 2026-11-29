@@ -1670,7 +1670,7 @@ async function show(ta){var tk=tokenOf(ta);if(!tk){hide();return}
  if(!items.length){hide();return}
  if(!dd){dd=document.createElement('div');dd.id='rvtagdd';document.body.appendChild(dd)}
  cur={ta:ta,tk:tk};var ar=AR();
- dd.innerHTML=items.map(function(x){return '<button type="button" data-t="'+x.t.replace(/"/g,'')+'"><b>#'+x.t.replace(/</g,'&lt;')+'</b><small>'+x.n+(ar?' منشور':' posts')+'</small></button>'}).join('');
+ dd.innerHTML=items.map(function(x){return '<button type="button" data-t="'+x.t.replace(/"/g,'')+'"><b dir="ltr">#'+x.t.replace(/</g,'&lt;')+'</b><small>'+x.n+(ar?' منشور':' posts')+'</small></button>'}).join('');
  dd.dir=ar?'rtl':'ltr';
  var r=ta.getBoundingClientRect(),w=Math.min(r.width,320);dd.style.width=w+'px';dd.style.top=Math.min(r.bottom+4,window.innerHeight-250)+'px';
  if(ar){dd.style.right=Math.max(8,window.innerWidth-r.right)+'px';dd.style.left='auto'}else{dd.style.left=Math.max(8,r.left)+'px';dd.style.right='auto'}}
@@ -1683,8 +1683,8 @@ window.addEventListener('scroll',function(){if(dd&&cur)hide()},{passive:true});
 var origRS=window.runSearch;
 if(typeof origRS==='function'){window.runSearch=async function(){var r=await origRS.apply(this,arguments);try{
  var g=window.gs,box=document.getElementById('gres');if(!box)return r;var old=document.getElementById('rvtaghd');var q=(g&&g.q||'').trim();
- if(g&&g.tab==='posts'&&/^#[A-Za-z0-9_\u0600-\u06FF]{2,40}$/.test(q)){var n=box.querySelectorAll(':scope > .card').length,ar=AR();
-  var h=old||document.createElement('div');h.id='rvtaghd';h.className='card';h.innerHTML='<h2>'+q.replace(/</g,'&lt;')+'</h2><p class="muted">'+(ar?('المنشورات التي تحتوي على هذا الوسم'+(n?': '+n:'')):('Posts with this hashtag'+(n?': '+n:'')))+'</p>';
+ if(g&&g.tab==='posts'&&/^#[A-Za-z0-9_\u0600-\u06FF]{2,40}$/.test(q)){var n=box.querySelectorAll('.card').length,ar=AR();
+  var h=old||document.createElement('div');h.id='rvtaghd';h.className='card';h.innerHTML='<h2 dir="ltr" style="text-align:start">'+q.replace(/</g,'&lt;')+'</h2><p class="muted">'+(ar?('المنشورات التي تحتوي على هذا الوسم'+(n?': '+n:'')):('Posts with this hashtag'+(n?': '+n:'')))+'</p>';
   if(!old)box.parentNode.insertBefore(h,box)}else if(old)old.remove()}catch(e){}return r};
  try{runSearch=window.runSearch}catch(e){}}
 })();
