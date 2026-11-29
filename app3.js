@@ -45,7 +45,7 @@ function AR(){return typeof lang!=='undefined'&&lang==='ar'}
 function FMT(d){try{return new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true})}catch(e){return d}}
 window.rvAcctReview=function(){
  var ar=AR(),app=document.getElementById('app');
- app.innerHTML='<button class="btn o" onclick="settingsRoot()">'+(ar?'رجوع إلى الإعدادات':'Back to Settings')+'</button><div class="card"><h2>'+(ar?'مراجعة حساب':'Account review')+'</h2><p class="muted">'+(ar?'ابحث بالاسم عن أي حساب لمراجعته.':'Search any account by name to review it.')+'</p><input id="acrq" placeholder="'+(ar?'اسم الحساب':'Account name')+'" style="width:100%"><div id="acrres" style="margin-top:10px"></div></div><div id="acrview"></div>';
+ app.innerHTML='<button class="btn o" onclick="settingsRoot()">'+(ar?'رجوع إلى الإعدادات':'Back to Settings')+'</button><div class="card"><h2>'+(ar?'الحسابات':'Accounts')+'</h2><p class="muted">'+(ar?'ابحث بالاسم عن أي حساب لمراجعته.':'Search any account by name to review it.')+'</p><input id="acrq" placeholder="'+(ar?'اسم الحساب':'Account name')+'" style="width:100%"><div id="acrres" style="margin-top:10px"></div></div><div id="acrview"></div>';
  var res=document.getElementById('acrres'),inp=document.getElementById('acrq');
  res.addEventListener('click',function(e){var row=e.target.closest('[data-open]');if(row)rvAcctOpen(row.dataset.open)});
  function draw(list){res.innerHTML=list.map(function(p){return '<div class="srow" data-open="'+p.id+'"><span class="av">'+avatar(p)+'</span><span class="st"><b>'+esc(p.name||'')+(p.verified?badge(true,p.id):'')+'</b><span class="muted">'+esc(p.headline||'')+' · '+(p.kind==='company'?(ar?'شركة':'Company'):(ar?'شخص':'Person'))+(p.suspended?' · '+(ar?'موقوف':'SUSPENDED'):'')+'</span></span></div>'}).join('')||'<p class="muted">'+(ar?'لا نتائج.':'No results.')+'</p>'}
@@ -89,7 +89,7 @@ window.rvAcctAct=async function(id,ds){
  if(m)m.textContent=err?err.message:(ar?'تم.':'Done.');
  if(!err)rvAcctOpen(id);
 };
-;(function wrap(){var os=window.settings;if(typeof os!=='function'||os.rv200)return;window.settings=function(section){var ar=AR();if(section===12){if(!me||me.id!==OWNER)return;rvAcctReview();return}var r=os.apply(this,arguments);setTimeout(function(){if(me&&me.id===OWNER){var b11=document.querySelector('#app button[onclick="settings(11)"]');if(b11&&!document.querySelector('#app button[onclick="settings(12)"]')){var b=document.createElement('button');b.setAttribute('onclick','settings(12)');b.innerHTML=(ar?'مراجعة حساب':'Account review')+' <span style="float:inline-end">›</span>';b11.insertAdjacentElement('afterend',b)}}},90);return r};window.settings.rv200=1})();
+;(function wrap(){var os=window.settings;if(typeof os!=='function'||os.rv200)return;window.settings=function(section){var ar=AR();if(section===12){if(!me||me.id!==OWNER)return;rvAcctReview();return}var r=os.apply(this,arguments);setTimeout(function(){if(me&&me.id===OWNER){var b11=document.querySelector('#app button[onclick="settings(11)"]');if(b11&&!document.querySelector('#app button[onclick="settings(12)"]')){var b=document.createElement('button');b.setAttribute('onclick','settings(12)');b.innerHTML=(ar?'الحسابات':'Accounts')+' <span style="float:inline-end">›</span>';b11.insertAdjacentElement('afterend',b)}}},90);return r};window.settings.rv200=1})();
 })();
 
 /* v200b: Follow / Follow back button in post headers */
