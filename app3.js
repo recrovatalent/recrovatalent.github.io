@@ -168,7 +168,7 @@ window.chatMenu=async function(id){
  items.push([ar?'عرض الملف الشخصي':'Show profile',function(){openUser(id)}]);
  items.push([ar?'نسخ رابط الملف الشخصي':'Copy profile link',async function(){var u=location.origin+location.pathname+'?profile='+id;try{await navigator.clipboard.writeText(u);alert(ar?'تم نسخ الرابط':'Link copied')}catch(e){rvPrompt(ar?'رابط الملف':'Profile link',u)}}]);
  items.push([muted?(ar?'إلغاء الكتم':'Unmute'):(ar?'كتم':'Mute'),async function(){var x=muted?await sb.from('user_mutes').delete().eq('muter_id',me.id).eq('muted_id',id):await sb.from('user_mutes').insert({muter_id:me.id,muted_id:id});if(!x.error&&page==='msgs')msgs();alert(x.error?x.error.message:(muted?(ar?'تم إلغاء الكتم':'Unmuted'):(ar?'تم الكتم: لن تصلك إشعاراته':'Muted: no notifications from this person')))}]);
- items.push([blocked?(ar?'إلغاء الحظر':'Unblock'):(ar?'حظر':'Block'),async function(){if(!blocked&&!await rvConfirm(ar?'حظر هذا الشخص؟ لن تتمكنوا من التراسل.':'Block this person? You will not be able to message each other.'))return;var x=blocked?await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id):await sb.from('user_blocks').insert({blocker_id:me.id,blocked_id:id});alert(x.error?x.error.message:(blocked?(ar?'تم إلغاء الحظر':'Unblocked'):(ar?'تم الحظر':'Blocked')))}]);
+ items.push([blocked?(ar?'إلغاء الحظر':'Unblock'):(ar?'حظر':'Block'),async function(){if(!blocked&&!await rvConfirm(ar?'حظر هذا الشخص؟ سيختفي كل منكما عن الآخر، ويمكنك إلغاء الحظر من الإعدادات.':'Block this person? You will disappear from each other. You can unblock from Settings.'))return;var x=blocked?await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id):await sb.from('user_blocks').insert({blocker_id:me.id,blocked_id:id});alert(x.error?x.error.message:(blocked?(ar?'تم إلغاء الحظر':'Unblocked'):(ar?'تم الحظر':'Blocked')))}]);
  var pr=await sb.from('profiles').select('name,headline,kind,verified').eq('id',id).maybeSingle();
  if(pr.data)items.push([ar?'الإبلاغ عن الحساب':'Report account',function(){rvReport('account',id,id,{kind:'account',name:pr.data.name||'',headline:pr.data.headline||'',account_kind:pr.data.kind||'',verified:!!pr.data.verified,captured_at:new Date().toISOString()})}]);
  rvPop(btn||document.body,items);
@@ -181,7 +181,7 @@ window.userMenu=async function(id){
   var r=await Promise.all([sb.from('user_blocks').select('blocked_id').eq('blocker_id',me.id).eq('blocked_id',id),sb.from('user_mutes').select('muted_id').eq('muter_id',me.id).eq('muted_id',id),sb.from('profiles').select('name,headline,kind,verified').eq('id',id).maybeSingle()]);
   var blocked=!!(r[0].data&&r[0].data.length),muted=!!(r[1].data&&r[1].data.length);
   items.push([muted?(ar?'إلغاء الكتم':'Unmute'):(ar?'كتم':'Mute'),async function(){var x=muted?await sb.from('user_mutes').delete().eq('muter_id',me.id).eq('muted_id',id):await sb.from('user_mutes').insert({muter_id:me.id,muted_id:id});alert(x.error?x.error.message:(muted?(ar?'تم إلغاء الكتم':'Unmuted'):(ar?'تم الكتم: لن تصلك إشعاراته':'Muted: no notifications from this person')))}]);
-  items.push([blocked?(ar?'إلغاء الحظر':'Unblock'):(ar?'حظر':'Block'),async function(){if(!blocked&&!await rvConfirm(ar?'حظر هذا الشخص؟ لن تتمكنوا من التراسل.':'Block this person? You will not be able to message each other.'))return;var x=blocked?await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id):await sb.from('user_blocks').insert({blocker_id:me.id,blocked_id:id});alert(x.error?x.error.message:(blocked?(ar?'تم إلغاء الحظر':'Unblocked'):(ar?'تم الحظر':'Blocked')))}]);
+  items.push([blocked?(ar?'إلغاء الحظر':'Unblock'):(ar?'حظر':'Block'),async function(){if(!blocked&&!await rvConfirm(ar?'حظر هذا الشخص؟ سيختفي كل منكما عن الآخر، ويمكنك إلغاء الحظر من الإعدادات.':'Block this person? You will disappear from each other. You can unblock from Settings.'))return;var x=blocked?await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id):await sb.from('user_blocks').insert({blocker_id:me.id,blocked_id:id});alert(x.error?x.error.message:(blocked?(ar?'تم إلغاء الحظر':'Unblocked'):(ar?'تم الحظر':'Blocked')))}]);
   var p=r[2].data;
   items.push([ar?'الإبلاغ عن الحساب':'Report account',function(){rvReport('account',id,id,{kind:'account',name:p?p.name||'':'',headline:p?p.headline||'':'',account_kind:p?p.kind||'':'',verified:!!(p&&p.verified),captured_at:new Date().toISOString()})}]);
  }
@@ -850,4 +850,32 @@ document.head.appendChild(st);
 var st=document.createElement('style');st.id='rvnoadminrow';st.textContent='.settingslist button[onclick="settings(11)"]{display:none!important}';document.head.appendChild(st);
 function hide(){try{document.querySelectorAll('.settingslist button').forEach(function(b){var t=(b.textContent||'').replace('›','').trim();if(t==='Admin'||t==='الإدارة'||t==='Admin inbox'||t==='صندوق الإدارة')b.style.display='none'})}catch(e){}}
 setInterval(hide,700);
+})();
+
+
+/* v236: Settings > Blocked accounts (only place a blocked person is visible, with Unblock). Block itself is enforced by the database. */
+;(function(){
+function ar(){return typeof lang!=='undefined'&&lang==='ar'}
+function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+window.rvBlockedList=async function(){
+ var app=document.getElementById('app');if(!app)return;
+ app.innerHTML='<button class="btn o" onclick="settingsRoot()">'+(ar()?'رجوع للإعدادات':'Back to Settings')+'</button><div class="card"><h2>'+(ar()?'الحسابات المحظورة':'Blocked accounts')+'</h2><div id="rvbl" class="muted">...</div></div>';
+ var r=await sb.rpc('my_blocks');var box=document.getElementById('rvbl');if(!box)return;
+ var d=r.data||[];
+ if(r.error){box.textContent=r.error.message;return}
+ if(!d.length){box.textContent=ar()?'لا توجد حسابات محظورة.':'No blocked accounts.';return}
+ box.className='';
+ box.innerHTML=d.map(function(p){return '<div class="row" style="align-items:center;gap:10px;margin-top:10px"><span class="av">'+avatar(p)+'</span><div style="flex:1;min-width:0"><b>'+esc2(p.name)+'</b><div class="muted" style="font-size:13px">'+esc2(p.headline||'')+'</div></div><button class="btn o" data-ub="'+p.id+'">'+(ar()?'إلغاء الحظر':'Unblock')+'</button></div>'}).join('');
+ box.querySelectorAll('button[data-ub]').forEach(function(b){b.onclick=async function(){b.disabled=true;var x=await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',b.getAttribute('data-ub'));if(x.error){b.disabled=false;alert(x.error.message);return}window.rvBlockedList()}});
+};
+function add(){
+ try{
+  var l=document.querySelector('.settingslist');if(!l||l.querySelector('.rvblk'))return;
+  if(!document.getElementById('scurrent')&&!l.querySelector('button[onclick^="settings("]'))return;
+  var b=document.createElement('button');b.className='rvblk';b.type='button';
+  b.innerHTML=(ar()?'الحسابات المحظورة':'Blocked accounts')+' <span style="float:inline-end">›</span>';
+  b.onclick=function(){window.rvBlockedList()};l.appendChild(b);
+ }catch(e){}
+}
+setInterval(add,800);
 })();
