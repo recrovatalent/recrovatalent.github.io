@@ -1255,3 +1255,37 @@ window.rvHiddenList=async function(){
 };
 
 })();
+
+/* v254: iOS Safari keyboard: lock page, size/position the thread from visualViewport, re-measure in a burst after focus changes */
+;(function(){
+var st=document.createElement('style');st.id='rvlockcss';
+st.textContent='html.rvlock,html.rvlock body{overflow:hidden!important;overscroll-behavior:none}html.rvlock body{position:fixed!important;left:0;right:0;width:100%;top:0!important}#rvdbg{position:fixed;left:4px;bottom:4px;z-index:999;background:#000c;color:#0f0;font:11px monospace;padding:2px 6px;border-radius:6px;pointer-events:none}';
+document.head.appendChild(st);
+var dbg=/[?&]rvdbg=1/.test(location.search);
+var raf=0;
+function apply(){
+ raf=0;
+ var on=document.body.classList.contains('rvthread');
+ document.documentElement.classList.toggle('rvlock',on);
+ var dm=document.querySelector('.dmactive');
+ if(!on||!dm)return;
+ var v=window.visualViewport,h=v?v.height:window.innerHeight,t=v?v.offsetTop:0;
+ dm.style.setProperty('height',Math.round(h)+'px','important');
+ dm.style.setProperty('top',Math.round(t)+'px','important');
+ dm.style.setProperty('bottom','auto','important');
+ if(window.scrollY||document.documentElement.scrollTop){window.scrollTo(0,0)}
+ var kb=(window.innerHeight-h)>140;document.body.classList.toggle('rvkb',kb);
+ if(kb){var l=dm.querySelector('.dmlog');if(l&&document.activeElement&&document.activeElement.id==='mi'&&window.__rvStick!==false)l.scrollTop=l.scrollHeight}
+ if(dbg){var d=document.getElementById('rvdbg');if(!d){d=document.createElement('div');d.id='rvdbg';document.body.appendChild(d)}var cw=dm.querySelector('.rvcwrap'),r=cw&&cw.getBoundingClientRect();d.textContent='vvh '+Math.round(h)+' off '+Math.round(t)+' inner '+window.innerHeight+' comp.bottom '+(r?Math.round(r.bottom):'-')+' dm.h '+Math.round(dm.getBoundingClientRect().height)}
+}
+function sched(){if(!raf)raf=requestAnimationFrame(apply)}
+function burst(){var n=0;var iv=setInterval(function(){apply();if(++n>24)clearInterval(iv)},50)}
+if(window.visualViewport){visualViewport.addEventListener('resize',sched);visualViewport.addEventListener('scroll',sched)}
+window.addEventListener('resize',sched);window.addEventListener('scroll',function(){if(document.documentElement.classList.contains('rvlock'))sched()},{passive:true});
+document.addEventListener('focusin',function(e){if(e.target&&e.target.id==='mi')burst()});
+document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='mi')burst()});
+window.addEventListener('orientationchange',function(){setTimeout(apply,300)});
+new MutationObserver(function(){sched()}).observe(document.getElementById('app')||document.body,{childList:true});
+new MutationObserver(function(){sched()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+sched();
+})();
