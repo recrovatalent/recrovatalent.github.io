@@ -1151,7 +1151,7 @@ function thread(dm){
  var back=room.querySelector('.dmback'),head=room.querySelector('.dmcompact'),log=room.querySelector('.dmlog');
  if(head){var hd=document.createElement('div');hd.className='rvhd';var b=document.createElement('button');b.className='rvback';b.setAttribute('aria-label',ar()?'رجوع':'Back');b.innerHTML=ICON.back;b.onclick=function(){if(back)back.click()};hd.appendChild(b);(log&&log.parentNode===room?room.insertBefore(hd,log):room.insertBefore(hd,room.firstChild));hd.appendChild(head)}
  decorate(log);
- try{var hdw=room.querySelector('.rvhd .dmwho');var hav=room.querySelector('.rvhd .dmcompact .av');if(log&&hdw&&!log.querySelector('.rvintro')){var nmE=hdw.querySelector('.dmnm'),hl=hdw.querySelector('.dmhl');var it=document.createElement('div');it.className='rvintro';it.innerHTML='<span class="av rvia"></span><b class="rvin"></b><span class="rvih"></span>';if(hav)it.querySelector('.rvia').innerHTML=hav.innerHTML;it.querySelector('.rvin').textContent=nmE?nmE.textContent:'';it.querySelector('.rvih').textContent=hl?hl.textContent:'';log.insertBefore(it,log.firstChild);
+ try{var hdw=room.querySelector('.rvhd .dmwho');var hav=room.querySelector('.rvhd .dmcompact .av');if(false&&log&&hdw&&!log.querySelector('.rvintro')){var nmE=hdw.querySelector('.dmnm'),hl=hdw.querySelector('.dmhl');var it=document.createElement('div');it.className='rvintro';it.innerHTML='<span class="av rvia"></span><b class="rvin"></b><span class="rvih"></span>';if(hav)it.querySelector('.rvia').innerHTML=hav.innerHTML;it.querySelector('.rvin').textContent=nmE?nmE.textContent:'';it.querySelector('.rvih').textContent=hl?hl.textContent:'';log.insertBefore(it,log.firstChild);
  if(!(hl&&hl.textContent.trim())&&typeof chatWith!=='undefined'&&chatWith){var cid=chatWith;sb.from('profiles').select('headline,industry,kind,looking_for,location,experience,open_to_work').eq('id',cid).maybeSingle().then(function(r){var p=r.data;if(!p||cid!==chatWith)return;var ex=Array.isArray(p.experience)&&p.experience[0]?p.experience[0]:null;var t=p.headline||(ex&&(ex.title||ex.role)?((ex.title||ex.role)+(ex.company?(ar()?' في ':' at ')+ex.company:'')):'')||p.industry||(p.looking_for?String(p.looking_for):'')||(p.open_to_work?(ar()?'يبحث عن عمل':'Open to work'):'')||p.location||'';var el=document.querySelector('.rvintro .rvih');if(el&&t)el.textContent=t}).catch(function(){})}
 }}catch(e){}
  function decorate(log){
@@ -1176,7 +1176,6 @@ function thread(dm){
   });
   var list=arts.filter(function(e){return byId(e.dataset.mid)});
   list.forEach(function(el,i){
-   if(el.dataset.own==='1')return;
    var m=byId(el.dataset.mid),n=list[i+1],nm=n&&byId(n.dataset.mid);
    var last=!nm||nm.sender_id!==m.sender_id||(new Date(nm.created_at)-new Date(m.created_at))>=300000;
    el.classList.add('rvwav');
@@ -1374,3 +1373,34 @@ async function inject(){if(busy)return;busy=1;try{
 new MutationObserver(function(){inject()}).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
 inject();
 })();
+
+/* v259b chat fixes */
+(function(){
+var st=document.createElement('style');st.textContent='.rvintro{display:none!important}.dmlog{padding-bottom:36px!important}.dmlog .dmentry.own.rvwav{padding-left:0;padding-right:38px}.dmlog .dmentry.own .rvsav{left:auto;right:0}.rvsav .frameword,.dmsenderavatar .frameword{display:none!important}.dmlog .dmentry.own .dmsender{display:none}';document.head.appendChild(st);
+function sumFor(mid,rs){var c={};rs.forEach(function(r){if(String(r.message_id)===String(mid))c[r.emoji]=(c[r.emoji]||0)+1});return Object.keys(c).map(function(e){return c[e]>1?e+c[e]:e}).join(' ')}
+function paint(){var rs=(window.__msgCache&&window.__msgCache.rs)||[];document.querySelectorAll('.dmlog .dmentry[data-mid]').forEach(function(el){var t=sumFor(el.dataset.mid,rs);var b=el.querySelector('.rvrx');if(!t){if(b)b.remove();return}var bub=el.querySelector('.dmbubble');if(!bub)return;if(!b){b=document.createElement('button');b.type='button';b.className='rvrx';b.onclick=function(ev){ev.stopPropagation();var m=(window.dmMessages||[]).find(function(x){return String(x.id)===String(el.dataset.mid)});if(m)window.rvMsgPop(el,m)};bub.insertAdjacentElement('afterend',b)}if(b.textContent!==t)b.textContent=t})}
+window.rvPaintRx=paint;
+var orig=window.reactMessage;
+window.reactMessage=reactMessage=async function(id,emoji){
+ var c=window.__msgCache;if(!c){return orig(id,emoji)}
+ var old=c.rs.slice(),mine=c.rs.find(function(r){return String(r.message_id)===String(id)&&r.user_id===me.id});
+ c.rs=c.rs.filter(function(r){return !(String(r.message_id)===String(id)&&r.user_id===me.id)});
+ if(!mine||mine.emoji!==emoji)c.rs.push({message_id:id,user_id:me.id,emoji:emoji,id:'tmp'+Date.now()});
+ paint();
+ try{var d=await sb.from('message_reactions').delete().eq('message_id',id).eq('user_id',me.id);if(d.error)throw d.error;if(!mine||mine.emoji!==emoji){var i=await sb.from('message_reactions').insert({message_id:id,user_id:me.id,emoji:emoji});if(i.error)throw i.error}}catch(e){c.rs=old;paint();alert(e.message||'error')}
+};
+var busy=0;
+setInterval(async function(){
+ if(busy||document.hidden||typeof page==='undefined'||page!=='msgs'||typeof chatWith==='undefined'||!chatWith||!window.__msgCache)return;busy=1;
+ try{var ids=(window.dmMessages||[]).filter(function(m){return m.sender_id===chatWith||m.recipient_id===chatWith}).map(function(m){return m.id});if(!ids.length)return;
+  var r=await sb.from('message_reactions').select('*').in('message_id',ids);if(r.error||!window.__msgCache)return;
+  var key=function(a){return a.map(function(x){return x.message_id+x.user_id+x.emoji}).sort().join('|')};
+  var cur=window.__msgCache.rs.filter(function(x){return ids.indexOf(x.message_id)>=0});
+  if(key(cur)!==key(r.data||[])){var keep=window.__msgCache.rs.filter(function(x){return ids.indexOf(x.message_id)<0});window.__msgCache.rs=keep.concat(r.data||[]);paint()}
+ }catch(e){}finally{busy=0}
+},3000);
+new MutationObserver(function(){if(document.querySelector('.dmlog'))paint()}).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
+})();
+
+/* v260 Chrome iOS: lift composer above floating pill + arrows bar when keyboard open */
+(function(){if(!/CriOS/.test(navigator.userAgent))return;var st=document.createElement('style');st.textContent='body.rvkb .rvcwrap{padding-bottom:62px!important}';document.head.appendChild(st)})();
