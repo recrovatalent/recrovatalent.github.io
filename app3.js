@@ -897,3 +897,81 @@ function add(){
 }
 setInterval(add,600);
 })();
+
+/* v238: "..." menus = small anchored dropdown, rows stacked vertically with icons (all menus use rvPop). Own post: Edit post / Delete post rows directly (no centered modal). */
+;(function(){
+var st=document.createElement('style');st.id='rvpopicons';
+st.textContent='.rvpop button{display:flex!important;align-items:center;gap:12px}.rvpop button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.85}.rvpop button.rvdanger{color:#e0334c!important}';
+document.head.appendChild(st);
+function S(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'}
+var IC={
+ link:S('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>'),
+ flag:S('<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>'),
+ hide:S('<path d="M3 3l18 18"/><path d="M10.6 6.2A9.6 9.6 0 0 1 12 6c5 0 8.5 4.5 9.5 6a14 14 0 0 1-3 3.4M6.5 7.6A14.6 14.6 0 0 0 2.5 12C3.5 13.5 7 18 12 18c1.4 0 2.6-.3 3.8-.8"/>'),
+ edit:S('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+ trash:S('<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>'),
+ user:S('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'),
+ mute:S('<path d="M6 8a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 19a2 2 0 0 0 4 0"/><path d="M3 3l18 18"/>'),
+ ban:S('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'),
+ save:S('<path d="M6 4h12v17l-6-4-6 4z"/>'),
+ dot:S('<circle cx="12" cy="12" r="2"/>')
+};
+function pick(l){
+ l=String(l||'');
+ if(/حذف|Delete/i.test(l))return ['trash',1];
+ if(/تعديل|Edit/i.test(l))return ['edit',0];
+ if(/رابط|link/i.test(l))return ['link',0];
+ if(/إبلاغ|Report/i.test(l))return ['flag',0];
+ if(/إخفاء|Hide/i.test(l))return ['hide',0];
+ if(/إلغاء الكتم|كتم|Unmute|Mute/i.test(l))return ['mute',0];
+ if(/حظر|Block/i.test(l))return ['ban',1];
+ if(/حفظ|Save/i.test(l))return ['save',0];
+ if(/الملف|profile/i.test(l))return ['user',0];
+ return ['dot',0];
+}
+var prev=window.rvPop;
+if(typeof prev==='function'&&!prev.rv238){
+ window.rvPop=function(anchor,items){
+  var r=prev.apply(this,arguments);
+  try{
+   var d=document.getElementById('rvpop');if(!d)return r;
+   var bs=d.querySelectorAll('button');
+   for(var i=0;i<bs.length&&i<items.length;i++){
+    if(bs[i].querySelector('svg'))continue;
+    var k=pick(items[i][0]);var label=bs[i].textContent;
+    bs[i].innerHTML=IC[k[0]]+'<span></span>';bs[i].lastChild.textContent=label;
+    if(k[1])bs[i].classList.add('rvdanger');
+   }
+   // re-measure position after rows grew
+   var rect=anchor.getBoundingClientRect(),dw=d.offsetWidth,dh=d.offsetHeight,rtl=document.documentElement.dir==='rtl';
+   var x=rtl?rect.left:(rect.right-dw);x=Math.max(8,Math.min(x,innerWidth-dw-8));
+   var y=rect.bottom+6;if(y+dh>innerHeight-8)y=rect.top-dh-6;if(y<8)y=8;
+   d.style.left=x+'px';d.style.top=y+'px';
+  }catch(e){}
+  return r;
+ };
+ window.rvPop.rv238=1;
+}
+/* own post: direct Edit / Delete rows */
+var pm=window.postMenu;
+if(typeof pm==='function'&&!pm.rv238){
+ window.postMenu=async function(id){
+  var ar=typeof lang!=='undefined'&&lang==='ar';
+  var origPop=window.rvPop;
+  window.rvPop=function(anchor,items){
+   window.rvPop=origPop;
+   var out=[];
+   items.forEach(function(it){
+    if(/تعديل أو حذف المنشور|Edit or delete post/.test(it[0])){
+     var go1=it[1];
+     out.push([ar?'تعديل المنشور':'Edit post',function(){go1();setTimeout(function(){var ds=document.querySelectorAll('dialog.cropdialog');var d=ds[ds.length-1];var b=d&&d.querySelector('#editpost');if(b)b.click()},30)}]);
+     out.push([ar?'حذف المنشور':'Delete post',function(){go1();setTimeout(function(){var ds=document.querySelectorAll('dialog.cropdialog');var d=ds[ds.length-1];var b=d&&d.querySelector('#deletepost');if(b)b.click()},30)}]);
+    }else out.push(it);
+   });
+   return origPop.call(this,anchor,out);
+  };
+  try{return await pm.apply(this,arguments)}finally{setTimeout(function(){},0)}
+ };
+ window.postMenu.rv238=1;
+}
+})();
