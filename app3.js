@@ -183,6 +183,7 @@ window.chatMenu=async function(id){
 window.userMenu=async function(id){
  var btn=evBtn('button[onclick^="userMenu"]',id);var ar=(typeof lang!=="undefined"&&lang==="ar");
  var items=[];
+ try{var __mp=await window.__rvMyPages();if(__mp.some(function(x){return x.id===id}))items.push(['Company Admin',function(){window.rvPageManage(id)}])}catch(e){}
  items.push([ar?'نسخ رابط الملف الشخصي':'Copy profile link',async function(){var u=location.origin+location.pathname+'?profile='+id;try{await navigator.clipboard.writeText(u);alert(ar?'تم نسخ الرابط':'Link copied')}catch(e){rvPrompt(ar?'رابط الملف':'Profile link',u)}}]);
  if(id!==me.id){
   var r=await Promise.all([sb.from('user_blocks').select('blocked_id').eq('blocker_id',me.id).eq('blocked_id',id),sb.from('user_mutes').select('muted_id').eq('muter_id',me.id).eq('muted_id',id),sb.from('profiles').select('name,headline,kind,verified').eq('id',id).maybeSingle()]);
@@ -1331,7 +1332,7 @@ sched();
 if(window.__rvPM)return;window.__rvPM=1;
 var A=function(){return (document.documentElement.lang||'ar').indexOf('ar')===0||true};
 function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-var mine=null,mineAt=0;
+var mine=null,mineAt=0;window.__rvMyPages=function(){return myPages()};
 async function myPages(){if(mine&&Date.now()-mineAt<20000)return mine;try{var r=await sb.rpc('my_pages');mine=r.data||[];mineAt=Date.now()}catch(e){mine=[]}return mine}
 var css=document.createElement('style');css.textContent='.rvpmb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 10px;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#7c4dff,#5b2fd6);color:#fff;font-weight:700;font-size:15px}.rvpmo{position:fixed;inset:0;z-index:500;background:#0009;display:flex;align-items:flex-end;justify-content:center}.rvpm{background:#17133a;color:#eee;width:100%;max-width:640px;height:92vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;direction:rtl}.rvpmh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #2f2860;font-weight:700}.rvpmh button{background:none;border:0;color:#fff;font-size:22px}.rvpmt{display:flex;gap:4px;padding:8px;overflow-x:auto;border-bottom:1px solid #2f2860}.rvpmt button{flex:0 0 auto;border:0;border-radius:18px;padding:8px 14px;background:#25205a;color:#ddd;font-size:14px}.rvpmt button.on{background:#7c4dff;color:#fff}.rvpmc{padding:14px;overflow-y:auto;flex:1}.rvpmc label{display:block;font-size:13px;color:#aaa;margin:10px 0 4px}.rvpmc input,.rvpmc textarea{width:100%;box-sizing:border-box;background:#0f0c2b;border:1px solid #3a3270;color:#fff;border-radius:10px;padding:10px;font-size:15px}.rvpmc .go{margin-top:14px;width:100%;padding:12px;border:0;border-radius:12px;background:#7c4dff;color:#fff;font-weight:700}.rvpmc .sm{border:0;border-radius:10px;padding:6px 12px;background:#2f2860;color:#fff;font-size:13px}.rvpmc .dg{background:#5a1f33}.rvpmr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #2a2557}.rvpmr .n{flex:1;min-width:0}.rvpmr .n small{display:block;color:#9a95c8}.rvpmk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rvpmk div{background:#201b4d;border-radius:12px;padding:12px;text-align:center}.rvpmk b{display:block;font-size:22px}.rvpmk span{font-size:12px;color:#aaa}.rvpmm{color:#9fe;font-size:13px;margin-top:8px}';document.head.appendChild(css);
 var RL={owner:'مالك',admin:'مدير',manager:'مشرف'};
@@ -1364,7 +1365,7 @@ window.rvPageManage=async function(pid){
  show('post');
 };
 var busy=0;
-async function inject(){if(busy)return;busy=1;try{
+async function inject(){document.querySelectorAll('.rvpmb').forEach(function(x){x.remove()});return;if(busy)return;busy=1;try{
  var vid=(typeof viewId!=='undefined')?viewId:null;if(typeof page==='undefined'||page!=='user'||!vid){document.querySelectorAll('.rvpmb').forEach(function(x){x.remove()});return}
  var app=document.getElementById('app');if(!app||app.querySelector('.rvpmb'))return;var card=app.querySelector('.card');if(!card||card.textContent.trim()==='...')return;
  var m=await myPages();if(!m.some(function(x){return x.id===vid}))return;
@@ -1404,3 +1405,5 @@ new MutationObserver(function(){if(document.querySelector('.dmlog'))paint()}).ob
 
 /* v260 Chrome iOS: lift composer above floating pill + arrows bar when keyboard open */
 (function(){if(!/CriOS/.test(navigator.userAgent))return;var st=document.createElement('style');st.textContent='body.rvkb .rvcwrap{padding-bottom:62px!important}';document.head.appendChild(st)})();
+
+;(function(){var st=document.createElement('style');st.textContent='#app{padding-bottom:120px!important}';document.head.appendChild(st)})();
