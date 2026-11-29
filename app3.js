@@ -1182,6 +1182,7 @@ new MutationObserver(function(){if(typeof page!=='undefined'&&page!=='msgs'&&doc
 function ar(){return typeof lang!=='undefined'&&lang==='ar'}
 function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function setH(h){try{localStorage.setItem('rvhide',JSON.stringify(h))}catch(e){}}
+function rvHidden(){try{return JSON.parse(localStorage.getItem('rvhide')||'[]')}catch(e){return[]}}
 var st=document.createElement('style');st.id='rvundocss';
 st.textContent='#rvundo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:300;display:flex;align-items:center;gap:14px;background:#2a2450;color:#fff;border:1px solid #4a3f86;border-radius:14px;padding:11px 16px;box-shadow:0 8px 24px #0008;font-size:15px;max-width:92vw}#rvundo button{background:transparent;border:0;color:#c4b5fd;font-weight:800;font-size:15px;cursor:pointer;padding:2px 4px}';
 document.head.appendChild(st);
