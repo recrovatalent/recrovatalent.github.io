@@ -1688,3 +1688,42 @@ if(typeof origRS==='function'){window.runSearch=async function(){var r=await ori
   if(!old)box.parentNode.insertBefore(h,box)}else if(old)old.remove()}catch(e){}return r};
  try{runSearch=window.runSearch}catch(e){}}
 })();
+
+/* v283 owner analytics drill-down: tap a stat card or a day bar to see the list behind it */
+(function(){
+var AR=function(){return typeof lang!=='undefined'&&lang==='ar'};
+var FM=function(d){try{return new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true})}catch(e){return d}};
+var E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var KEYS={0:'users',1:'companies',2:'verified',4:'posts',6:'jobs'};
+function box(){var b=document.getElementById('andrill');if(!b){var a=document.getElementById('anbody');if(!a)return null;b=document.createElement('div');b.id='andrill';b.style.marginTop='12px';a.appendChild(b)}return b}
+async function load(kind,from,to){
+ var q;
+ if(kind==='users'||kind==='companies'||kind==='verified'||kind==='signups'){q=sb.from('profiles').select('id,name,kind,headline,verified,created_at').order('created_at',{ascending:false}).limit(30);
+  if(kind==='companies')q=q.eq('kind','company');if(kind==='verified')q=q.eq('verified',true)}
+ else if(kind==='posts'){q=sb.from('posts').select('id,body,author_id,created_at').order('created_at',{ascending:false}).limit(30)}
+ else if(kind==='jobs'){q=sb.from('jobs').select('id,title,company_name,created_at').order('created_at',{ascending:false}).limit(30)}
+ else return {rows:[],none:1};
+ if(from)q=q.gte('created_at',from);if(to)q=q.lt('created_at',to);
+ var r=await q;return {rows:r.data||[],err:r.error}}
+function row(kind,x){
+ if(kind==='posts')return '<div style="border-top:1px solid rgba(124,58,237,.2);padding:8px 0"><div>'+E((x.body||'').slice(0,100)||'🖼')+'</div><div class="muted" style="font-size:12px">'+FM(x.created_at)+'</div></div>';
+ if(kind==='jobs')return '<div style="border-top:1px solid rgba(124,58,237,.2);padding:8px 0"><b>'+E(x.title)+'</b><div class="muted" style="font-size:12px">'+E(x.company_name||'')+' · '+FM(x.created_at)+'</div></div>';
+ return '<div style="border-top:1px solid rgba(124,58,237,.2);padding:8px 0;cursor:pointer" onclick="openUser(\''+E(x.id)+'\')"><b>'+E(x.name||'')+'</b>'+(x.verified?' ✔':'')+'<div class="muted" style="font-size:12px">'+E(x.headline||(x.kind==='company'?(AR()?'شركة':'Company'):''))+' · '+FM(x.created_at)+'</div></div>'}
+async function show(kind,title,from,to){
+ var b=box();if(!b)return;var ar=AR();b.innerHTML='<h3 style="margin:0 0 6px">'+E(title)+'</h3><p class="muted">...</p>';
+ var r=await load(kind,from,to);
+ if(r.none){b.innerHTML='<h3 style="margin:0 0 6px">'+E(title)+'</h3><p class="muted">'+(ar?'العدد فقط، بدون تفاصيل.':'Count only, no details.')+'</p>';return}
+ if(r.err){b.innerHTML='<p class="muted">'+E(r.err.message)+'</p>';return}
+ b.innerHTML='<h3 style="margin:0 0 2px">'+E(title)+'</h3><div class="muted" style="font-size:12px;margin-bottom:4px">'+(ar?'الأحدث أولاً (حتى ٣٠)':'Newest first (up to 30)')+'</div>'+(r.rows.length?r.rows.map(function(x){return row(kind,x)}).join(''):'<p class="muted">'+(ar?'لا يوجد':'None')+'</p>');
+ b.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function wireCards(){
+ var el=document.getElementById('anbody');if(!el||el.dataset.dd)return;var grid=el.querySelector('div[style*="grid-template-columns"]');if(!grid)return;el.dataset.dd=1;var ar=AR();
+ [].forEach.call(grid.children,function(c,i){if(!KEYS[i])return;c.style.cursor='pointer';var lb=c.querySelector('.muted');c.addEventListener('click',function(){show(KEYS[i],lb?lb.textContent:'',null,null)})})}
+var oa=window.rvAnalytics;
+if(typeof oa==='function')window.rvAnalytics=async function(){var r=await oa.apply(this,arguments);try{wireCards()}catch(e){}return r};
+var oc=window.rvAnChart;
+if(typeof oc==='function')window.rvAnChart=function(){var r=oc.apply(this,arguments);try{
+ var el=document.getElementById('anchart');if(!el)return r;var rows=(window.__anData||{}).series||[],m=window.__anMetric||'signups';
+ if(m!=='signups'&&m!=='posts'&&m!=='jobs')return r;
+ el.querySelectorAll('rect[data-i]').forEach(function(rc){rc.addEventListener('click',function(){var s=rows[+rc.getAttribute('data-i')];if(!s||!s[m])return;var from=s.d+'T00:00:00+02:00',to=new Date(new Date(from).getTime()+864e5).toISOString();show(m==='signups'?'signups':m,s.d,from,to)})})}catch(e){}return r};
+})();
