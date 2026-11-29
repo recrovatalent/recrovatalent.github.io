@@ -1653,3 +1653,38 @@ function wrapFn(name){
 wrapFn('profile');wrapFn('alerts');
 try{window.addEventListener('rv-drop',function(){C={}})}catch(e){}
 })();
+
+/* v280 hashtags: "#" suggestion dropdown in the composer + hashtag header on the tag search page */
+(function(){
+var AR=function(){return typeof lang!=='undefined'&&lang==='ar'};
+var css=document.createElement('style');css.textContent='#rvtagdd{position:fixed;z-index:9000;background:#1c1a30;border:1px solid #352f5c;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:4px;max-height:240px;overflow:auto;min-width:180px}#rvtagdd button{display:flex;justify-content:space-between;gap:16px;width:100%;background:none;border:0;color:inherit;padding:10px 12px;border-radius:8px;font:inherit;cursor:pointer;text-align:start}#rvtagdd button:hover,#rvtagdd button:active{background:rgba(124,58,237,.25)}#rvtagdd small{opacity:.6}#rvtaghd h2{margin:0;color:#a78bfa}#rvtaghd p{margin:4px 0 0}';document.head.appendChild(css);
+var cache=null,cacheAt=0,loading=null;
+function tags(){if(cache&&Date.now()-cacheAt<300000)return Promise.resolve(cache);if(loading)return loading;
+ loading=sb.from('posts').select('body').is('archived_at',null).ilike('body','%#%').order('created_at',{ascending:false}).limit(300).then(function(r){var c={},RE=/(^|[\s(])#([A-Za-z0-9_\u0600-\u06FF]{2,40})/g;(r.data||[]).forEach(function(p){var m,seen={};RE.lastIndex=0;while(m=RE.exec(p.body||'')){var k=m[2],l=k.toLowerCase();if(seen[l])continue;seen[l]=1;if(!c[l])c[l]={t:k,n:0};c[l].n++}});cache=Object.keys(c).map(function(k){return c[k]}).sort(function(a,b){return b.n-a.n});cacheAt=Date.now();loading=null;return cache}).catch(function(){loading=null;return[]});return loading}
+var dd=null,cur=null;
+function hide(){if(dd){dd.remove();dd=null}cur=null}
+function tokenOf(ta){var v=ta.value,p=ta.selectionStart==null?v.length:ta.selectionStart,m=/(^|\s)#([A-Za-z0-9_\u0600-\u06FF]{0,40})$/.exec(v.slice(0,p));if(!m)return null;return{q:m[2],start:p-m[2].length-1,end:p}}
+async function show(ta){var tk=tokenOf(ta);if(!tk){hide();return}
+ var list=await tags();tk=tokenOf(ta);if(!tk){hide();return}
+ var q=tk.q.toLowerCase(),items=list.filter(function(x){return x.t.toLowerCase().indexOf(q)===0&&x.t.toLowerCase()!==q}).slice(0,6);
+ if(!items.length){hide();return}
+ if(!dd){dd=document.createElement('div');dd.id='rvtagdd';document.body.appendChild(dd)}
+ cur={ta:ta,tk:tk};var ar=AR();
+ dd.innerHTML=items.map(function(x){return '<button type="button" data-t="'+x.t.replace(/"/g,'')+'"><b>#'+x.t.replace(/</g,'&lt;')+'</b><small>'+x.n+(ar?' منشور':' posts')+'</small></button>'}).join('');
+ dd.dir=ar?'rtl':'ltr';
+ var r=ta.getBoundingClientRect(),w=Math.min(r.width,320);dd.style.width=w+'px';dd.style.top=Math.min(r.bottom+4,window.innerHeight-250)+'px';
+ if(ar){dd.style.right=Math.max(8,window.innerWidth-r.right)+'px';dd.style.left='auto'}else{dd.style.left=Math.max(8,r.left)+'px';dd.style.right='auto'}}
+document.addEventListener('input',function(e){var ta=e.target;if(ta&&ta.id==='np')show(ta)},true);
+document.addEventListener('click',function(e){if(!dd)return;var b=e.target.closest&&e.target.closest('#rvtagdd button');if(b&&cur){e.preventDefault();var ta=cur.ta,tk=cur.tk,v=ta.value;ta.value=v.slice(0,tk.start)+'#'+b.dataset.t+' '+v.slice(tk.end);var pos=tk.start+b.dataset.t.length+2;ta.focus();try{ta.setSelectionRange(pos,pos)}catch(x){}hide();return}
+ if(!e.target.closest||!e.target.closest('#rvtagdd'))hide()},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()},true);
+window.addEventListener('scroll',function(){if(dd&&cur)hide()},{passive:true});
+/* hashtag header above the results */
+var origRS=window.runSearch;
+if(typeof origRS==='function'){window.runSearch=async function(){var r=await origRS.apply(this,arguments);try{
+ var g=window.gs,box=document.getElementById('gres');if(!box)return r;var old=document.getElementById('rvtaghd');var q=(g&&g.q||'').trim();
+ if(g&&g.tab==='posts'&&/^#[A-Za-z0-9_\u0600-\u06FF]{2,40}$/.test(q)){var n=box.querySelectorAll(':scope > .card').length,ar=AR();
+  var h=old||document.createElement('div');h.id='rvtaghd';h.className='card';h.innerHTML='<h2>'+q.replace(/</g,'&lt;')+'</h2><p class="muted">'+(ar?('المنشورات التي تحتوي على هذا الوسم'+(n?': '+n:'')):('Posts with this hashtag'+(n?': '+n:'')))+'</p>';
+  if(!old)box.parentNode.insertBefore(h,box)}else if(old)old.remove()}catch(e){}return r};
+ try{runSearch=window.runSearch}catch(e){}}
+})();
