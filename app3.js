@@ -89,7 +89,7 @@ window.rvAcctRender=function(id,d){
 window.rvAcctAct=async function(id,ds){
  var ar=AR(),what=ds.act,v=ds.v,m=document.getElementById('acrmsg'),err=null;
  if(what==='verify'){err=(await sb.rpc('set_verification',{target:id,v:v==='1'})).error}
- else if(what==='suspend'){if(v==='1'&&!await rvConfirm(ar?'إيقاف هذا الحساب؟ لن يستطيع النشر أو التقديم.':'Suspend this account? They cannot post or apply.'))return;err=(await sb.rpc('admin_set_suspended',{p_id:id,p_flag:v==='1'})).error}
+ else if(what==='suspend'){if(v==='1'&&!await rvConfirm(ar?'إيقاف هذا الحساب؟ لن يستطيع النشر أو التقديم.':'Suspend this account? They cannot post or apply.'))return;var rs=document.getElementById('acrsreason');err=(await sb.rpc('admin_set_suspended',{p_id:id,p_flag:v==='1',p_reason:rs?rs.value.trim():null})).error}
  else if(what==='warn'){var t=document.getElementById('acrwarn').value.trim();if(t.length<2){m.textContent=ar?'اكتب نص التحذير.':'Write the warning text.';return}err=(await sb.rpc('admin_warn',{p_id:id,p_body:t})).error}
  else if(what==='avatar'){if(!await rvConfirm(ar?'إزالة صورة الملف؟':'Remove profile photo?'))return;err=(await sb.rpc('admin_remove_item',{p_type:'avatar',p_id:id})).error}
  else if(what==='post'||what==='job'){if(!await rvConfirm(ar?'إزالة هذا العنصر نهائياً؟':'Remove this item permanently?'))return;err=(await sb.rpc('admin_remove_item',{p_type:what,p_id:String(ds.item)})).error}
@@ -757,6 +757,7 @@ async function gate(){
   var r=await sb.rpc('my_suspended');
   if(r.data!==true)return;
   shown=true;
+  if(window.rvSuspScreen){window.rvSuspScreen();return}
   var o=document.createElement('div');o.id='rvsusp';
   o.style.cssText='position:fixed;inset:0;z-index:99999;background:#f4f1fb;color:#1f1535;display:flex;align-items:center;justify-content:center;padding:28px;text-align:center;direction:'+(ar()?'rtl':'ltr');
   o.innerHTML='<div style="max-width:340px"><div style="font-size:42px">⏸</div><h2 style="margin:10px 0">'+(ar()?'حسابك موقوف':'Your account is suspended')+'</h2><p style="line-height:1.7;opacity:.85">'+(ar()?'تم إيقاف حسابك مؤقتاً من إدارة Recrova Talent. بياناتك محفوظة ولم تُحذف. للاستفسار تواصل مع الإدارة.':'Your account was suspended by the Recrova Talent admins. Your data is kept and was not deleted. Contact the admins for help.')+'</p><button id="rvsuout" class="btn" style="width:100%;margin-top:14px"></button></div>';
@@ -1578,4 +1579,60 @@ window.rvAcctReview=function(){
   res.innerHTML=L.map(function(p){var d=p.at?FMT(p.at):'';var extra=m==='warned'?((p.n>1?(ar?p.n+' تحذيرات · ':p.n+' warnings · '):'')+d+(p.detail?' · '+esc(p.detail):'')):d;
    return '<div class="srow" data-open="'+p.id+'"><span class="av">'+avatar(p)+'</span><span class="st"><b>'+esc(p.name||'')+(p.verified?badge(true,p.id):'')+'</b><span class="muted">'+(p.suspended?(ar?'موقوف · ':'Suspended · '):'')+extra+'</span></span></div>'}).join('')||'<p class="muted">'+(m==='warned'?(ar?'لا توجد تحذيرات.':'No warnings yet.'):(ar?'لا توجد حسابات موقوفة.':'No suspended accounts.'))+'</p>'});
 };
+})();
+
+
+/* v274 suspended screen redesign + suspend reason + review request (appeal) */
+(function(){
+var AR=function(){return typeof lang!=='undefined'&&lang==='ar'};
+var IDB='id-verification';
+var css=document.createElement('style');css.textContent='#rvsusp{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 0,#2a1b66 0,#0f0c1d 55%);color:#eee9ff;overflow:auto;padding:22px 16px 40px;display:flex;justify-content:center;align-items:flex-start}#rvsusp .sbox{width:100%;max-width:420px;margin-top:4vh}#rvsusp .slogo{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:20px;margin-bottom:18px}#rvsusp .slogo img{width:34px;height:34px;border-radius:9px}#rvsusp .scard{background:#1d1a30;border:1px solid #352f5c;border-radius:16px;padding:22px 18px;text-align:center}#rvsusp .sico{width:64px;height:64px;border-radius:50%;background:#3b1d5e;color:#ff9aa8;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}#rvsusp h2{margin:6px 0 8px;font-size:22px}#rvsusp p{line-height:1.8;color:#c9c1e6;margin:6px 0}#rvsusp .sreason{background:#26203f;border:1px solid #4a3f7d;border-radius:12px;padding:10px 12px;margin:12px 0;text-align:start}#rvsusp .sreason small{color:#a99fd6;display:block;margin-bottom:4px}#rvsusp .sst{border-radius:12px;padding:10px 12px;margin:12px 0;font-weight:700}#rvsusp .sst.p{background:#3a3210;color:#ffd666}#rvsusp .sst.r{background:#3d1620;color:#ff9aa8}#rvsusp label{display:block;text-align:start;margin:10px 0 4px;color:#c9c1e6;font-size:14px}#rvsusp input[type=text],#rvsusp textarea{width:100%;box-sizing:border-box}#rvsusp .btn{width:100%;margin-top:10px}#rvsusp .sm{min-height:20px;margin-top:8px;font-size:14px;color:#ffb3bd}';document.head.appendChild(css);
+var ICO='<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>';
+async function upl(f,tag,uid){if(!f)throw Error('missing');if(['image/jpeg','image/png','image/webp'].indexOf(f.type)<0)throw Error(AR()?'الصيغ المسموحة JPG أو PNG أو WebP.':'JPG, PNG or WebP only.');if(f.size>3*1024*1024)throw Error(AR()?'الحد الأقصى 3 ميجا لكل صورة.':'Maximum 3 MB per image.');var ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[f.type],path=uid+'/'+tag+'-'+crypto.randomUUID()+'.'+ext;var r=await sb.storage.from(IDB).upload(path,f,{contentType:f.type,upsert:false});if(r.error)throw r.error;return path}
+window.rvSuspScreen=async function(){
+ if(document.getElementById('rvsusp'))return;
+ var ar=AR(),ss=await sb.auth.getSession(),uid=ss.data.session.user.id;
+ var o=document.createElement('div');o.id='rvsusp';o.style.direction=ar?'rtl':'ltr';o.innerHTML='<div class="sbox"></div>';document.body.appendChild(o);
+ async function draw(){
+  var r=await sb.rpc('my_suspension'),d=r.data||{};if(d.suspended===false){location.reload();return}
+  var q=d.req,box=o.querySelector('.sbox');
+  var st='';if(q&&q.status==='pending')st='<div class="sst p">'+(ar?'طلبك قيد المراجعة. ستتم المراجعة خلال 48 ساعة.':'Your request is under review. It will be reviewed within 48 hours.')+'</div>';
+  else if(q&&q.status==='rejected')st='<div class="sst r">'+(ar?'تم رفض طلبك السابق. يمكنك التقديم من جديد.':'Your previous request was not approved. You can apply again.')+'</div>';
+  var canApply=!(q&&q.status==='pending');
+  box.innerHTML='<div class="slogo"><img src="favicon.svg" alt=""><span>Recrova Talent</span></div><div class="scard"><div class="sico">'+ICO+'</div><h2>'+(ar?'حسابك موقوف':'Your account is suspended')+'</h2><p>'+(ar?'تم إيقاف حسابك مؤقتاً من إدارة Recrova Talent. بياناتك محفوظة ولم تُحذف.':'Your account was suspended by the Recrova Talent admins. Your data is kept and was not deleted.')+'</p>'+(d.reason?'<div class="sreason"><small>'+(ar?'سبب الإيقاف':'Reason')+'</small><div>'+esc(d.reason)+'</div></div>':'')+st+(canApply?'<button class="btn" id="rvsreq">'+(ar?'طلب مراجعة الحساب':'Request a review')+'</button>':'')+'<div id="rvsform"></div><button class="btn o" id="rvsout">'+(ar?'تسجيل الخروج':'Sign out')+'</button></div>';
+  box.querySelector('#rvsout').onclick=async function(){try{await sb.auth.signOut()}catch(e){}location.reload()};
+  var rq=box.querySelector('#rvsreq');if(rq)rq.onclick=function(){rq.style.display='none';form(box.querySelector('#rvsform'))};
+ }
+ function form(f){
+  f.innerHTML='<p style="margin-top:14px">'+(ar?'اكتب اسمك كما في الهوية وارفع صورة الوجه الأمامي والخلفي. الصور تُحفظ في مساحة خاصة يراها مالك المنصة فقط وتُحذف بعد المراجعة.':'Enter your name as on your ID and upload the front and back. Images are private, only the platform owner can open them, and they are deleted after the review.')+'</p><label>'+(ar?'الاسم كما في الهوية':'Name on ID')+'</label><input type="text" id="rvsn" maxlength="120" autocomplete="name"><label>'+(ar?'الهوية (الأمام)':'ID front')+'</label><input type="file" id="rvsf" accept="image/jpeg,image/png,image/webp"><label>'+(ar?'الهوية (الخلف)':'ID back')+'</label><input type="file" id="rvsb" accept="image/jpeg,image/png,image/webp"><label>'+(ar?'ملاحظة (اختياري)':'Note (optional)')+'</label><textarea id="rvsnote" rows="3" maxlength="500"></textarea><button class="btn" id="rvssend">'+(ar?'إرسال الطلب':'Submit request')+'</button><div class="sm" id="rvsm" role="status"></div>';
+  f.querySelector('#rvssend').onclick=async function(){
+   var m=f.querySelector('#rvsm'),nm=f.querySelector('#rvsn').value.trim(),f1=f.querySelector('#rvsf').files[0],f2=f.querySelector('#rvsb').files[0],note=f.querySelector('#rvsnote').value.trim();
+   if(nm.length<3||!f1||!f2){m.textContent=ar?'اكتب الاسم وارفع الصورتين.':'Enter your name and choose both images.';return}
+   var bt=this;bt.disabled=true;m.style.color='#c9c1e6';m.textContent=ar?'جارٍ الرفع...':'Uploading...';var p1,p2;
+   try{p1=await upl(f1,'front',uid);p2=await upl(f2,'back',uid);var r=await sb.from('appeal_requests').insert({user_id:uid,full_name:nm,note:note||null,id_front:p1,id_back:p2});if(r.error)throw r.error}
+   catch(e){try{await sb.storage.from(IDB).remove([p1,p2].filter(Boolean))}catch(x){}bt.disabled=false;m.style.color='#ffb3bd';m.textContent=(e&&e.code==='23505')?(ar?'لديك طلب قيد المراجعة بالفعل.':'You already have a request under review.'):(e.message||'Error');return}
+   draw()};
+ }
+ draw();setInterval(function(){draw()},60000);
+};
+/* admin: reason field next to Suspend button */
+var orn=window.rvAcctRender;
+if(orn)window.rvAcctRender=function(id,d){orn.apply(this,arguments);try{var ar=AR(),b=document.querySelector('#acrview button[data-act=suspend][data-v="1"]');if(b&&!document.getElementById('acrsreason')){var i=document.createElement('input');i.id='acrsreason';i.maxLength=300;i.placeholder=ar?'سبب الإيقاف (يراه المستخدم)':'Suspend reason (shown to the user)';i.style.cssText='width:100%;margin-top:8px';b.parentNode.insertAdjacentElement('afterend',i)}
+ var p=(d&&d.profile)||{};if(p.suspended){var al=(d.actions||[]).filter(function(x){return x.action==='suspended'})[0];if(al&&al.detail){var s=document.querySelector('#acrview .card div[style*="ff8080"]');if(s)s.insertAdjacentHTML('afterend','<div class="muted">'+(ar?'السبب: ':'Reason: ')+esc(al.detail)+'</div>')}}}catch(e){}};
+/* admin: appeals inside the verification requests page */
+var ov=window.verifyAdmin;
+if(ov)window.verifyAdmin=async function(){
+ await ov.apply(this,arguments);
+ try{var ar=AR(),app=document.getElementById('app');if(!app||!window.__adm)return;
+  var r=await sb.from('appeal_requests').select('*').eq('status','pending').order('created_at');var rows=r.data||[];window._ap=rows;
+  var ids=rows.map(function(x){return x.user_id}),pm={};if(ids.length){var pr=await sb.from('profiles').select('id,name,headline,avatar_path,verified').in('id',ids);(pr.data||[]).forEach(function(x){pm[x.id]=x})}
+  var out='';for(var i=0;i<rows.length;i++){var x=rows[i],p=pm[x.user_id]||{},u1=x.id_front?(await sb.storage.from(IDB).createSignedUrl(x.id_front,600)).data:null,u2=x.id_back?(await sb.storage.from(IDB).createSignedUrl(x.id_back,600)).data:null;
+   out+='<div class="vrrow"><div class="aphead"><span class="av">'+avatar(p)+'</span><div class="apid"><b>'+esc(p.name||'')+'</b><div class="muted">'+(ar?'الاسم في الهوية: ':'Name on ID: ')+'<b>'+esc(x.full_name)+'</b></div><div class="muted">'+new Date(x.created_at).toLocaleString()+'</div></div></div>'+(x.note?'<div style="margin-top:8px">'+esc(x.note)+'</div>':'')+'<div class="vrimgs" style="margin-top:10px">'+(u1?'<img src="'+u1.signedUrl+'" alt="front" onclick="window.open(this.src)">':'')+(u2?'<img src="'+u2.signedUrl+'" alt="back" onclick="window.open(this.src)">':'')+'</div><div class="vrbtns"><button class="btn" onclick="reviewAppeal(\''+x.id+'\',true)">'+(ar?'قبول واستعادة الحساب':'Approve and restore')+'</button><button class="btn o" onclick="reviewAppeal(\''+x.id+'\',false)">'+(ar?'رفض':'Reject')+'</button></div></div>'}
+  var c=document.createElement('div');c.className='card';c.id='appealcard';c.innerHTML='<h2>'+(ar?'طلبات مراجعة الحسابات الموقوفة':'Suspended account review requests')+' ('+rows.length+')</h2>'+(out||'<p class="muted">'+(ar?'لا توجد طلبات.':'No pending requests.')+'</p>');
+  var old=document.getElementById('appealcard');if(old)old.remove();app.appendChild(c)}catch(e){}};
+window.reviewAppeal=async function(id,ok){
+ var ar=AR();if(!await rvConfirm(ok?(ar?'قبول الطلب واستعادة هذا الحساب؟':'Approve and restore this account?'):(ar?'رفض هذا الطلب؟':'Reject this request?')))return;
+ var row=(window._ap||[]).find(function(x){return x.id===id});var r=await sb.rpc('review_appeal',{req:id,approve:ok});if(r.error){alert(r.error.message);return}
+ if(row){try{await sb.storage.from(IDB).remove([row.id_front,row.id_back].filter(Boolean));await sb.from('appeal_requests').update({id_front:null,id_back:null}).eq('id',id)}catch(e){}}
+ verifyAdmin()};
 })();
