@@ -1036,6 +1036,7 @@ css.textContent=[
 '.rvempty{text-align:center;padding:48px 24px;color:#a59fc8}.rvempty .ic{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:linear-gradient(135deg,#3b2a8c,#7c3aed);display:grid;place-items:center}.rvempty h3{margin:0 0 6px;color:#fff;font-size:18px}.rvempty p{margin:0;font-size:14px;line-height:1.6}',
 '.dmlist.rvonlyun .dmthread:not(.rvun){display:none}',
 'body.rvchat .dm.dmlist{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}body.rvchat .dmlist .dmthreads{border:0!important;min-height:55vh}body.rvchat .dmlist aside.l{border:0!important;padding:0!important}',
+'.dmthread:has(.rvmeta) .rvtm{display:none}',
 '.dmlist .rvmeta{align-self:flex-start;margin-top:4px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;color:#8f89b5}',
 /* thread */
 'body.rvthread .dmactive{position:fixed!important;left:0;right:0;top:var(--rvoff,0px);height:var(--rvvh,100dvh);z-index:60;margin:0!important;border-radius:0!important;border:0!important;background:#0f0c20;display:flex!important;flex-direction:column;padding:0!important;overflow:hidden}',
