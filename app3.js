@@ -975,3 +975,41 @@ if(typeof pm==='function'&&!pm.rv238){
  window.postMenu.rv238=1;
 }
 })();
+
+/* v240: composer photo preview with remove / replace / rotate / square crop (single photo; multiple photos not built yet). Composer is rebuilt by feed() after a post, which clears the file and the preview. */
+;(function(){
+function ar(){return typeof lang!=='undefined'&&lang==='ar'}
+var st=document.createElement('style');st.id='rvprevcss';
+st.textContent='#rvprev{position:relative;margin:10px 0 2px;border-radius:12px;overflow:hidden;background:#0d0b1c;border:1px solid #352f5c}#rvprev img{display:block;width:100%;max-height:340px;object-fit:contain;background:#0d0b1c}#rvprev .rvpa{position:absolute;top:8px;inset-inline-end:8px;display:flex;gap:6px}#rvprev .rvpa button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(15,12,32,.78);color:#fff;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}#rvprev .rvpb{position:absolute;bottom:8px;inset-inline-start:8px;font-size:12px;color:#fff;background:rgba(15,12,32,.7);padding:3px 8px;border-radius:10px}#postchosen{display:none!important}';
+document.head.appendChild(st);
+var cur=null;
+function setFile(inp,file){try{var dt=new DataTransfer();dt.items.add(file);inp.files=dt.files}catch(e){}}
+function clear(inp){try{inp.value=''}catch(e){}var p=document.getElementById('rvprev');if(p){var im=p.querySelector('img');if(im&&im.src.indexOf('blob:')===0)URL.revokeObjectURL(im.src);p.remove()}}
+function render(inp,file){
+ var old=document.getElementById('rvprev');if(old)old.remove();
+ var tools=inp.parentNode.querySelector('.composertools');if(!tools)return;
+ var d=document.createElement('div');d.id='rvprev';
+ var url=URL.createObjectURL(file);
+ d.innerHTML='<img alt=""><div class="rvpa"><button type="button" data-a="rot" aria-label="rotate">⟳</button><button type="button" data-a="crop" aria-label="crop">▢</button><button type="button" data-a="rep" aria-label="replace">⇄</button><button type="button" data-a="x" aria-label="remove">✕</button></div><div class="rvpb"></div>';
+ d.querySelector('img').src=url;
+ d.querySelector('.rvpb').textContent=(ar()?'معاينة الصورة':'Photo preview');
+ tools.parentNode.insertBefore(d,tools);
+ d.addEventListener('click',function(e){
+  var b=e.target.closest('button[data-a]');if(!b)return;e.preventDefault();var a=b.getAttribute('data-a');
+  if(a==='x'){clear(inp);return}
+  if(a==='rep'){inp.click();return}
+  var im=d.querySelector('img');
+  var c=document.createElement('canvas'),w=im.naturalWidth,h=im.naturalHeight;
+  var sc=Math.min(1,2000/Math.max(w,h));w=Math.round(w*sc);h=Math.round(h*sc);
+  if(a==='rot'){c.width=h;c.height=w;var x=c.getContext('2d');x.translate(h,0);x.rotate(Math.PI/2);x.drawImage(im,0,0,w,h)}
+  else{var s=Math.min(w,h);c.width=s;c.height=s;var x2=c.getContext('2d');x2.drawImage(im,(w-s)/2/sc,(h-s)/2/sc,s/sc,s/sc,0,0,s,s)}
+  c.toBlob(function(bl){if(!bl)return;var f=new File([bl],'photo.jpg',{type:'image/jpeg'});setFile(inp,f);var nu=URL.createObjectURL(bl);if(im.src.indexOf('blob:')===0)URL.revokeObjectURL(im.src);im.src=nu},'image/jpeg',.9);
+ });
+}
+document.addEventListener('change',function(e){
+ var t=e.target;if(!t||t.id!=='postfile')return;
+ var f=t.files&&t.files[0];if(!f){var p=document.getElementById('rvprev');if(p)p.remove();return}
+ if(!/^image\//.test(f.type))return;
+ render(t,f);
+},true);
+})();
