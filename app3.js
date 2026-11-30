@@ -821,8 +821,8 @@ window.go=function(p){
   var a=app(),cur=(function(){try{return page}catch(e){return null}})();
   if(a&&cur&&cur!==p&&typeof me!=='undefined'&&me&&!window.__rvNoKeep){
    if(KEEP[cur]&&a.firstElementChild&&!document.getElementById('rvsusp')){
-    var f=document.createDocumentFragment();while(a.firstChild)f.appendChild(a.firstChild);
-    K[cur]={f:f,t:Date.now(),y:window.scrollY,uid:me.id};
+    var y0=window.scrollY;var f=document.createDocumentFragment();while(a.firstChild)f.appendChild(a.firstChild);
+    K[cur]={f:f,t:Date.now(),y:y0,uid:me.id};
     // put nodes back immediately for the normal path, we only keep a clone-free snapshot when switching to a kept page
     a.appendChild(f);K[cur].nodes=[].slice.call(a.childNodes);
    }
