@@ -1727,3 +1727,37 @@ if(typeof oc==='function')window.rvAnChart=function(){var r=oc.apply(this,argume
  if(m!=='signups'&&m!=='posts'&&m!=='jobs')return r;
  el.querySelectorAll('rect[data-i]').forEach(function(rc){rc.addEventListener('click',function(){var s=rows[+rc.getAttribute('data-i')];if(!s||!s[m])return;var from=s.d+'T00:00:00+02:00',to=new Date(new Date(from).getTime()+864e5).toISOString();show(m==='signups'?'signups':m,s.d,from,to)})})}catch(e){}return r};
 })();
+
+/* v295: light-mode colors for Messaging list + chat page */
+(function(){
+var st=document.createElement('style');st.id='rvmsglight';
+var L='html:not([data-theme=dark]) ';
+st.textContent=[
+L+'.rvlisthd h2{color:#1f1747}',
+L+'.rvchips button{border-color:#cfc6f0;color:#4b3f86}',
+L+'.rvchips button.on{background:#7c3aed;border-color:#7c3aed;color:#fff}',
+L+'.dmlist .dmsearch input{background:#fff;border-color:#d9d2f0;color:#1f1747}',
+L+'.dmlist .dmsearch input::placeholder{color:#7a72a0}',
+L+'.dmlist .dmthread{border-bottom-color:#ece8f8!important}',
+L+'.dmlist .dmthread:active{background:#f1edff!important}',
+L+'.dmthreadtext b{color:#1f1747}',
+L+'.dmthreadtext small{color:#6b6290}',
+L+'.dmthread.rvun .dmthreadtext small{color:#2b2160}',
+L+'.rvtm,'+L+'.dmlist .rvmeta{color:#6b6290}',
+L+'.dmthread.rvun .rvtm{color:#6d28d9}',
+L+'.rvempty{color:#6b6290}.html-x{}',
+L+'.rvempty h3{color:#1f1747}',
+/* chat page is always a dark screen: force light text on it */
+L+'body.rvthread .rvhd .pl,'+L+'body.rvthread .rvhd .dmnm,'+L+'body.rvthread .rvhd .dmwho b,'+L+'body.rvthread .rvhd .dmwho a{color:#fff!important}',
+L+'body.rvthread .rvhd .muted,'+L+'body.rvthread .rvhd .dmhl,'+L+'body.rvthread .rvhd #presline{color:#b9b2dc!important}',
+L+'body.rvthread .rvhd .dmmore,'+L+'body.rvthread .rvhd .rvback{color:#fff!important}',
+L+'body.rvthread .rvbar textarea#mi{color:#fff!important;background:#26214a!important}',
+L+'body.rvthread .rvbar textarea#mi::placeholder{color:#a59fc8}',
+L+'body.rvthread .rvintro .rvin{color:#fff!important}',
+L+'body.rvthread .rvintro .rvih{color:#b9b2dc!important}',
+L+'body.rvthread .dmlog .dmbubble{color:#f0ecff!important}',
+L+'body.rvthread .dmlog .dmentry.own .dmbubble{color:#fff!important}',
+L+'body.rvthread .rvday{color:#a59fc8!important}'
+].join('\n');
+document.head.appendChild(st);
+})();
