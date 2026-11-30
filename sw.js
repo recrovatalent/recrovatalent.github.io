@@ -1,4 +1,4 @@
-/* Recrova Talent service worker - v3 (network-first everywhere, never serves a stale build) */
+/* Recrova Talent service worker - v4 (no forced reload, network-first everywhere, never serves a stale build) */
 const C='rv3';
 const acked=new Set();
 self.addEventListener('message',e=>{try{if(e.data&&e.data.rvack&&e.source&&e.source.id)acked.add(e.source.id)}catch(_){}});
@@ -8,8 +8,6 @@ self.addEventListener('activate',e=>{e.waitUntil((async()=>{
  await Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)));
  await self.clients.claim();
  const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
- cs.forEach(c=>{try{c.postMessage({rv:'sw3'})}catch(_){}});
- setTimeout(()=>{cs.forEach(c=>{try{if(!acked.has(c.id))c.navigate(c.url)}catch(_){}})},2200);
 })())});
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return;
