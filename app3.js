@@ -1809,3 +1809,19 @@ document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)r
  if(document.body.classList.contains('rvthread')&&vi.closest('.dmactive')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}
 },true);
 })();
+
+/* v302: chat input never hides behind iOS autofill/accessory bar or keyboard */
+;(function(){
+function fix(t){if(!t||t.__rvf)return;t.__rvf=1;
+ t.setAttribute('autocomplete','off');t.setAttribute('autocorrect','on');t.setAttribute('autocapitalize','sentences');t.setAttribute('spellcheck','true');
+ t.setAttribute('enterkeyhint','send');t.setAttribute('data-lpignore','true');t.setAttribute('data-1p-ignore','true');t.setAttribute('data-form-type','other');t.removeAttribute('name');
+ var up=function(){var v=window.visualViewport,box=t.closest('.rvcwrap,.dmcomposer,form,.dm')||t;
+  var go=function(){try{var r=t.getBoundingClientRect(),vh=v?v.height:innerHeight,top=v?v.offsetTop:0,pad=64;
+   if(r.bottom>top+vh-pad){window.scrollBy(0,r.bottom-(top+vh-pad))}}catch(e){}};
+  go();setTimeout(go,150);setTimeout(go,400);setTimeout(go,800)};
+ t.addEventListener('focus',up);t.addEventListener('input',function(){if(document.activeElement===t)up()});
+ if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(document.activeElement===t)up()});
+}
+function scan(){fix(document.getElementById('mi'))}
+new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});scan();
+})();
