@@ -1760,18 +1760,52 @@ L+'.dmthread.rvun .dmthreadtext small{color:#2b2160}',
 L+'.rvtm,'+L+'.dmlist .rvmeta{color:#6b6290}',
 L+'.dmthread.rvun .rvtm{color:#6d28d9}',
 L+'.rvempty{color:#6b6290}.html-x{}',
-L+'.rvempty h3{color:#1f1747}',
-/* chat page is always a dark screen: force light text on it */
-L+'body.rvthread .rvhd .pl,'+L+'body.rvthread .rvhd .dmnm,'+L+'body.rvthread .rvhd .dmwho b,'+L+'body.rvthread .rvhd .dmwho a{color:#fff!important}',
-L+'body.rvthread .rvhd .muted,'+L+'body.rvthread .rvhd .dmhl,'+L+'body.rvthread .rvhd #presline{color:#b9b2dc!important}',
-L+'body.rvthread .rvhd .dmmore,'+L+'body.rvthread .rvhd .rvback{color:#fff!important}',
-L+'body.rvthread .rvbar textarea#mi{color:#fff!important;background:#26214a!important}',
-L+'body.rvthread .rvbar textarea#mi::placeholder{color:#a59fc8}',
-L+'body.rvthread .rvintro .rvin{color:#fff!important}',
-L+'body.rvthread .rvintro .rvih{color:#b9b2dc!important}',
-L+'body.rvthread .dmlog .dmbubble{color:#f0ecff!important}',
-L+'body.rvthread .dmlog .dmentry.own .dmbubble{color:#fff!important}',
-L+'body.rvthread .rvday{color:#a59fc8!important}'
+L+'.rvempty h3{color:#1f1747}'
 ].join('\n');
 document.head.appendChild(st);
+})();
+
+/* v297: open chat follows light mode; header taps do nothing; badge in list opens the chat */
+(function(){
+var st=document.createElement('style');st.id='rvchatlight';
+var L='html:not([data-theme=dark]) body.rvthread ';
+st.textContent=[
+L+'.dmactive{background:#f6f5fb!important}',
+L+'.rvhd{background:#fff;border-bottom-color:#e6e1f5}',
+L+'.rvhd .rvback,'+L+'.rvhd .dmmore{color:#4b3f86!important}',
+L+'.rvhd .rvback:active{background:#0000000f}',
+L+'.rvhd .pl,'+L+'.rvhd .dmnm,'+L+'.rvhd .dmnm a{color:#1f1747!important}',
+L+'.rvhd .muted,'+L+'.rvhd .dmhl,'+L+'.rvhd #presline{color:#6b6290!important}',
+L+'.dmlog{background:#f6f5fb!important}',
+L+'.dmlog .dmbubble{background:#fff!important;color:#1f1747!important;border:1px solid #e6e1f5}',
+L+'.dmlog .dmentry.own .dmbubble{background:linear-gradient(135deg,#7c3aed,#5b21b6)!important;color:#fff!important;border-color:transparent}',
+L+'.dmlog .dmbubble blockquote{background:#00000010;border-inline-start-color:#7c3aed}',
+L+'.dmlog .dmtime{color:#7a72a0!important}',
+L+'.dmlog .dmentry.own .dmtime{color:#e9e1ff!important}',
+L+'.rvtk.seen{color:#2563eb}',L+'.dmlog .dmentry.own .rvtk.seen{color:#7dd3fc}',
+L+'.rvday{background:#ece8f8;color:#6b6290!important}',
+L+'.rvintro .rvin{color:#1f1747!important}',
+L+'.rvintro .rvih{color:#6b6290!important}',
+L+'.rvcwrap{background:#fff;border-top-color:#e6e1f5}',
+L+'.rvbar textarea#mi{background:#f1edfb!important;border-color:#d9d2f0;color:#1f1747!important}',
+L+'.rvbar textarea#mi::placeholder{color:#7a72a0}',
+L+'.rvbar .rvib{color:#6d4bd8!important}.rvbar .rvib:active{background:#0000000f!important}',
+L+'#dmreply:not(:empty){background:#efe9ff;color:#4b3f86}',
+L+'#dmfilelabel:not(:empty){color:#6d4bd8}',
+L+'.dmlog .rvrx{background:#fff;border-color:#e6e1f5;color:#1f1747}',
+'html:not([data-theme=dark]) .rvmp{background:#fff;border-color:#d9d2f0;box-shadow:0 12px 36px #2a1a6a33}',
+'html:not([data-theme=dark]) .rvmpa{border-top-color:#ece8f8}',
+'html:not([data-theme=dark]) .rvmpa button{color:#1f1747}html:not([data-theme=dark]) .rvmpa button:active,html:not([data-theme=dark]) .rvmpe button:active{background:#0000000f}',
+'html:not([data-theme=dark]) dialog.reactionpicker{background:#fff;color:#1f1747;border-color:#d9d2f0}',
+'html:not([data-theme=dark]) .reactionpicker .reactiontitle{color:#4b3f86}',
+'html:not([data-theme=dark]) .reactionpicker .reactionchoices button{background:#f1edfb}',
+'@media(min-width:701px){html:not([data-theme=dark]) body.rvthread .dmactive{border-color:#e6e1f5!important;background:#fff}html:not([data-theme=dark]) body.rvthread .dmactive .l{border-inline-end-color:#e6e1f5}html:not([data-theme=dark]) body.rvchat .dm.dmlist{border-color:#e6e1f5!important}}'
+].join('\n');
+document.head.appendChild(st);
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('.rvhd .dmcompact')&&!t.closest('.dmmore')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}
+ var vi=t.closest('.verifiedicon');if(!vi)return;
+ var row=vi.closest('.dmthread');if(row){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();row.click();return}
+ if(document.body.classList.contains('rvthread')&&vi.closest('.dmactive')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}
+},true);
 })();
