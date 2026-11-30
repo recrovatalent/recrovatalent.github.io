@@ -690,7 +690,7 @@ window.forgotFlow.rv223=1;
 function chk(){
  try{
   var mine=parseInt((document.querySelector('meta[name=rv]')||{}).content,10)||0;
-  fetch('/index.html?vc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+  fetch('/index.html?vc='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-4095'}}).then(function(r){return r.text()}).then(function(t){
    var m=t.match(/name="rv"\s+content="(\d+)"/)||t.match(/content="(\d+)"\s+name="rv"/);if(!m)return;
    var live=parseInt(m[1],10);
    if(live>mine){
@@ -719,7 +719,7 @@ function apply(){
 function check(box,manual){
  var st=box.querySelector('#rvvst'),lc=box.querySelector('#rvvlc'),bt=box.querySelector('#rvvbtn');
  st.textContent=ar()?'جارٍ التحقق...':'Checking...';
- fetch('/index.html?vc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+ fetch('/index.html?vc='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-4095'}}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/name="rv"\s+content="(\d+)"/);if(!m)throw 0;
   var live=parseInt(m[1],10);window.__rvLast=new Date();
   lc.textContent=(ar()?'آخر تحقق: ':'Last checked: ')+fmt(window.__rvLast);
@@ -1822,8 +1822,7 @@ function fix(t){if(!t||t.__rvf)return;t.__rvf=1;
  t.addEventListener('focus',up);t.addEventListener('input',function(){if(document.activeElement===t)up()});
  if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(document.activeElement===t)up()});
 }
-function scan(){fix(document.getElementById('mi'))}
-new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});scan();
+document.addEventListener('focusin',function(e){if(e.target&&e.target.id==='mi')fix(e.target)},true);fix(document.getElementById('mi'));
 })();
 
 /* v303: smooth send animation for chat bubbles (transform/opacity only) */
@@ -1843,10 +1842,11 @@ function anim(el){if(!el||el.__rva||!el.classList||!el.classList.contains('dment
  if(mid)seen[k1]=now;seen[k2]=now;
  if(dup||now-T>6000)return;
  el.classList.add('rvnew');setTimeout(function(){el.classList.remove('rvnew')},450)}
-new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];
+var MO=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];
  for(var j=0;j<m.addedNodes.length;j++){var n=m.addedNodes[j];if(n.nodeType!==1)continue;
   if(n.classList.contains('dmentry'))anim(n);
   else if(n.classList.contains('rvtk')){var e=n.closest('.dmentry');if(e&&Date.now()-T<8000){e.classList.add('rvtkpop');setTimeout(function(){e.classList.remove('rvtkpop')},500)}}
   else if(n.querySelectorAll){n.querySelectorAll('.dmentry.own').forEach(anim)}}}
-}).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
+});
+var cur=null;setInterval(function(){var l=document.querySelector('.dmlog');if(l===cur)return;MO.disconnect();cur=l;if(l)MO.observe(l,{childList:true,subtree:true})},1000);
 })();
