@@ -1825,3 +1825,28 @@ function fix(t){if(!t||t.__rvf)return;t.__rvf=1;
 function scan(){fix(document.getElementById('mi'))}
 new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});scan();
 })();
+
+/* v303: smooth send animation for chat bubbles (transform/opacity only) */
+;(function(){
+var st=document.createElement('style');st.id='rvsendanim';
+st.textContent='@keyframes rvIn{0%{opacity:0;transform:translateY(18px) scale(.92)}60%{opacity:1;transform:translateY(-2px) scale(1.02)}100%{opacity:1;transform:none}}@keyframes rvTick{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}.dmentry.rvnew .dmbubble{animation:rvIn .32s cubic-bezier(.2,.8,.2,1) both;transform-origin:100% 100%;will-change:transform,opacity}[dir=rtl] .dmentry.rvnew .dmbubble{transform-origin:0 100%}.dmentry.rvtkpop .rvtk svg{animation:rvTick .28s ease-out both}.dmlog.rvsmooth{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){.dmentry.rvnew .dmbubble,.dmentry.rvtkpop .rvtk svg{animation:none!important}.dmlog.rvsmooth{scroll-behavior:auto}}';
+document.head.appendChild(st);
+var T=0,seen={};
+function log(){return document.querySelector('.dmlog')}
+function mark(){T=Date.now();var l=log();if(l){l.classList.add('rvsmooth');setTimeout(function(){l.classList.remove('rvsmooth')},1200)}}
+function wrap(){var o=window.send;if(typeof o!=='function'||o.__rva)return;var w=function(){mark();return o.apply(this,arguments)};w.__rva=1;window.send=w}
+wrap();setInterval(wrap,1500);
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&e.target&&e.target.id==='mi')mark()},true);
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#msend,.dmsend,button[onclick^="send("]');if(b)mark()},true);
+function anim(el){if(!el||el.__rva||!el.classList||!el.classList.contains('dmentry')||!el.classList.contains('own'))return;el.__rva=1;
+ var tx=(el.querySelector('.dmtext')||{}).textContent||'',mid=el.dataset.mid,now=Date.now(),k1='m'+mid,k2='t'+tx,dup=(mid&&seen[k1])||(seen[k2]&&now-seen[k2]<20000);
+ if(mid)seen[k1]=now;seen[k2]=now;
+ if(dup||now-T>6000)return;
+ el.classList.add('rvnew');setTimeout(function(){el.classList.remove('rvnew')},450)}
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];
+ for(var j=0;j<m.addedNodes.length;j++){var n=m.addedNodes[j];if(n.nodeType!==1)continue;
+  if(n.classList.contains('dmentry'))anim(n);
+  else if(n.classList.contains('rvtk')){var e=n.closest('.dmentry');if(e&&Date.now()-T<8000){e.classList.add('rvtkpop');setTimeout(function(){e.classList.remove('rvtkpop')},500)}}
+  else if(n.querySelectorAll){n.querySelectorAll('.dmentry.own').forEach(anim)}}}
+}).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
+})();
