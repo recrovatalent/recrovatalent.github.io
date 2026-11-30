@@ -1828,9 +1828,9 @@ document.addEventListener('focusin',function(e){if(e.target&&e.target.id==='mi')
 /* v303: smooth send animation for chat bubbles (transform/opacity only) */
 ;(function(){
 var st=document.createElement('style');st.id='rvsendanim';
-st.textContent='@keyframes rvIn{0%{opacity:0;transform:translateY(18px) scale(.92)}60%{opacity:1;transform:translateY(-2px) scale(1.02)}100%{opacity:1;transform:none}}@keyframes rvTick{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}.dmentry.rvnew .dmbubble{animation:rvIn .32s cubic-bezier(.2,.8,.2,1) both;transform-origin:100% 100%;will-change:transform,opacity}[dir=rtl] .dmentry.rvnew .dmbubble{transform-origin:0 100%}.dmentry.rvtkpop .rvtk svg{animation:rvTick .28s ease-out both}.dmlog.rvsmooth{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){.dmentry.rvnew .dmbubble,.dmentry.rvtkpop .rvtk svg{animation:none!important}.dmlog.rvsmooth{scroll-behavior:auto}}';
+st.textContent='@keyframes rvIn{0%{opacity:0;transform:translateY(18px) scale(.92)}60%{opacity:1;transform:translateY(-2px) scale(1.02)}100%{opacity:1;transform:none}}@keyframes rvTick{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}.dmentry.rvnew .dmbubble{animation:rvIn .32s cubic-bezier(.2,.8,.2,1) var(--rvd,0ms) both;transform-origin:100% 100%;will-change:transform,opacity}[dir=rtl] .dmentry.rvnew .dmbubble{transform-origin:0 100%}.dmentry.rvtkpop .rvtk svg{animation:rvTick .28s ease-out both}.dmlog.rvsmooth{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){.dmentry.rvnew .dmbubble,.dmentry.rvtkpop .rvtk svg{animation:none!important}.dmlog.rvsmooth{scroll-behavior:auto}}';
 document.head.appendChild(st);
-var T=0,seen={};
+var T=0,LS=0,seen={};
 function log(){return document.querySelector('.dmlog')}
 function mark(){T=Date.now();var l=log();if(l){l.classList.add('rvsmooth');setTimeout(function(){l.classList.remove('rvsmooth')},1200)}}
 function wrap(){var o=window.send;if(typeof o!=='function'||o.__rva)return;var w=function(){mark();return o.apply(this,arguments)};w.__rva=1;window.send=w}
@@ -1841,7 +1841,8 @@ function anim(el){if(!el||el.__rva||!el.classList||!el.classList.contains('dment
  var tx=(el.querySelector('.dmtext')||{}).textContent||'',mid=el.dataset.mid,now=Date.now(),k1='m'+mid,k2='t'+tx,dup=(mid&&seen[k1])||(seen[k2]&&now-seen[k2]<20000);
  if(mid)seen[k1]=now;seen[k2]=now;
  if(dup||now-T>6000)return;
- el.classList.add('rvnew');setTimeout(function(){el.classList.remove('rvnew')},450)}
+ var el0=now-LS;if(el0<1500){if(el0>330)return;el.style.setProperty('--rvd',(-el0)+'ms')}else{LS=now}
+ el.classList.add('rvnew');setTimeout(function(){el.classList.remove('rvnew');el.style.removeProperty('--rvd')},450)}
 var MO=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];
  for(var j=0;j<m.addedNodes.length;j++){var n=m.addedNodes[j];if(n.nodeType!==1)continue;
   if(n.classList.contains('dmentry'))anim(n);
