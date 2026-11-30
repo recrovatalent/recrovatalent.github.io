@@ -643,7 +643,7 @@ var el=document.createElement('div');el.id='rvptr';el.innerHTML='<i></i>';docume
 var y0=0,on=false,dy=0,busy=false,TH=70;
 function ok(){
  if(busy||typeof me==='undefined'||!me||typeof page==='undefined')return false;
- if(['feed','jobs','alerts','network'].indexOf(page)<0)return false;
+ if(['feed','jobs','alerts','network','profile','user'].indexOf(page)<0)return false;
  if((window.scrollY||document.documentElement.scrollTop||0)>0)return false;
  if(document.getElementById('chatmenu')||document.getElementById('pv')||document.getElementById('onbov'))return false;
  var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;
