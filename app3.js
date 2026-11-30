@@ -1208,7 +1208,7 @@ function thread(dm){
  var attach=room.querySelector('.dmcompose button[aria-label^="Attach"]'),rec=room.querySelector('#dmrecord'),snd=room.querySelector('#dmsend');
  var bar=document.createElement('div');bar.className='rvbar';
  if(attach){attach.className='rvib';attach.innerHTML=ICON.clip;bar.appendChild(attach)}
- mi.rows=1;['autocomplete','off'].length;mi.setAttribute('autocomplete','off');mi.setAttribute('autocorrect','on');mi.setAttribute('enterkeyhint','enter');mi.setAttribute('name','rvmsg'+Math.random().toString(36).slice(2,6));mi.setAttribute('data-lpignore','true');mi.setAttribute('data-form-type','other');bar.appendChild(mi);
+ mi.rows=1;mi.setAttribute('autocomplete','off');mi.setAttribute('autocorrect','off');mi.setAttribute('autocapitalize','off');mi.setAttribute('spellcheck','false');mi.setAttribute('inputmode','text');mi.setAttribute('enterkeyhint','send');mi.setAttribute('name','rvmsg'+Math.random().toString(36).slice(2,6));mi.setAttribute('data-lpignore','true');mi.setAttribute('data-form-type','other');bar.appendChild(mi);
  if(rec){rec.className='rvib';bar.appendChild(rec)}
  if(snd){snd.className='';snd.innerHTML=ICON.send;snd.setAttribute('aria-label',ar()?'إرسال':'Send');bar.appendChild(snd)}
  if(reply)wrap.appendChild(reply);if(lab)wrap.appendChild(lab);wrap.appendChild(bar);if(err)wrap.appendChild(err);if(file)wrap.appendChild(file);
@@ -1313,7 +1313,7 @@ window.rvHiddenList=async function(){
 /* v254: iOS Safari keyboard: lock page, size/position the thread from visualViewport, re-measure in a burst after focus changes */
 ;(function(){
 var st=document.createElement('style');st.id='rvlockcss';
-st.textContent='html.rvlock,html.rvlock body{overflow:hidden!important;overscroll-behavior:none}html.rvlock body{position:fixed!important;left:0;right:0;width:100%;top:0!important}#rvdbg{position:fixed;left:4px;bottom:4px;z-index:999;background:#000c;color:#0f0;font:11px monospace;padding:2px 6px;border-radius:6px;pointer-events:none}';
+st.textContent='body.rvkb.rvthread header{display:none!important}html.rvlock,html.rvlock body{overflow:hidden!important;overscroll-behavior:none}html.rvlock body{position:fixed!important;left:0;right:0;width:100%;top:0!important}#rvdbg{position:fixed;left:4px;bottom:4px;z-index:999;background:#000c;color:#0f0;font:11px monospace;padding:2px 6px;border-radius:6px;pointer-events:none}';
 document.head.appendChild(st);
 var dbg=/[?&]rvdbg=1/.test(location.search);
 var raf=0;
@@ -1818,10 +1818,10 @@ document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)r
 /* v302: chat input never hides behind iOS autofill/accessory bar or keyboard */
 ;(function(){
 function fix(t){if(!t||t.__rvf)return;t.__rvf=1;
- t.setAttribute('autocomplete','off');t.setAttribute('autocorrect','on');t.setAttribute('autocapitalize','sentences');t.setAttribute('spellcheck','true');
- t.setAttribute('enterkeyhint','send');t.setAttribute('data-lpignore','true');t.setAttribute('data-1p-ignore','true');t.setAttribute('data-form-type','other');t.removeAttribute('name');
+ t.setAttribute('autocomplete','off');t.setAttribute('autocorrect','off');t.setAttribute('autocapitalize','off');t.setAttribute('spellcheck','false');
+ t.setAttribute('enterkeyhint','send');t.setAttribute('inputmode','text');t.setAttribute('data-lpignore','true');t.setAttribute('data-1p-ignore','true');t.setAttribute('data-form-type','other');t.removeAttribute('name');
  var up=function(){var v=window.visualViewport,box=t.closest('.rvcwrap,.dmcomposer,form,.dm')||t;
-  var go=function(){try{var r=t.getBoundingClientRect(),vh=v?v.height:innerHeight,top=v?v.offsetTop:0,pad=64;
+  var go=function(){try{if(document.documentElement.classList.contains('rvlock'))return;var r=t.getBoundingClientRect(),vh=v?v.height:innerHeight,top=v?v.offsetTop:0,pad=64;
    if(r.bottom>top+vh-pad){window.scrollBy(0,r.bottom-(top+vh-pad))}}catch(e){}};
   go();setTimeout(go,150);setTimeout(go,400);setTimeout(go,800)};
  t.addEventListener('focus',up);t.addEventListener('input',function(){if(document.activeElement===t)up()});
