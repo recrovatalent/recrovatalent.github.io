@@ -677,7 +677,7 @@ function clr(){S.job=null;S.set=undefined;S.apps=false}
 function cur(){var p=(typeof page!=='undefined'?page:'feed');var o={page:p,viewId:(typeof viewId!=='undefined'?viewId:null),y:window.scrollY||0,job:S.job,set:S.set,apps:S.apps};if(p==='msgs'&&typeof chatWith!=='undefined')o.chat=chatWith;return o}
 function same(a,b){return a.page===b.page&&a.viewId===b.viewId&&a.job===b.job&&a.set===b.set&&a.apps===b.apps&&a.chat===b.chat}
 function push(){if(popping)return;var c=cur();var l=stack[stack.length-1];if(l&&same(l,c)){l.y=c.y;return}stack.push(c);if(stack.length>40)stack.shift()}
-function restore(y){var n=0,iv=setInterval(function(){n++;if(document.documentElement.scrollHeight>=y+window.innerHeight||n>25){window.scrollTo(0,y);clearInterval(iv)}},120)}
+var rsT=0;function restore(y){if(rsT)clearInterval(rsT);var n=0,touched=false,st=function(){touched=true};document.addEventListener('touchstart',st,{once:true,passive:true});document.addEventListener('wheel',st,{once:true,passive:true});rsT=setInterval(function(){n++;if(touched||n>70){clearInterval(rsT);rsT=0;return}var fits=document.documentElement.scrollHeight>=y+window.innerHeight;if(fits){if(Math.abs((window.scrollY||0)-y)>2)window.scrollTo(0,y)}else if(n>45){window.scrollTo(0,Math.min(y,document.documentElement.scrollHeight))}},100)}
 function back(){var s=stack.pop();popping=true;clr();try{
  if(!s){go('feed')}
  else if(s.page==='user'&&s.viewId&&typeof openUser==='function'){openUser(s.viewId)}
