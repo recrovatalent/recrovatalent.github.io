@@ -548,10 +548,11 @@ function buildLabel(){
   var app=document.getElementById('app');if(!app)return;
   var card=app.querySelector('.settingslist')||app.querySelector('.card');if(!card)return;
   var mine=+((document.querySelector('meta[name=rv]')||{}).content||0);
+  var lbl=(document.querySelector('meta[name=rvl]')||{}).content;
   var ar=(typeof lang!=='undefined'&&lang==='ar');
   var d=document.createElement('div');d.id='rvbuild';
   d.style.cssText='text-align:center;font-size:12px;opacity:.7;margin:16px 0 10px;cursor:pointer;user-select:none';
-  d.textContent=(ar?'الإصدار ':'Version ')+mine;
+  d.textContent=(ar?'الإصدار ':'Version ')+(lbl||mine);
   d.onclick=function(){try{window.rvVer()}catch(e){}};
   app.appendChild(d);
  }catch(e){}
@@ -709,6 +710,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)chk(
 ;(function(){
 function ar(){return typeof lang!=='undefined'&&lang==='ar'}
 function mine(){return parseInt((document.querySelector('meta[name=rv]')||{}).content,10)||0}
+function label(){return (document.querySelector('meta[name=rvl]')||{}).content||mine()}
 function isApp(){try{if((document.referrer||'').indexOf('android-app://')===0)sessionStorage.setItem('rvapp','1');return sessionStorage.getItem('rvapp')==='1'||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches}catch(e){return false}}
 function fmt(d){var h=d.getHours(),m=('0'+d.getMinutes()).slice(-2),p=h>=12?(ar()?'م':'PM'):(ar()?'ص':'AM');h=h%12||12;return h+':'+m+' '+p}
 function apply(){
@@ -723,7 +725,7 @@ function check(box,manual){
   var m=t.match(/name="rv"\s+content="(\d+)"/);if(!m)throw 0;
   var live=parseInt(m[1],10);window.__rvLast=new Date();
   lc.textContent=(ar()?'آخر تحقق: ':'Last checked: ')+fmt(window.__rvLast);
-  if(live>mine()){st.textContent=(ar()?'تحديث متاح (الإصدار ':'Update available (version ')+live+')';st.style.color='#b45309';bt.textContent=ar()?'تحديث الآن':'Update now';bt.style.display='block';bt.onclick=apply}
+  if(live>mine()){var lm=t.match(/name="rvl"\s+content="([^"]+)"/);st.textContent=(ar()?'تحديث متاح (الإصدار ':'Update available (version ')+(lm?lm[1]:live)+')';st.style.color='#b45309';bt.textContent=ar()?'تحديث الآن':'Update now';bt.style.display='block';bt.onclick=apply}
   else{st.textContent=ar()?'أنت على أحدث إصدار':'You are up to date';st.style.color='#15803d';bt.style.display='none'}
  }).catch(function(){st.textContent=ar()?'تعذر التحقق، تأكد من الاتصال':'Could not check, check your connection';lc.textContent=''});
 }
@@ -735,7 +737,7 @@ function mount(){
   var box=document.createElement('div');box.id='rvvbox';box.className='card';box.style.cssText='margin:14px 0;text-align:center';
   box.innerHTML='<div style="font-weight:700;margin-bottom:6px"></div><div id="rvvcur" style="font-size:14px"></div><div id="rvvst" style="font-size:14px;margin-top:6px;font-weight:600"></div><div id="rvvlc" style="font-size:12px;opacity:.7;margin-top:4px"></div><button type="button" id="rvvbtn" class="btn" style="display:none;width:100%;margin-top:10px"></button><button type="button" id="rvvchk" class="btn o" style="width:100%;margin-top:8px"></button>';
   box.firstChild.textContent=ar()?'الإصدار والتحديثات':'Version & updates';
-  box.querySelector('#rvvcur').textContent=(ar()?'الإصدار الحالي: ':'Current version: ')+mine();
+  box.querySelector('#rvvcur').textContent=(ar()?'الإصدار الحالي: ':'Current version: ')+label();
   box.querySelector('#rvvchk').textContent=ar()?'التحقق من التحديثات':'Check for updates';
   box.querySelector('#rvvchk').onclick=function(){check(box,1)};
   old.replaceWith(box);
@@ -1208,9 +1210,9 @@ function thread(dm){
  var attach=room.querySelector('.dmcompose button[aria-label^="Attach"]'),rec=room.querySelector('#dmrecord'),snd=room.querySelector('#dmsend');
  var bar=document.createElement('div');bar.className='rvbar';
  if(attach){attach.className='rvib';attach.innerHTML=ICON.clip;bar.appendChild(attach)}
- mi.rows=1;mi.setAttribute('autocomplete','off');mi.setAttribute('autocorrect','off');mi.setAttribute('autocapitalize','off');mi.setAttribute('spellcheck','false');mi.setAttribute('inputmode','text');mi.setAttribute('enterkeyhint','send');mi.setAttribute('name','rvmsg'+Math.random().toString(36).slice(2,6));mi.setAttribute('data-lpignore','true');mi.setAttribute('data-form-type','other');bar.appendChild(mi);
+ mi.rows=1;mi.setAttribute('autocomplete','one-time-code');mi.setAttribute('autocorrect','off');mi.setAttribute('autocapitalize','off');mi.setAttribute('spellcheck','false');mi.setAttribute('inputmode','text');mi.setAttribute('enterkeyhint','send');mi.setAttribute('name','rvmsg'+Math.random().toString(36).slice(2,6));mi.setAttribute('data-lpignore','true');mi.setAttribute('data-form-type','other');bar.appendChild(mi);
  if(rec){rec.className='rvib';bar.appendChild(rec)}
- if(snd){snd.className='';snd.innerHTML=ICON.send;snd.setAttribute('aria-label',ar()?'إرسال':'Send');bar.appendChild(snd)}
+ if(snd){snd.className='';snd.innerHTML=ICON.send;snd.setAttribute('aria-label',ar()?'إرسال':'Send');['mousedown','pointerdown'].forEach(function(ev){snd.addEventListener(ev,function(e){e.preventDefault()})});snd.addEventListener('click',function(){setTimeout(function(){var m=document.getElementById('mi');if(m&&document.activeElement!==m){try{m.focus({preventScroll:true})}catch(e){m.focus()}}},0)});bar.appendChild(snd)}
  if(reply)wrap.appendChild(reply);if(lab)wrap.appendChild(lab);wrap.appendChild(bar);if(err)wrap.appendChild(err);if(file)wrap.appendChild(file);
  room.appendChild(wrap);
  var upd=function(){mi.style.height='42px';mi.style.height=Math.min(120,mi.scrollHeight+2)+'px';bar.classList.toggle('hastext',!!mi.value.trim()||!!(file&&file.files.length)||!!window.dmVoice)};
@@ -1266,7 +1268,8 @@ function softApply(app,v){
  var k=function(c){return c.dataset&&c.dataset.mid?('m'+c.dataset.mid):(c.classList&&c.classList.contains('rvday')?('d'+c.textContent.trim().slice(0,20)):null)};
  var oldK=[].slice.call(ol.children),map={},used={};
  oldK.forEach(function(c){var kk=k(c);if(kk)map[kk]=c});
- [].slice.call(nl.children).forEach(function(nc){var kk=k(nc),oc=kk?map[kk]:null;if(oc&&!used[kk]&&oc.outerHTML===nc.outerHTML){used[kk]=1;ol.appendChild(oc)}else{if(kk)used[kk]=1;ol.appendChild(nc)}});
+ var patch=function(oc,nc){try{for(var i=0;i<nc.attributes.length;i++){var a=nc.attributes[i];if(oc.getAttribute(a.name)!==a.value)oc.setAttribute(a.name,a.value)}var oi={};[].forEach.call(oc.querySelectorAll('img'),function(im){if(im.src&&im.complete&&im.naturalWidth)oi[im.src]=im});oc.innerHTML=nc.innerHTML;for(var src in oi){var o=oi[src];[].forEach.call(oc.querySelectorAll('img'),function(im){if(im.src===src){try{im.replaceWith(o)}catch(e){}}})}}catch(e){}};
+ [].slice.call(nl.children).forEach(function(nc){var kk=k(nc),oc=kk?map[kk]:null;if(oc&&!used[kk]){used[kk]=1;if(oc.outerHTML!==nc.outerHTML)patch(oc,nc);ol.appendChild(oc)}else{if(kk)used[kk]=1;ol.appendChild(nc)}});
  oldK.forEach(function(c){var kk=k(c);if(kk&&!used[kk])c.remove()});
  ol.scrollTop=pin?ol.scrollHeight:y;
 }
@@ -1818,7 +1821,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)r
 /* v302: chat input never hides behind iOS autofill/accessory bar or keyboard */
 ;(function(){
 function fix(t){if(!t||t.__rvf)return;t.__rvf=1;
- t.setAttribute('autocomplete','off');t.setAttribute('autocorrect','off');t.setAttribute('autocapitalize','off');t.setAttribute('spellcheck','false');
+ t.setAttribute('autocomplete','one-time-code');t.setAttribute('autocorrect','off');t.setAttribute('autocapitalize','off');t.setAttribute('spellcheck','false');
  t.setAttribute('enterkeyhint','send');t.setAttribute('inputmode','text');t.setAttribute('data-lpignore','true');t.setAttribute('data-1p-ignore','true');t.setAttribute('data-form-type','other');t.removeAttribute('name');
  var up=function(){var v=window.visualViewport,box=t.closest('.rvcwrap,.dmcomposer,form,.dm')||t;
   var go=function(){try{if(document.documentElement.classList.contains('rvlock'))return;var r=t.getBoundingClientRect(),vh=v?v.height:innerHeight,top=v?v.offsetTop:0,pad=64;
