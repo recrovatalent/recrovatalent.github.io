@@ -2040,7 +2040,7 @@ function ar(){return typeof lang!=='undefined'&&lang==='ar'}
 function ok(){return 'serviceWorker' in navigator&&'PushManager' in window&&typeof Notification!=='undefined'&&typeof sb!=='undefined'}
 async function sub(){
  try{
-  if(!ok()||!window.me||!me.id)return;
+  if(!ok()||typeof me==='undefined'||!me||!me.id)return;
   var reg=await navigator.serviceWorker.ready;
   var s=await reg.pushManager.getSubscription();
   if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VPUB)});
@@ -2067,7 +2067,7 @@ function card(){
 }
 function boot(){
  if(!ok())return;
- if(!window.me||!me.id){setTimeout(boot,1500);return}
+ if(typeof me==='undefined'||!me||!me.id){setTimeout(boot,1500);return}
  if(Notification.permission==='granted'){sub();return}
  if(Notification.permission==='default'){
   if(snoozed())return;
