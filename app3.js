@@ -2011,7 +2011,7 @@ window.msgsPollRefresh=async function(){
   if(window.__msig!==undefined&&window.__msig!==s){window.__msig=s;window.__msgCache=null;msgs()}else window.__msig=s;
  }catch(e){}
 };
-window.msgsPollRefresh.rv331=1;
+window.msgsPollRefresh.rv331=1;window.msgsPollRefresh.rv214=1;
 setInterval(function(){
  try{
   if(document.hidden||document.visibilityState!=='visible')return;
