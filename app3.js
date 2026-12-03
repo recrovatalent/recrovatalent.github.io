@@ -2031,3 +2031,50 @@ setInterval(function(){
 function wrapSend(){var o=window.send;if(typeof o!=='function'||o.__rv331)return;var w=async function(){var r=await o.apply(this,arguments);try{var ch=window.rvTypingTest&&window.rvTypingTest();if(ch)ch.send({type:'broadcast',event:'newmsg',payload:{from:me.id}})}catch(e){}return r};w.__rv331=1;window.send=w}
 wrapSend();setInterval(wrapSend,1500);
 })();
+
+/* v334: Web Push (VAPID) - subscribe + enable-notifications card; zero-cost web push via send-push edge function */
+;(function(){
+var VPUB='BDzbB_LAMnLaDEqjJHHya7lAhGC0lDG884Glf1OLVRqbWDRafB3Nr0k8kAohlXLemxrHrIEXD77zfAuM0rbf9jE';
+function b64u(s){var p='='.repeat((4-s.length%4)%4);var b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));var u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function ar(){return typeof lang!=='undefined'&&lang==='ar'}
+function ok(){return 'serviceWorker' in navigator&&'PushManager' in window&&typeof Notification!=='undefined'&&typeof sb!=='undefined'}
+async function sub(){
+ try{
+  if(!ok()||!window.me||!me.id)return;
+  var reg=await navigator.serviceWorker.ready;
+  var s=await reg.pushManager.getSubscription();
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VPUB)});
+  var j=s.toJSON();if(!j||!j.endpoint||!j.keys)return;
+  await sb.from('push_subscriptions').upsert({user_id:me.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_agent:navigator.userAgent.slice(0,200)},{onConflict:'endpoint'});
+  var c=document.getElementById('rvpush');if(c)c.remove();
+ }catch(e){}
+}
+function snoozed(){try{var t=+localStorage.getItem('rvpush_x')||0;return t&&Date.now()-t<6048e5}catch(e){return false}}
+function card(){
+ try{
+  if(document.getElementById('rvpush')||snoozed())return;
+  if(!document.getElementById('rvpushcss')){var st=document.createElement('style');st.id='rvpushcss';st.textContent='#rvpush{position:fixed;bottom:calc(66px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:99996;background:#fff;color:#171040;border:1px solid #e4ddef;border-radius:14px;padding:12px 14px;font-family:inherit;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);width:min(92vw,340px)}#rvpush.up1{bottom:calc(140px + env(safe-area-inset-bottom,0px))}#rvpush.up2{bottom:calc(266px + env(safe-area-inset-bottom,0px))}#rvpush b{display:block;margin-bottom:3px;font-size:14px}#rvpush .sub{display:block;margin-bottom:10px;color:#71668b;font-size:12.5px}#rvpush .row{display:flex;gap:8px}#rvpush button{flex:1;border-radius:10px;padding:9px 8px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}#rvpush .on{background:#5b2de8;color:#fff;border:0}#rvpush .lt{background:transparent;color:#5b2de8;border:1px solid #d9d0f2}html[data-theme=dark] #rvpush{background:#241f4a;color:#efeaff;border-color:#3d3570}html[data-theme=dark] #rvpush .sub{color:#b3a8d9}html[data-theme=dark] #rvpush .lt{color:#cfc3f5;border-color:#3d3570}';document.head.appendChild(st)}
+  var d=document.createElement('div');d.id='rvpush';if(ar())d.dir='rtl';
+  if(document.getElementById('rvapk'))d.className='up2';else if(document.getElementById('rvupd'))d.className='up1';
+  d.innerHTML='<b>'+(ar()?'فعّل الإشعارات':'Turn on notifications')+'</b><span class="sub">'+(ar()?'عشان توصلك الرسايل والتنبيهات الجديدة فورًا حتى لو التطبيق مقفول':'Get new messages and alerts instantly, even when the app is closed')+'</span>';
+  var r=document.createElement('div');r.className='row';
+  var b=document.createElement('button');b.type='button';b.className='on';b.textContent=ar()?'تفعيل':'Enable';
+  b.onclick=async function(){b.disabled=true;b.textContent=ar()?'جارٍ التفعيل...':'Enabling...';try{var p=await Notification.requestPermission();if(p==='granted'){await sub()}else{d.remove()}}catch(e){d.remove()}};
+  var x=document.createElement('button');x.type='button';x.className='lt';x.textContent=ar()?'لاحقًا':'Later';
+  x.onclick=function(){try{localStorage.setItem('rvpush_x',String(Date.now()))}catch(e){}d.remove()};
+  r.appendChild(b);r.appendChild(x);d.appendChild(r);document.body.appendChild(d);
+ }catch(e){}
+}
+function boot(){
+ if(!ok())return;
+ if(!window.me||!me.id){setTimeout(boot,1500);return}
+ if(Notification.permission==='granted'){sub();return}
+ if(Notification.permission==='default'){
+  if(snoozed())return;
+  if(!document.body){setTimeout(boot,1500);return}
+  card();
+ }
+}
+setTimeout(boot,4000);
+window.RVPUSH={enable:async function(){try{var p=await Notification.requestPermission();if(p==='granted')await sub();return p}catch(e){return 'err'}},sync:sub};
+})();
