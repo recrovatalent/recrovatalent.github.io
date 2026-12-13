@@ -11,6 +11,10 @@ jobs:
       - name: Make 1200x630 og image
         run: |
           set +e
+          if ! command -v magick >/dev/null 2>&1 && ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update -qq >/dev/null 2>&1
+            sudo apt-get install -y -qq imagemagick >/dev/null 2>&1
+          fi
           curl -sL -o /tmp/logo.png "https://wfznzvctfxddafsiycwv.supabase.co/storage/v1/object/public/recrova-images/brand/1-logo-r-512.png"
           if command -v magick >/dev/null 2>&1; then IM=magick; elif command -v convert >/dev/null 2>&1; then IM=convert; else IM=""; fi
           echo "imagemagick=$IM"
