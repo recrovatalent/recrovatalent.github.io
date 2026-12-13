@@ -10,9 +10,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Make 1200x630 og image
         run: |
+          set +e
           curl -sL -o /tmp/logo.png "https://wfznzvctfxddafsiycwv.supabase.co/storage/v1/object/public/recrova-images/brand/1-logo-r-512.png"
-          convert -size 1200x630 xc:"#1e0e5a" \( /tmp/logo.png -resize 400x400 \) -gravity center -composite og-image.png
-          identify og-image.png
+          if command -v magick >/dev/null 2>&1; then IM=magick; elif command -v convert >/dev/null 2>&1; then IM=convert; else IM=""; fi
+          echo "imagemagick=$IM"
+          if [ -n "$IM" ]; then
+            $IM -size 1200x630 xc:"#1e0e5a" \( /tmp/logo.png -resize 400x400 \) -gravity center -composite og-image.png
+          fi
+          if [ ! -s og-image.png ]; then
+            python3 -c "import zlib,struct;w,h=1200,630;raw=b''.join(b'\x00'+bytes([30,14,90])*w for _ in range(h));c=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff);open('og-image.png','wb').write(b'\x89PNG\r\n\x1a\n'+c(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+c(b'IDAT',zlib.compress(raw,9))+c(b'IEND',b''))"
+          fi
+          ls -l og-image.png
       - name: Patch head tags
         run: |
           python3 - <<'PY'
