@@ -1,0 +1,51 @@
+name: seo-patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make 1200x630 og image
+        run: |
+          curl -sL -o /tmp/logo.png "https://wfznzvctfxddafsiycwv.supabase.co/storage/v1/object/public/recrova-images/brand/1-logo-r-512.png"
+          convert -size 1200x630 xc:"#1e0e5a" \( /tmp/logo.png -resize 400x400 \) -gravity center -composite og-image.png
+          identify og-image.png
+      - name: Patch head tags
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path("index.html")
+          s = p.read_text(encoding="utf-8")
+          old_logo = "https://wfznzvctfxddafsiycwv.supabase.co/storage/v1/object/public/recrova-images/brand/1-logo-r-512.png"
+          new_og = "https://recrovatalent.github.io/og-image.png"
+          reps = [
+              ('<meta property="og:image" content="' + old_logo + '">', '<meta property="og:image" content="' + new_og + '">'),
+              ('<meta property="og:image:secure_url" content="' + old_logo + '">', '<meta property="og:image:secure_url" content="' + new_og + '">'),
+              ('<meta name="twitter:image" content="' + old_logo + '">', '<meta name="twitter:image" content="' + new_og + '">'),
+              ('<meta property="og:image:width" content="512">', '<meta property="og:image:width" content="1200">'),
+              ('<meta property="og:image:height" content="512">', '<meta property="og:image:height" content="630">'),
+              ('<meta name="twitter:card" content="summary">', '<meta name="twitter:card" content="summary_large_image">'),
+              ('<meta name="rv" content="335">', '<meta name="rv" content="336">'),
+          ]
+          for a, b in reps:
+              if a not in s:
+                  raise SystemExit("MISSING: " + a[:80])
+              s = s.replace(a, b, 1)
+          i = s.find('<meta name="description"')
+          j = s.find('>', i)
+          new_desc = '<meta name="description" content="Recrova Talent: jobs and professional network in Egypt. Find jobs, hire the right people. ريكروفا تالنت: وظائف وشبكة مهنية في مصر."'
+          s = s[:i] + new_desc + s[j:]
+          s = s.replace('?v=335', '?v=336')
+          p.write_text(s, encoding="utf-8")
+          print("patched ok")
+          PY
+      - name: Commit
+        run: |
+          git config user.name "recrova-deploy"
+          git config user.email "recrovatalent.eg@proton.me"
+          git add -A
+          git commit -m "SEO: 1200x630 OG image, summary_large_image, shorter description (rv336)"
+          git push
