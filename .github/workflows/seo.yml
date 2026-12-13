@@ -43,9 +43,10 @@ jobs:
               ('<meta name="rv" content="335">', '<meta name="rv" content="336">'),
           ]
           for a, b in reps:
-              if a not in s:
+              if a in s:
+                  s = s.replace(a, b, 1)
+              elif b not in s:
                   raise SystemExit("MISSING: " + a[:80])
-              s = s.replace(a, b, 1)
           i = s.find('<meta name="description"')
           j = s.find('>', i)
           new_desc = '<meta name="description" content="Recrova Talent: jobs and professional network in Egypt. Find jobs, hire the right people. ريكروفا تالنت: وظائف وشبكة مهنية في مصر."'
