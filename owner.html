@@ -568,45 +568,52 @@ async function panelAccount(id){
   drawer(true,"ACCOUNT",h);
 }
 
+async function ownerList(kind){
+  await ready();
+  const r=await SB.rpc("owner_lists",{p_kind:kind});
+  if(r.error){console.warn("lists",kind,r.error);return {err:r.error,rows:[]};}
+  return {err:null,rows:(r.data||[])};
+}
+
 async function panelPosts(){
   await ready();
-  const r=await SB.from("posts").select("id,body,created_at,author_id,image_path").order("created_at",{ascending:false}).limit(40);
-  if(r.error) return drawer(true,"POSTS",'<div class="m">'+friendly(r.error,"posts")+"</div>");
-  const rows=r.data||[];
-  drawer(true,"POSTS · "+rows.length,rows.map(x=>row(esc((x.body||"(صورة فقط)").slice(0,140)),fmt(x.created_at)+(x.image_path?" · 🖼":""),btn("إزالة","delpost",x.id,{danger:true}))).join("")||"<div class='m'>لا يوجد.</div>");
+  const r=await ownerList("posts");
+  if(r.err) return drawer(true,"POSTS",'<div class="m">'+friendly(r.err,"posts")+"</div>");
+  const rows=r.rows;
+  drawer(true,"POSTS · "+rows.length,rows.map(x=>row(esc((x.body||"(صورة فقط)").slice(0,140)),esc(x.author_name||"")+" · "+fmt(x.created_at)+(x.image_path?" · 🖼":""),btn("إزالة","delpost",x.id,{danger:true}))).join("")||"<div class='m'>لا يوجد.</div>");
 }
 
 async function panelJobs(){
   await ready();
-  const r=await SB.from("jobs").select("id,title,location,created_at,closed").order("created_at",{ascending:false}).limit(40);
-  if(r.error) return drawer(true,"JOBS",'<div class="m">'+friendly(r.error,"jobs")+"</div>");
-  const rows=r.data||[];
+  const r=await ownerList("jobs");
+  if(r.err) return drawer(true,"JOBS",'<div class="m">'+friendly(r.err,"jobs")+"</div>");
+  const rows=r.rows;
   drawer(true,"JOBS · "+rows.length,rows.map(x=>row(esc(x.title||"—"),esc(x.location||"")+" · "+fmt(x.created_at)+(x.closed?" · مغلقة":""),btn("إزالة","deljob",x.id,{danger:true}))).join("")||"<div class='m'>لا يوجد.</div>");
 }
 
 async function panelApplications(){
   await ready();
-  const r=await SB.from("applications").select("*").order("created_at",{ascending:false}).limit(40);
-  if(r.error) return drawer(true,"APPLICATIONS",'<div class="m">'+friendly(r.error,"applications")+"</div>");
-  const rows=r.data||[];
-  drawer(true,"APPLICATIONS · "+rows.length,rows.map(x=>row(esc(x.status||"طلب"),fmt(x.created_at),"")).join("")||"<div class='m'>لا يوجد.</div>");
+  const r=await ownerList("applications");
+  if(r.err) return drawer(true,"APPLICATIONS",'<div class="m">'+friendly(r.err,"applications")+"</div>");
+  const rows=r.rows;
+  drawer(true,"APPLICATIONS · "+rows.length,rows.map(x=>row(esc(x.job_title||"طلب"),esc(x.applicant_name||"")+" · "+esc(x.status||"")+" · "+fmt(x.created_at),"")).join("")||"<div class='m'>لا يوجد.</div>");
 }
 
 async function panelVerifications(){
   await ready();
-  const r=await SB.from("verification_requests").select("*").order("created_at",{ascending:false}).limit(40);
-  if(r.error){console.warn("verifications",r.error);return drawer(true,"VERIFICATIONS",'<div class="m">'+friendly(r.error,"verifications")+"</div>");}
-  const rows=r.data||[];
-  drawer(true,"VERIFICATIONS · "+rows.length,rows.map(x=>row(esc(x.full_name||x.name||x.profile_id||"طلب توثيق"),esc(x.document_type||"")+" · "+fmt(x.created_at)+" · "+esc(x.status||""),
-    btn("توثيق الحساب","verify",x.profile_id||x.user_id||x.id)+btn("إلغاء","unverify",x.profile_id||x.user_id||x.id))).join("")||"<div class='m'>لا يوجد.</div>");
+  const r=await ownerList("verifications");
+  if(r.err) return drawer(true,"VERIFICATIONS",'<div class="m">'+friendly(r.err,"verifications")+"</div>");
+  const rows=r.rows;
+  drawer(true,"VERIFICATIONS · "+rows.length,rows.map(x=>row(esc(x.full_name||"طلب توثيق"),(x.has_front?"صورة أمام":"بدون صورة")+" · "+fmt(x.created_at)+" · "+esc(x.status||""),
+    btn("توثيق الحساب","verify",x.user_id)+btn("إلغاء","unverify",x.user_id))).join("")||"<div class='m'>لا يوجد.</div>");
 }
 
 async function panelReports(){
   await ready();
-  const r=await SB.from("job_reports").select("*").order("created_at",{ascending:false}).limit(40);
-  if(r.error){console.warn("reports",r.error);return drawer(true,"REPORTS",'<div class="m">'+friendly(r.error,"reports")+"</div>");}
-  const rows=r.data||[];
-  drawer(true,"REPORTS · "+rows.length,rows.map(x=>row("بلاغ: "+esc(x.reason||""),esc(x.item_type||"job")+" · "+fmt(x.created_at)+" · "+esc(x.status||""),
+  const r=await ownerList("reports");
+  if(r.err) return drawer(true,"REPORTS",'<div class="m">'+friendly(r.err,"reports")+"</div>");
+  const rows=r.rows;
+  drawer(true,"REPORTS · "+rows.length,rows.map(x=>row("بلاغ: "+esc(x.reason||""),esc(x.job_title||"")+" · "+fmt(x.created_at)+" · "+(x.reviewed_at?"تمت المراجعة":"مفتوح"),
     btn("إزالة المحتوى","delreported",x.id,{danger:true}))).join("")||"<div class='m'>لا يوجد.</div>");
 }
 
