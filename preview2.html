@@ -45,7 +45,7 @@
   .L .kicker{font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
   .L .kicker::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--hair),transparent)}
 
-  .L .post{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:15px 16px;margin-bottom:9px;
+  .L .post{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:14px 15px 12px;margin-bottom:9px;
      opacity:0;transform:translateY(7px);animation:lIn .62s cubic-bezier(.16,1,.3,1) forwards;transition:border-color .28s,background .28s}
   .L .post:hover{border-color:rgba(124,92,255,.34);background:rgba(124,92,255,.045)}
   @keyframes lIn{to{opacity:1;transform:none}}
@@ -56,7 +56,7 @@
      background:linear-gradient(145deg,#2a2a33,#1a1a20);color:#d6d6de;border:1px solid rgba(255,255,255,.09)}
   .L .who b{font-size:13px;font-weight:600;letter-spacing:-.01em}
   .L .who i{font-style:normal;font-size:11.5px;color:var(--dim);display:block;margin-top:1px}
-  .L .txt{color:#dedee4;font-size:14px;line-height:1.8;letter-spacing:0}
+  .L .txt{color:#dedee4;font-size:14px;line-height:1.72;letter-spacing:0}
   .L .foot{display:flex;gap:16px;margin-top:12px;font-size:11.5px;color:var(--dim)}
   .L .foot span{transition:color .2s;cursor:pointer}
   .L .foot span:hover{color:var(--acc2)}
@@ -132,6 +132,18 @@
   .P .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
   .P .chip{font-size:12.5px;color:#3a3a3c;background:#f5f5f7;padding:6px 12px;border-radius:999px}
 
+
+  /* apple chrome */
+  body[data-v="apple"]{background:#fbfbfd}
+  body[data-v="apple"] .bar{background:rgba(251,251,253,.9);border-bottom-color:#e8e8ed}
+  body[data-v="apple"] .bar .t{color:#1d1d1f}
+  body[data-v="apple"] .bar .t b{background:linear-gradient(90deg,#7c5cff,#5b46c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+  body[data-v="apple"] .seg{background:#f0f0f4;border-color:#e3e3e9}
+  body[data-v="apple"] .seg button{color:#6e6e73}
+  body[data-v="apple"] .seg button.on{background:#fff;color:#1d1d1f;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  body[data-v="apple"] .tool{border-color:#e3e3e9;background:#fff;color:#1d1d1f}
+  body[data-v="apple"] .tool.on{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+  body[data-v="apple"] #stage.phone{border-color:#e8e8ed}
   /* phone frame helper */
   #stage.phone .L,#stage.phone .P{padding-inline:16px}
 </style>
@@ -247,9 +259,7 @@ function render(){
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));
   document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.dataset.v===b.dataset.v));
-  document.body.style.background = b.dataset.v==="apple" ? "#fbfbfd" : "#0a0a0b";
-  document.querySelector(".bar").style.background = b.dataset.v==="apple" ? "rgba(251,251,253,.9)" : "rgba(10,10,11,.86)";
-  document.querySelector(".bar .t").style.color = b.dataset.v==="apple" ? "#1d1d1f" : "#e8e8ea";
+  document.body.dataset.v = b.dataset.v;
   window.scrollTo(0,0);
 });
 document.getElementById("phone").onclick=function(){
