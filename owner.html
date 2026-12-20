@@ -105,7 +105,20 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
 .sw button{cursor:pointer;font-family:inherit;font-size:10.5px;padding:5px 9px;border-radius:7px;background:transparent;color:var(--mut);border:1px solid var(--line)}
 .sw button.on{color:#04060c;background:var(--a);border-color:var(--a);box-shadow:0 0 14px var(--glow);font-weight:800}
 #cv{display:block;width:100%;height:auto;margin-top:6px}
-</style>
+
+    .store{padding:14px 14px 16px}
+    .store h2{font-size:13px;margin:0;color:var(--a);letter-spacing:1.6px;font-weight:700}
+    .srows{display:grid;grid-template-columns:1fr;gap:6px}
+    .srow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;color:var(--mut)}
+    .srow b{color:var(--fg);font-family:ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:.3px}
+    .snote{font-size:11px;color:var(--mut);opacity:.85;line-height:1.7;margin-top:4px}
+    .bkbar{margin-top:10px;display:grid;gap:7px}
+    .bkrow{display:grid;grid-template-columns:118px 1fr 62px;align-items:center;gap:8px;direction:ltr}
+    .bkrow .bn{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+    .bkrow .bt{height:7px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
+    .bkrow .bt i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--glow));box-shadow:0 0 10px var(--glow);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+    .bkrow .bv{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:var(--fg);text-align:right}
+  </style>
 </head>
 <body>
 <div class="wrap">
@@ -126,8 +139,12 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
         <div class="sw"><button data-st="line" class="on">خط نيون</button><button data-st="rings">حلقات</button><button data-st="radar">رادار</button></div>
       </div>
       <canvas id="cv"></canvas>
-      <div class="note" id="capnote"></div>
     </div><div class="grid" id="cards"></div>
+    <div class="section store">
+      <div class="dhead" style="margin-bottom:8px"><h2 style="margin:0">&gt; STORAGE</h2></div>
+      <div class="srows" id="capnote"></div>
+      <div class="bkbar" id="bkbar"></div>
+    </div>
     
     
     <footer>LIVE DATA · RECROVA TALENT · OWNER ONLY</footer>
@@ -207,15 +224,18 @@ const SFX=(()=>{
 <button id="sndbanner">🔊 اضغط لتشغيل الأصوات</button>
 <script>
 /* ===== animated canvas visuals: 3 styles ===== */
-window.VDATA=window.VDATA||{days:[],labels:[],cap:[],metrics:[]};var VDATA=window.VDATA;
-var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=360, VH=280;
+window.VDATA=window.VDATA||{days:[],labels:[],cap:[],metrics:[],mlabels:[]};var VDATA=window.VDATA;
+var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
 (function(){
   var cv=null, ctx=null, DPR=Math.min(2,window.devicePixelRatio||1);
   function el(){ if(!cv) cv=document.getElementById("cv"); return cv; }
-  function size(){
+  function size(force){
     var c=el(); if(!c) return false;
-    VW=Math.max(240,c.clientWidth||c.parentElement.clientWidth||360);
-    VH=window.innerWidth<560?250:300;
+    var w=Math.round(c.clientWidth||(c.parentElement?c.parentElement.clientWidth:0)||0);
+    if(w<80) return false;
+    var h=window.innerWidth<560?250:300;
+    if(!force && ctx && Math.abs(w-VW)<2 && h===VH) return true;
+    VW=w; VH=h;
     c.width=Math.round(VW*DPR); c.height=Math.round(VH*DPR); c.style.height=VH+"px";
     ctx=c.getContext("2d"); ctx.setTransform(DPR,0,0,DPR,0,0);
     return true;
@@ -223,87 +243,109 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=360, VH=280;
   function accent(){ var s=getComputedStyle(document.documentElement); return s.getPropertyValue("--a").trim()||"#8b5cf6"; }
   function glow(){ var s=getComputedStyle(document.documentElement); return s.getPropertyValue("--glow").trim()||"rgba(139,92,246,.6)"; }
   function ease(t){ return 1-Math.pow(1-t,3); }
-
   function grid(){
     var a=accent();
     ctx.clearRect(0,0,VW,VH);
-    ctx.save(); ctx.globalAlpha=.12; ctx.strokeStyle=a; ctx.lineWidth=1;
-    for(var x=0;x<=VW;x+=Math.max(28,VW/12)){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,VH);ctx.stroke();}
-    for(var y=0;y<=VH;y+=Math.max(24,VH/8)){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(VW,y);ctx.stroke();}
+    ctx.save(); ctx.globalAlpha=.10; ctx.strokeStyle=a; ctx.lineWidth=1;
+    for(var x=0;x<=VW;x+=Math.max(30,VW/10)){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,VH);ctx.stroke();}
+    for(var y=0;y<=VH;y+=Math.max(26,VH/8)){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(VW,y);ctx.stroke();}
     ctx.restore();
   }
   function label(txt,x,y,size,col,align){
-    ctx.save(); ctx.fillStyle=col||"#8b93b8"; ctx.font=(size||10)+"px ui-monospace,Menlo,monospace";
-    ctx.textAlign=align||"center"; ctx.fillText(txt,x,y); ctx.restore();
+    ctx.save(); ctx.fillStyle=col||"#8b93b8"; ctx.font=(size||10)+"px ui-monospace,SFMono-Regular,Menlo,monospace";
+    ctx.textAlign=align||"center"; ctx.textBaseline="middle"; ctx.fillText(txt,x,y); ctx.restore();
   }
 
+  /* ---------- 1: neon line ---------- */
   function drawLine(p){
-    var a=accent(), n=VDATA.days.length||1, pad=26, w=VW-pad*2, h=VH-70, base=VH-38;
-    var max=Math.max.apply(null,VDATA.days.concat([1]));
-    var pts=VDATA.days.map(function(v,i){ return {x:pad+(w*i/Math.max(1,n-1)), y:base-(v/max)*h}; });
-    if(!pts.length) return;
+    var a=accent(), d=VDATA.days, n=d.length;
+    if(!n){ label("لا توجد بيانات بعد",VW/2,VH/2,13,"#7f88ad"); return; }
+    var padX=Math.max(26,VW*0.05), top=34, bottom=VH-46;
+    var w=VW-padX*2, h=bottom-top;
+    var max=Math.max.apply(null,d.concat([1]));
+    var pts=d.map(function(v,i){ return {x:padX+(n===1?w/2:w*i/(n-1)), y:bottom-(v/max)*h*0.9}; });
+    var cut=Math.max(1,Math.round(pts.length*ease(p)));
     ctx.save();
-    ctx.strokeStyle=a; ctx.lineWidth=2.5; ctx.lineJoin="round"; ctx.lineCap="round";
-    ctx.shadowColor=glow(); ctx.shadowBlur=18;
-    var cut=Math.max(1,Math.floor(pts.length*ease(p)));
-    ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
-    for(var i=1;i<cut;i++){ ctx.lineTo(pts[i].x,pts[i].y); }
-    ctx.stroke();
-    // area fill
-    var g=ctx.createLinearGradient(0,20,0,base); g.addColorStop(0,glow()); g.addColorStop(1,"rgba(0,0,0,0)");
-    ctx.globalAlpha=.28; ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(pts[0].x,base);
+    var g=ctx.createLinearGradient(0,top,0,bottom); g.addColorStop(0,glow()); g.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.globalAlpha=.32; ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(pts[0].x,bottom);
     for(var k=0;k<cut;k++) ctx.lineTo(pts[k].x,pts[k].y);
-    ctx.lineTo(pts[cut-1].x,base); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
-    // glowing head
-    var hp=pts[cut-1];
-    ctx.beginPath(); ctx.arc(hp.x,hp.y,4.5+Math.sin(VPHASE*2)*1.6,0,7); ctx.fillStyle="#fff"; ctx.shadowBlur=26; ctx.fill();
+    ctx.lineTo(pts[cut-1].x,bottom); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+    ctx.strokeStyle=a; ctx.lineWidth=2.6; ctx.lineJoin="round"; ctx.lineCap="round";
+    ctx.shadowColor=glow(); ctx.shadowBlur=16;
+    ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+    for(var i=1;i<cut;i++) ctx.lineTo(pts[i].x,pts[i].y);
+    ctx.stroke(); ctx.shadowBlur=0;
     ctx.restore();
-    pts.forEach(function(pt,i){ label(String(VDATA.days[i]),pt.x,pt.y-12,11,a); if(VDATA.labels[i]) label(VDATA.labels[i],pt.x,VH-12,10,"#7f88ad"); });
+    for(var j=0;j<cut;j++){
+      var pt=pts[j], last=(j===cut-1);
+      ctx.save(); ctx.beginPath(); ctx.arc(pt.x,pt.y,last?5:3.4,0,7);
+      ctx.fillStyle=last?"#fff":a; ctx.shadowColor=glow(); ctx.shadowBlur=last?22:10; ctx.fill(); ctx.restore();
+      label(String(d[j]),pt.x,pt.y-15,11.5,a);
+      if(VDATA.labels[j]) label(String(VDATA.labels[j]),pt.x,bottom+22,10,"#7f88ad");
+    }
   }
 
+  /* ---------- 2: capacity rings ---------- */
   function drawRings(p){
     var a=accent(), caps=VDATA.cap.length?VDATA.cap:[{pct:0,l:"—",used:0,total:1,unit:""}];
-    var cols=Math.min(3,caps.length), cw=VW/cols, r=Math.min(cw*0.32, VH*0.30);
+    var n=caps.length, cw=VW/n, r=Math.min(cw*0.30, VH*0.27);
     caps.forEach(function(c,i){
-      var cx=cw*(i+0.5), cy=VH*0.42, val=Math.max(0,Math.min(100,c.pct))*ease(p);
-      ctx.save(); ctx.lineWidth=9; ctx.strokeStyle="rgba(255,255,255,.08)";
+      var cx=cw*(i+0.5), cy=VH*0.40, val=Math.max(0,Math.min(100,c.pct))*ease(p);
+      ctx.save(); ctx.lineWidth=10; ctx.strokeStyle="rgba(255,255,255,.07)";
       ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
       var st=-Math.PI/2, en=st+(Math.PI*2)*(val/100);
       var g=ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r); g.addColorStop(0,a); g.addColorStop(1,glow());
-      ctx.strokeStyle=g; ctx.lineCap="round"; ctx.shadowColor=glow(); ctx.shadowBlur=20;
+      ctx.strokeStyle=g; ctx.lineCap="round"; ctx.shadowColor=glow(); ctx.shadowBlur=18;
       ctx.beginPath(); ctx.arc(cx,cy,r,st,en); ctx.stroke();
       var hx=cx+Math.cos(en)*r, hy=cy+Math.sin(en)*r;
       ctx.beginPath(); ctx.arc(hx,hy,4,0,7); ctx.fillStyle="#fff"; ctx.fill();
       ctx.restore();
-      label((c.pct<1?c.pct.toFixed(1):c.pct.toFixed(0))+"%",cx,cy+6,18,a);
-      label(c.l,cx,cy+r+22,10,"#8b93b8");
-      label(c.used+"/"+c.total+" "+c.unit,cx,cy+r+38,9.5,"#6d7599");
+      label(c.pct<10?c.pct.toFixed(1):Math.round(c.pct)+"%",cx,cy,16,a);
+      label(String(c.l),cx,cy+r+20,10.5,"#8b93b8");
+      label(c.used+" / "+c.total+" "+c.unit,cx,cy+r+36,9.5,"#6d7599");
     });
   }
 
+  /* ---------- 3: metric radar ---------- */
   function drawRadar(p){
-    var a=accent(), m=VDATA.metrics.length?VDATA.metrics:[1,1,1,1,1,1];
-    var cx=VW/2, cy=VH*0.44, R=Math.min(VW,VH)*0.34, n=m.length;
+    var a=accent(), m=VDATA.metrics, n=m.length;
+    if(!n){ label("لا توجد بيانات بعد",VW/2,VH/2,13,"#7f88ad"); return; }
+    var cx=VW/2, cy=VH*0.46, R=Math.min(VW*0.30,VH*0.34);
     ctx.save(); ctx.strokeStyle="rgba(255,255,255,.10)"; ctx.lineWidth=1;
-    for(var ring=1;ring<=3;ring++){ ctx.beginPath(); for(var i=0;i<n;i++){ var ang=-Math.PI/2+i*2*Math.PI/n; var rr=R*ring/3; var x=cx+Math.cos(ang)*rr, y=cy+Math.sin(ang)*rr; i?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.closePath(); ctx.stroke(); }
-    for(var i2=0;i2<n;i2++){ var ang2=-Math.PI/2+i2*2*Math.PI/n; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(ang2)*R,cy+Math.sin(ang2)*R); ctx.stroke(); }
+    for(var ring=1;ring<=4;ring++){
+      ctx.beginPath();
+      for(var i=0;i<n;i++){ var ang=-Math.PI/2+i*2*Math.PI/n, rr=R*ring/4;
+        var x=cx+Math.cos(ang)*rr, y=cy+Math.sin(ang)*rr; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+      ctx.closePath(); ctx.stroke();
+    }
+    for(var i2=0;i2<n;i2++){ var a2=-Math.PI/2+i2*2*Math.PI/n;
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a2)*R,cy+Math.sin(a2)*R); ctx.stroke(); }
+    ctx.restore();
     var max=Math.max.apply(null,m.concat([1]));
     var g=ctx.createRadialGradient(cx,cy,4,cx,cy,R); g.addColorStop(0,glow()); g.addColorStop(1,"rgba(0,0,0,0)");
-    ctx.beginPath();
-    for(var k=0;k<n;k++){ var ang3=-Math.PI/2+k*2*Math.PI/n; var v=(m[k]/max)*R*ease(p); var x2=cx+Math.cos(ang3)*v, y2=cy+Math.sin(ang3)*v; k?ctx.lineTo(x2,y2):ctx.moveTo(x2,y2); }
-    ctx.closePath(); ctx.fillStyle=g; ctx.globalAlpha=.45; ctx.fill(); ctx.globalAlpha=1;
+    ctx.save(); ctx.beginPath();
+    var verts=[];
+    for(var k=0;k<n;k++){
+      var ang3=-Math.PI/2+k*2*Math.PI/n;
+      var v=Math.max(0.06,(m[k]/max))*R*ease(p);
+      var x2=cx+Math.cos(ang3)*v, y2=cy+Math.sin(ang3)*v;
+      verts.push({x:x2,y:y2,ang:ang3,val:m[k]});
+      k?ctx.lineTo(x2,y2):ctx.moveTo(x2,y2);
+    }
+    ctx.closePath(); ctx.fillStyle=g; ctx.globalAlpha=.5; ctx.fill(); ctx.globalAlpha=1;
     ctx.strokeStyle=a; ctx.lineWidth=2; ctx.shadowColor=glow(); ctx.shadowBlur=18; ctx.stroke();
     ctx.restore();
-    // waveform strip
-    var base=VH-26, amp=16;
-    ctx.save(); ctx.strokeStyle=a; ctx.lineWidth=1.6; ctx.shadowColor=glow(); ctx.shadowBlur=12;
-    ctx.beginPath();
-    for(var x3=0;x3<=VW;x3+=3){ var y3=base+Math.sin((x3/VW)*10+VPHASE*3)*amp*(0.5+0.5*Math.sin(VPHASE+x3/60)); x3?ctx.lineTo(x3,y3):ctx.moveTo(x3,y3); }
-    ctx.stroke(); ctx.restore();
+    verts.forEach(function(vt,i){
+      ctx.save(); ctx.beginPath(); ctx.arc(vt.x,vt.y,3.6,0,7); ctx.fillStyle="#fff"; ctx.shadowColor=glow(); ctx.shadowBlur=14; ctx.fill(); ctx.restore();
+      var lx=cx+Math.cos(vt.ang)*(R+26), ly=cy+Math.sin(vt.ang)*(R+26);
+      var nm=(VDATA.mlabels[i]||"").toUpperCase();
+      label(nm,lx,ly-7,9.5,"#8b93b8");
+      label(String(vt.val),lx,ly+7,11,a);
+    });
   }
 
   function frame(ts){
-    if(!ctx && !size()){ VRAF=requestAnimationFrame(frame); return; }
+    if(!size()){ VRAF=requestAnimationFrame(frame); return; }
     var p=Math.min(1,(ts-VT0)/1100);
     VPHASE=ts/1000;
     grid();
@@ -312,7 +354,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=360, VH=280;
     else drawLine(p);
     VRAF=requestAnimationFrame(frame);
   }
-  window.vstart=function(){ VT0=performance.now(); if(!ctx) size(); if(!VRAF) VRAF=requestAnimationFrame(frame); };
+  window.vstart=function(){ VT0=performance.now(); size(true); if(!VRAF) VRAF=requestAnimationFrame(frame); };
   window.vset=function(st){
     VSTYLE=st;
     document.querySelectorAll(".sw button").forEach(function(b){ b.classList.toggle("on", b.dataset.st===st); });
@@ -323,11 +365,15 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=360, VH=280;
   document.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest(".sw button"); if(!b) return; e.preventDefault(); vset(b.dataset.st);
   });
-  window.addEventListener("resize",function(){ if(size()) vstart(); });
-  try{ var saved=localStorage.getItem("rv_core_viz"); if(saved){ VSTYLE=saved; } }catch(e){}
-  document.addEventListener("DOMContentLoaded",function(){ vstart(); });
-  setTimeout(function(){ vstart(); },300);
+  window.addEventListener("resize",function(){ if(size(true)) vstart(); });
+  try{ var saved=localStorage.getItem("rv_core_viz"); if(saved) VSTYLE=saved; }catch(e){}
+  document.addEventListener("DOMContentLoaded",function(){
+    document.querySelectorAll(".sw button").forEach(function(b){ b.classList.toggle("on", b.dataset.st===VSTYLE); });
+    vstart();
+  });
+  setTimeout(function(){ vstart(); },400);
 })();
+
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -351,7 +397,8 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
   if(!s&&DEMO){window.__DEMO=true;}
   else if(!s){gate("سجّل الدخول أولاً",1);return;}
   if(!window.__DEMO&&s.user.id!==OWNER){gate("غير مصرّح");return;}
-  $("app").style.display="block";SFX.load();setTimeout(()=>SFX.beep(),450);
+  $("app").style.display="block";SFX.load();
+  if(window.__DEMO){VDATA.days=[2,5,3,7,4,6,5];VDATA.labels=["S","S","M","T","W","T","F"];VDATA.metrics=[15,3,2,1,100,2];VDATA.mlabels=["USERS","POSTS","JOBS","APPS","MSGS","VERIF"];VDATA.cap=[{l:"DATABASE",used:"31.2",total:500,unit:"MB",pct:6.2},{l:"STORAGE",used:"5.2",total:1024,unit:"MB",pct:0.5},{l:"EGRESS",used:"0.93",total:5,unit:"GB",pct:19}];}setTimeout(()=>SFX.beep(),450);
   typeLine("> secure channel established · owner verified · streaming live metrics…");
   const PANEL_MAP={profiles:"accounts",posts:"posts",jobs:"jobs",applications:"applications",messages:"messages",verification_requests:"verifications"};
   const tables=[["messages","MESSAGES"]].slice(0,0).concat([["posts","ACCOUNTS"]].slice(0,0)).concat([["posts","POSTS"],["jobs","JOBS"],["applications","APPLICATIONS"],["messages","MESSAGES"],["profile_views","PROFILE_VIEWS"],["notifications","NOTIFICATIONS"],["verification_requests","VERIFICATIONS"]]);
@@ -364,9 +411,9 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
     const t=ar.data.totals;
     const map={profiles:t.users,posts:t.posts,jobs:t.jobs,applications:t.applications,messages:t.messages,verification_requests:t.verified,profile_views:t.follows,notifications:t.comments};
     for(const k in map){if(els[k]&&typeof map[k]==="number"){countUp(els[k],map[k]);ok++;}}
-    window.__anTotals=t;VDATA.metrics=[t.users||0,t.posts||0,t.jobs||0,t.applications||0,t.messages||0,t.verified||0];
+    window.__anTotals=t;VDATA.metrics=[t.users||0,t.posts||0,t.jobs||0,t.applications||0,t.messages||0,t.verified||0];VDATA.mlabels=["USERS","POSTS","JOBS","APPS","MSGS","VERIF"];
   }}catch(e){}
-  if(window.__DEMO){VDATA.metrics=[15,3,2,1,100,2];const D={profiles:15,posts:3,jobs:2,applications:1,messages:100,verification_requests:2,profile_views:120,notifications:40};for(const k in D){countUp(els[k],D[k]);ok++;}}
+  if(window.__DEMO){VDATA.metrics=[15,3,2,1,100,2];VDATA.mlabels=["USERS","POSTS","JOBS","APPS","MSGS","VERIF"];const D={profiles:15,posts:3,jobs:2,applications:1,messages:100,verification_requests:2,profile_views:120,notifications:40};for(const k in D){countUp(els[k],D[k]);ok++;}}
   for(const [t] of tables){if(window.__DEMO||(els[t]&&!els[t].classList.contains("skel")))continue;try{const r=await sb.from(t).select("*",{count:"exact",head:true});if(r.error)throw r.error;countUp(els[t],r.count||0);ok++;}catch(e){els[t].parentElement.classList.add("err");els[t].classList.remove("skel");els[t].textContent="N/A";}}
   try{
     const since=new Date(Date.now()-6*864e5);
@@ -382,8 +429,20 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
   const dbMb=stats?stats.db_bytes/MB:31, stMb=stats?stats.storage_bytes/MB:5;
   VDATA.cap=[{l:"DATABASE",used:dbMb.toFixed(1),total:500,unit:"MB",pct:dbMb/500*100},{l:"STORAGE",used:stMb.toFixed(1),total:1024,unit:"MB",pct:stMb/1024*100},{l:"EGRESS / MO",used:"0.93",total:5,unit:"GB",pct:19}];
   vstart();
-  const bk=stats&&stats.buckets&&stats.buckets.length?stats.buckets.map(b=>b.name+" "+(b.bytes/1048576).toFixed(1)+"MB").join(" · "):"";
-  $("capnote").innerHTML=(window.__DEMO?"(عرض تجريبي للشكل فقط بدون أرقام حقيقية)":(stats?"قاعدة البيانات والتخزين أرقام حيّة من Supabase الآن.":"تعذّر قراءة السعة الحيّة الآن؛ الأرقام تقديرية بتاريخ ٢٠ ديسمبر."))+" الإيجرس رقم يدوي من لوحة Supabase (٠.٩٣ من ٥ جيجا لهذا الشهر) لأن Supabase ما بتوفرش قراءته من SQL."+(bk?"<br>BUCKETS: "+bk:"");
+  const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  function renderStore(stats,note){
+    const cn=$("capnote"), bb=$("bkbar"); if(!cn) return;
+    const dbMb=stats?stats.db_bytes/MB:31.2, stMb=stats?stats.storage_bytes/MB:5.2;
+    cn.innerHTML='<div class="srow"><span>قاعدة البيانات</span><b dir="ltr">'+dbMb.toFixed(1)+' / 500 MB</b></div>'
+      +'<div class="srow"><span>التخزين</span><b dir="ltr">'+stMb.toFixed(1)+' / 1024 MB</b></div>'
+      +'<div class="srow"><span>الإيجرس هذا الشهر</span><b dir="ltr">0.93 / 5 GB</b></div>'
+      +'<div class="snote">'+note+'</div>';
+    const bks=(stats&&stats.buckets)?stats.buckets.map(b=>({n:b.name,mb:(b.bytes||0)/MB})):[];
+    if(!bks.length){ bb.innerHTML=""; return; }
+    const mx=Math.max.apply(null,bks.map(b=>b.mb).concat([0.01]));
+    bb.innerHTML=bks.map(b=>'<div class="bkrow"><span class="bn">'+esc(b.n)+'</span><span class="bt"><i style="width:'+Math.max(2,(b.mb/mx*100)).toFixed(1)+'%"></i></span><span class="bv">'+b.mb.toFixed(1)+' MB</span></div>').join("");
+  }
+  renderStore(stats, window.__DEMO?"عرض تجريبي للشكل فقط — الأرقام ليست حقيقية.":(stats?"أرقام حيّة من Supabase الآن. الإيجرس يُقرأ يدويًا من لوحة Supabase.":"تعذّر قراءة الأرقام الحيّة الآن؛ المعروض تقديري بتاريخ ٢٠ ديسمبر."));
   $("term").textContent="> live · "+ok+" metrics · updated "+new Date().toLocaleTimeString("en-GB");
   async function refreshLive(){
     for(const [t] of tables){
@@ -393,9 +452,9 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
       }catch(e){}
     }
     try{const r=await sb.rpc("owner_storage_stats");if(!r.error&&r.data){
-      const d=r.data,db=d.db_bytes/1048576,st=d.storage_bytes/1048576;
-      const cn=$("capnote");const bk=(d.buckets||[]).map(b=>b.name+" "+(b.bytes/1048576).toFixed(1)+"MB").join(" · ");
-      cn.innerHTML="قاعدة البيانات "+db.toFixed(1)+" ميجا من ٥٠٠ · التخزين "+st.toFixed(1)+" ميجا من ١٠٢٤ (أرقام حيّة الآن)."+" الإيجرس رقم يدوي من لوحة Supabase (٠.٩٣ من ٥ جيجا هذا الشهر) لأن Supabase ما بتوفرش قراءته من SQL."+(bk?"<br>BUCKETS: "+bk:"");
+      const d=r.data; renderStore(d,"أرقام حيّة من Supabase الآن. الإيجرس يُقرأ يدويًا من لوحة Supabase.");
+      const db=d.db_bytes/MB, st=d.storage_bytes/MB;
+      VDATA.cap=[{l:"DATABASE",used:db.toFixed(1),total:500,unit:"MB",pct:db/500*100},{l:"STORAGE",used:st.toFixed(1),total:1024,unit:"MB",pct:st/1024*100},{l:"EGRESS",used:"0.93",total:5,unit:"GB",pct:19}];
     }}catch(e){}
     const s2=snd();if(s2&&s2.beep)s2.beep();document.querySelectorAll(".section.hero").forEach(x=>{x.classList.remove("pulse");void x.offsetWidth;x.classList.add("pulse")});
     $("term").textContent="> live · refreshed "+new Date().toLocaleTimeString("en-GB");
