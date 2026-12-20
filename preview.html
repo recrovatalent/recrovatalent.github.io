@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-v="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recrova — ثلاث معاينات للتصميم</title>
+<style>
+  :root{
+    --bg:#07080d; --panel:#0f1118; --line:#1e2230; --fg:#eef1f8; --mut:#8b93a8;
+    --acc:#7c5cff; --acc2:#38e8b0; --r:16px;
+    --f: "SF Arabic","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#05060a;color:var(--fg);font-family:var(--f)}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+
+  .topbar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    padding:12px 14px;background:rgba(5,6,10,.92);backdrop-filter:blur(10px);border-bottom:1px solid #171b26}
+  .brand{font-weight:800;letter-spacing:.4px;font-size:15px}
+  .brand b{color:var(--acc)}
+  .seg{display:flex;gap:6px;margin-inline-start:auto}
+  .seg button{border:1px solid #232838;background:#0d1017;color:#aab2c8;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700}
+  .seg button.on{background:var(--acc);border-color:var(--acc);color:#08080c}
+  .cmp{border:1px solid #232838;background:#0d1017;color:#aab2c8;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700}
+  .cmp.on{background:var(--acc2);border-color:var(--acc2);color:#04120d}
+  .hint{font-size:11.5px;color:#79809a;padding:8px 14px 0;line-height:1.7}
+
+  #stage{display:block}
+  .pane{display:none;padding:14px 14px 40px;max-width:560px;margin:0 auto}
+  .pane.on{display:block}
+  #stage.compare{display:flex;gap:14px;overflow-x:auto;padding:14px;scroll-snap-type:x mandatory}
+  #stage.compare .pane{display:block;min-width:360px;max-width:360px;border:1px solid #1b2030;border-radius:18px;
+    background:#080a10;padding:12px;scroll-snap-align:start}
+  #stage.compare .pane::before{content:attr(data-label);display:block;font-size:11px;color:#79809a;margin-bottom:8px;letter-spacing:1px}
+
+  .skel{background:linear-gradient(90deg,#12151f 25%,#1a1f2e 37%,#12151f 63%);background-size:400% 100%;animation:sh 1.3s infinite;border-radius:10px}
+  @keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
+
+  /* ============ A: نظيف ============ */
+  .A{--bg:#0b0c10}
+  .A .hd{display:flex;align-items:center;gap:10px;margin:6px 0 18px}
+  .A .hd h1{font-size:19px;margin:0;font-weight:700}
+  .A .hd span{font-size:12px;color:#7f879b}
+  .A .sec-t{font-size:11.5px;color:#7f879b;letter-spacing:1.2px;margin:22px 0 10px}
+  .A .card{border:1px solid #1a1e2b;border-radius:12px;padding:14px;margin-bottom:10px;background:#0d0f15;
+    opacity:0;transform:translateY(8px);animation:in .5s forwards}
+  .A .card:nth-child(2){animation-delay:.05s}.A .card:nth-child(3){animation-delay:.1s}
+  .A .card:nth-child(4){animation-delay:.15s}.A .card:nth-child(5){animation-delay:.2s}
+  @keyframes in{to{opacity:1;transform:none}}
+  .A .who{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .A .av{width:30px;height:30px;border-radius:50%;background:#1a1f2e;color:#c9d0e4;display:grid;place-items:center;font-size:12px;font-weight:700}
+  .A .who b{font-size:13.5px;font-weight:600}
+  .A .who i{font-style:normal;font-size:11px;color:#6f778c;display:block;margin-top:2px}
+  .A .body{font-size:13.5px;line-height:1.85;color:#d5daea}
+  .A .meta{display:flex;gap:14px;margin-top:10px;font-size:11.5px;color:#6f778c}
+  .A .job{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid #1a1e2b;border-radius:12px;padding:12px;margin-bottom:8px;background:#0d0f15}
+  .A .job b{font-size:13.5px;font-weight:600;display:block}
+  .A .job i{font-style:normal;font-size:11.5px;color:#6f778c}
+  .A .tag{font-size:10.5px;border:1px solid #232a3a;border-radius:999px;padding:4px 9px;color:#98a1b8}
+  .A .prof{border:1px solid #1a1e2b;border-radius:14px;overflow:hidden;background:#0d0f15}
+  .A .cover{height:78px;background:linear-gradient(120deg,#1a1f2e,#141826)}
+  .A .prof .in{padding:0 14px 16px}
+  .A .prof .big{width:58px;height:58px;border-radius:50%;background:#242b3d;display:grid;place-items:center;font-weight:800;
+    margin-top:-29px;border:3px solid #0d0f15;font-size:18px}
+  .A .prof h2{margin:10px 0 3px;font-size:16.5px}
+  .A .prof p{margin:0;font-size:12.5px;color:#8b93a8;line-height:1.8}
+  .A .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+
+  /* ============ B: كروت غنية + حركة ============ */
+  .B{--bg:#0a0713}
+  .B .hd{display:flex;align-items:center;gap:10px;margin:6px 0 16px}
+  .B .hd h1{font-size:19px;margin:0;background:linear-gradient(90deg,#c9b6ff,#7c5cff,#38e8b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .B .card{position:relative;border-radius:20px;padding:15px;margin-bottom:12px;
+    background:linear-gradient(160deg,rgba(124,92,255,.16),rgba(15,17,24,.9) 45%);
+    border:1px solid rgba(124,92,255,.22);box-shadow:0 10px 30px -18px rgba(124,92,255,.8);
+    opacity:0;transform:translateY(14px) scale(.985);animation:bin .6s cubic-bezier(.2,.8,.2,1) forwards;transition:transform .25s,box-shadow .25s}
+  .B .card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -18px rgba(124,92,255,.95)}
+  .B .card:nth-child(2){animation-delay:.06s}.B .card:nth-child(3){animation-delay:.12s}
+  .B .card:nth-child(4){animation-delay:.18s}.B .card:nth-child(5){animation-delay:.24s}
+  @keyframes bin{to{opacity:1;transform:none}}
+  .B .who{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .B .av{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:13px;
+    background:linear-gradient(135deg,#7c5cff,#38e8b0);color:#08060f}
+  .B .who b{font-size:13.5px}.B .who i{font-style:normal;font-size:11px;color:#8b7fb0;display:block;margin-top:2px}
+  .B .body{font-size:13.5px;line-height:1.9;color:#e2e6f4}
+  .B .acts{display:flex;gap:8px;margin-top:12px}
+  .B .acts button{flex:1;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:#a9b0c6;
+    border-radius:12px;padding:9px;font-size:12px;transition:all .18s}
+  .B .acts button:active{transform:scale(.96)}
+  .B .acts button:hover{border-color:var(--acc);color:#fff;background:rgba(124,92,255,.14)}
+  .B .jobs{display:grid;gap:10px}
+  .B .job{position:relative;overflow:hidden;border-radius:18px;padding:14px;
+    background:radial-gradient(120% 120% at 100% 0%,rgba(56,232,176,.14),transparent 60%),#0e1018;
+    border:1px solid rgba(56,232,176,.18)}
+  .B .job::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);
+    transform:translateX(-100%);animation:sweep 3.6s infinite}
+  @keyframes sweep{60%,100%{transform:translateX(100%)}}
+  .B .job b{font-size:14px}.B .job i{font-style:normal;font-size:11.5px;color:#7f8aa3;display:block;margin-top:3px}
+  .B .pay{font-size:12px;color:var(--acc2);font-weight:700;margin-top:8px}
+  .B .prof{border-radius:22px;padding:16px;background:
+    radial-gradient(140% 90% at 0% 0%,rgba(124,92,255,.30),transparent 55%),#0e1018;border:1px solid rgba(124,92,255,.25)}
+  .B .prof .big{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#7c5cff,#38e8b0);
+    display:grid;place-items:center;font-weight:900;color:#08060f;font-size:20px;animation:bob 4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-4px)}}
+  .B .prof h2{margin:12px 0 4px;font-size:17px}
+  .B .prof p{margin:0;font-size:12.5px;color:#98a0b8;line-height:1.9}
+  .B .stat{display:flex;gap:10px;margin-top:14px}
+  .B .stat div{flex:1;background:rgba(255,255,255,.04);border-radius:14px;padding:10px;text-align:center}
+  .B .stat b{display:block;font-size:16px;color:#fff}.B .stat span{font-size:10.5px;color:#8b93a8}
+
+  /* ============ C: جريء ============ */
+  .C{--bg:#000}
+  .C .hd{margin:2px 0 16px}
+  .C .hd h1{font-size:34px;line-height:1.05;margin:0;font-weight:900;letter-spacing:-1px}
+  .C .hd h1 em{font-style:normal;color:#c6ff00}
+  .C .tick{overflow:hidden;border-block:1px solid #222;margin:0 0 16px;padding:7px 0}
+  .C .tick div{display:flex;gap:26px;white-space:nowrap;animation:mar 18s linear infinite;font-size:12px;color:#9aa;font-weight:700}
+  @keyframes mar{to{transform:translateX(50%)}}
+  .C .card{border:1px solid #262626;background:#080808;border-radius:6px;padding:16px;margin-bottom:10px;
+    animation:cin .5s cubic-bezier(.2,.9,.2,1) both}
+  .C .card:nth-child(odd){animation-name:cinR}
+  @keyframes cin{from{opacity:0;transform:translateX(22px)}}
+  @keyframes cinR{from{opacity:0;transform:translateX(-22px)}}
+  .C .who{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .C .av{width:32px;height:32px;border-radius:4px;background:#c6ff00;color:#000;display:grid;place-items:center;font-weight:900;font-size:13px}
+  .C .who b{font-size:13.5px;font-weight:800}
+  .C .who i{font-style:normal;font-size:11px;color:#777;display:block}
+  .C .body{font-size:14px;line-height:1.85;color:#e9e9e9}
+  .C .job{display:flex;justify-content:space-between;align-items:center;border:1px solid #262626;border-radius:6px;padding:14px;margin-bottom:8px;
+    transition:background .2s,border-color .2s}
+  .C .job:hover{background:#c6ff00;border-color:#c6ff00;color:#000}
+  .C .job:hover i{color:#111}
+  .C .job b{font-size:15px;font-weight:800;display:block}
+  .C .job i{font-style:normal;font-size:11.5px;color:#888}
+  .C .prof{border:1px solid #262626;border-radius:6px;overflow:hidden}
+  .C .cover{height:92px;background:linear-gradient(90deg,#c6ff00,#00e0ff,#ff00c8);animation:hue 8s linear infinite}
+  @keyframes hue{to{filter:hue-rotate(360deg)}}
+  .C .prof .in{padding:0 16px 18px}
+  .C .prof .big{width:66px;height:66px;border-radius:6px;background:#000;border:2px solid #c6ff00;display:grid;place-items:center;
+    font-weight:900;font-size:22px;margin-top:-33px}
+  .C .prof h2{margin:12px 0 4px;font-size:22px;font-weight:900;letter-spacing:-.5px}
+  .C .prof p{margin:0;font-size:12.5px;color:#9a9a9a;line-height:1.9}
+  .C .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .C .tag{font-size:10.5px;border:1px solid #333;border-radius:4px;padding:4px 8px;color:#ccc}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">Recrova <b>Preview</b></div>
+  <div class="seg">
+    <button data-v="a" class="on">A · نظيف</button>
+    <button data-v="b">B · كروت وحركة</button>
+    <button data-v="c">C · جريء</button>
+  </div>
+  <button class="cmp" id="cmp">مقارنة جانبية</button>
+</div>
+<div class="hint">بيانات حقيقية من الموقع (منشورات ووظائف عامة). دي صفحات معاينة بس — مفيش أي تغيير على الموقع نفسه.</div>
+
+<div id="stage">
+  <section class="pane on A" data-v="a" data-label="A · نظيف">
+    <div class="hd"><h1>الفيد</h1><span>آخر المنشورات</span></div>
+    <div id="a-feed"></div>
+    <div class="sec-t">وظائف مفتوحة</div>
+    <div id="a-jobs"></div>
+    <div class="sec-t">بروفايل</div>
+    <div id="a-prof"></div>
+  </section>
+
+  <section class="pane B" data-v="b" data-label="B · كروت وحركة">
+    <div class="hd"><h1>الفيد</h1></div>
+    <div id="b-feed"></div>
+    <div class="sec-t" style="font-size:11.5px;color:#8b7fb0;letter-spacing:1.2px;margin:22px 0 10px">وظائف مفتوحة</div>
+    <div class="jobs" id="b-jobs"></div>
+    <div class="sec-t" style="font-size:11.5px;color:#8b7fb0;letter-spacing:1.2px;margin:22px 0 10px">بروفايل</div>
+    <div id="b-prof"></div>
+  </section>
+
+  <section class="pane C" data-v="c" data-label="C · جريء">
+    <div class="hd"><h1>الفيد<br><em>الحقيقي</em></h1></div>
+    <div class="tick"><div id="c-tick"></div></div>
+    <div id="c-feed"></div>
+    <div class="sec-t" style="font-size:11.5px;color:#777;letter-spacing:1.2px;margin:22px 0 10px">وظائف مفتوحة</div>
+    <div id="c-jobs"></div>
+    <div class="sec-t" style="font-size:11.5px;color:#777;letter-spacing:1.2px;margin:22px 0 10px">بروفايل</div>
+    <div id="c-prof"></div>
+  </section>
+</div>
+
+<script>
+const K="sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD", U="https://wfznzvctfxddafsiycwv.supabase.co";
+const H={apikey:K,Authorization:"Bearer "+K};
+const q=async p=>{const r=await fetch(U+"/rest/v1/"+p,{headers:H}); if(!r.ok) return []; return r.json();};
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const when=t=>{try{const d=new Date(t),n=Date.now(),h=(n-d)/36e5;
+  if(h<1)return "الآن"; if(h<24)return "قبل "+Math.round(h)+" ساعة";
+  if(h<48)return "أمس"; return "قبل "+Math.round(h/24)+" يوم";}catch(e){return ""}};
+const money=j=>{ if(j.salary_min||j.salary_max){
+    const a=j.salary_min?Number(j.salary_min).toLocaleString("en-US"):"";
+    const b=j.salary_max?Number(j.salary_max).toLocaleString("en-US"):"";
+    return (a&&b?a+" – "+b:(a||b))+" "+(j.salary_currency||"EGP");} return "";};
+const ini=n=>String(n||"?").trim().slice(0,1).toUpperCase();
+
+let DATA={posts:[],jobs:[],prof:null,names:{}};
+
+async function load(){
+  const [posts,jobs,profs]=await Promise.all([
+    q("posts?select=id,body,created_at,author_id,image_path&order=created_at.desc&limit=8"),
+    q("jobs?select=id,title,company_name,location,job_type,work_mode,salary_min,salary_max,salary_currency,created_at&closed=eq.false&order=created_at.desc&limit=6"),
+    q("profiles?select=id,name,headline,about,location,kind,skills,industry,verified&limit=60")
+  ]);
+  DATA.posts=posts||[]; DATA.jobs=jobs||[];
+  (profs||[]).forEach(p=>{DATA.names[p.id]=p;});
+  DATA.prof=(profs||[]).find(p=>p.kind==="company")||(profs||[])[0]||null;
+  render();
+}
+const authorOf=p=>DATA.names[p.author_id]||{name:"عضو Recrova",headline:""};
+
+function render(){
+  /* A */
+  document.getElementById("a-feed").innerHTML=DATA.posts.map(p=>{const a=authorOf(p);
+    return '<div class="card"><div class="who"><div class="av">'+esc(ini(a.name))+'</div>'+
+      '<div><b>'+esc(a.name)+'</b><i>'+esc(a.headline||"عضو في Recrova")+' · '+when(p.created_at)+'</i></div></div>'+
+      '<div class="body">'+esc(p.body||"(صورة)")+'</div>'+
+      '<div class="meta"><span>إعجاب</span><span>تعليق</span><span>مشاركة</span></div></div>';}).join("")
+    ||'<div class="skel" style="height:90px"></div>';
+  document.getElementById("a-jobs").innerHTML=DATA.jobs.map(j=>
+    '<div class="job"><div><b>'+esc(j.title)+'</b><i>'+esc(j.company_name||"شركة")+' · '+esc(j.location||"")+'</i></div>'+
+    '<span class="tag">'+esc(j.job_type||j.work_mode||"وظيفة")+'</span></div>').join("")
+    ||'<div class="skel" style="height:56px"></div>';
+  const p=DATA.prof||{};
+  document.getElementById("a-prof").innerHTML='<div class="prof"><div class="cover"></div><div class="in">'+
+    '<div class="big">'+esc(ini(p.name))+'</div><h2>'+esc(p.name||"—")+(p.verified?" ✔":"")+'</h2>'+
+    '<p>'+esc(p.headline||"")+'</p><p style="margin-top:8px">'+esc((p.about||"").slice(0,180))+'</p>'+
+    '<div class="chips">'+chips(p)+'</div></div></div>';
+
+  /* B */
+  document.getElementById("b-feed").innerHTML=DATA.posts.map(p=>{const a=authorOf(p);
+    return '<div class="card"><div class="who"><div class="av">'+esc(ini(a.name))+'</div>'+
+      '<div><b>'+esc(a.name)+'</b><i>'+esc(a.headline||"عضو في Recrova")+' · '+when(p.created_at)+'</i></div></div>'+
+      '<div class="body">'+esc(p.body||"(صورة)")+'</div>'+
+      '<div class="acts"><button>إعجاب</button><button>تعليق</button><button>مشاركة</button></div></div>';}).join("")
+    ||'<div class="skel" style="height:100px"></div>';
+  document.getElementById("b-jobs").innerHTML=DATA.jobs.map(j=>
+    '<div class="job"><b>'+esc(j.title)+'</b><i>'+esc(j.company_name||"شركة")+' · '+esc(j.location||"")+' · '+esc(j.work_mode||"")+'</i>'+
+    (money(j)?'<div class="pay">'+esc(money(j))+'</div>':'')+'</div>').join("")
+    ||'<div class="skel" style="height:70px"></div>';
+  document.getElementById("b-prof").innerHTML='<div class="prof"><div class="big">'+esc(ini(p.name))+'</div>'+
+    '<h2>'+esc(p.name||"—")+(p.verified?" ✔":"")+'</h2><p>'+esc(p.headline||"")+'</p>'+
+    '<p style="margin-top:8px">'+esc((p.about||"").slice(0,180))+'</p>'+
+    '<div class="stat"><div><b>'+(DATA.posts.length)+'</b><span>منشور</span></div><div><b>'+(DATA.jobs.length)+'</b><span>وظيفة</span></div><div><b>'+((p.skills&&p.skills.length)||0)+'</b><span>مهارة</span></div></div>'+
+    '<div class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">'+chips(p)+'</div></div>';
+
+  /* C */
+  document.getElementById("c-tick").innerHTML=DATA.jobs.concat(DATA.jobs).map(j=>'<span>'+esc(j.title)+' — '+esc(j.company_name||"")+'</span>').join("");
+  document.getElementById("c-feed").innerHTML=DATA.posts.map(p=>{const a=authorOf(p);
+    return '<div class="card"><div class="who"><div class="av">'+esc(ini(a.name))+'</div>'+
+      '<div><b>'+esc(a.name)+'</b><i>'+esc(a.headline||"Recrova")+' · '+when(p.created_at)+'</i></div></div>'+
+      '<div class="body">'+esc(p.body||"(صورة)")+'</div></div>';}).join("")
+    ||'<div class="skel" style="height:90px"></div>';
+  document.getElementById("c-jobs").innerHTML=DATA.jobs.map(j=>
+    '<div class="job"><div><b>'+esc(j.title)+'</b><i>'+esc(j.company_name||"")+' · '+esc(j.location||"")+'</i></div>'+
+    '<b style="font-size:12px">'+esc(money(j)||"→")+'</b></div>').join("")
+    ||'<div class="skel" style="height:60px"></div>';
+  document.getElementById("c-prof").innerHTML='<div class="prof"><div class="cover"></div><div class="in">'+
+    '<div class="big">'+esc(ini(p.name))+'</div><h2>'+esc(p.name||"—")+'</h2><p>'+esc(p.headline||"")+'</p>'+
+    '<p style="margin-top:8px">'+esc((p.about||"").slice(0,160))+'</p>'+
+    '<div class="chips">'+chips(p)+'</div></div></div>';
+}
+function chips(p){
+  let s=[]; try{ s=Array.isArray(p.skills)?p.skills:(p.skills?JSON.parse(p.skills):[]); }catch(e){ s=[]; }
+  s=(s||[]).slice(0,6);
+  if(p.location) s.unshift(p.location);
+  if(p.industry) s.unshift(p.industry);
+  return s.filter(Boolean).slice(0,8).map(x=>'<span class="tag">'+esc(typeof x==="string"?x:String(x))+'</span>').join("");
+}
+
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{
+  const v=b.dataset.v;
+  document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.dataset.v===v));
+  document.documentElement.dataset.v=v;
+});
+document.getElementById("cmp").onclick=function(){
+  const st=document.getElementById("stage");
+  st.classList.toggle("compare");
+  this.classList.toggle("on");
+  document.querySelectorAll(".pane").forEach(p=>p.classList.add("on"));
+  if(!st.classList.contains("compare")){
+    const v=document.querySelector(".seg button.on").dataset.v;
+    document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.dataset.v===v));
+  }
+};
+load();
+</script>
+</body>
+</html>
