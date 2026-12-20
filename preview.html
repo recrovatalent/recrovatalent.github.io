@@ -261,7 +261,7 @@ function render(){
     ||'<div class="skel" style="height:90px"></div>';
   document.getElementById("c-jobs").innerHTML=DATA.jobs.map(j=>
     '<div class="job"><div><b>'+esc(j.title)+'</b><i>'+esc(j.company_name||"")+' · '+esc(j.location||"")+'</i></div>'+
-    '<b style="font-size:12px">'+esc(money(j)||"→")+'</b></div>').join("")
+    (money(j)?'<b style="font-size:12px">'+esc(money(j))+'</b>':'')+'</div>').join("")
     ||'<div class="skel" style="height:60px"></div>';
   document.getElementById("c-prof").innerHTML='<div class="prof"><div class="cover"></div><div class="in">'+
     '<div class="big">'+esc(ini(p.name))+'</div><h2>'+esc(p.name||"—")+'</h2><p>'+esc(p.headline||"")+'</p>'+
