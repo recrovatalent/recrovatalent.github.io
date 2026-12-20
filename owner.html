@@ -438,7 +438,7 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
       +'<div class="srow"><span>التخزين</span><b dir="ltr">'+stMb.toFixed(1)+' / 1024 MB</b></div>'
       +'<div class="srow"><span>الإيجرس هذا الشهر</span><b dir="ltr">0.93 / 5 GB</b></div>'
       +'<div class="snote">'+note+'</div>';
-    const bks=(stats&&stats.buckets)?stats.buckets.map(b=>({n:b.name,mb:(b.bytes||0)/MB})):[];
+    const bks=(stats&&stats.buckets&&stats.buckets.length)?stats.buckets.map(b=>({n:b.name,mb:(b.bytes||0)/MB})):(window.__DEMO?[{n:"recrova-messages",mb:2.6},{n:"recrova-images",mb:2.0},{n:"recrova-cvs",mb:0.7},{n:"id-verification",mb:0.1}]:[]);
     if(!bks.length){ bb.innerHTML=""; return; }
     const mx=Math.max.apply(null,bks.map(b=>b.mb).concat([0.01]));
     bb.innerHTML=bks.map(b=>'<div class="bkrow"><span class="bn">'+esc(b.n)+'</span><span class="bt"><i style="width:'+Math.max(2,(b.mb/mx*100)).toFixed(1)+'%"></i></span><span class="bv">'+b.mb.toFixed(1)+' MB</span></div>').join("");
