@@ -157,7 +157,13 @@ const SFX=(()=>{
   let ctx=null, master=null, on=true, armed=false;
   try{on=localStorage.getItem("rv_core_sound")!=="0"}catch(e){}
   function ac(){
-    if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=0.9;master.connect(ctx.destination);}catch(e){}}
+    if(!ctx){try{
+      ctx=new (window.AudioContext||window.webkitAudioContext)();
+      const lim=ctx.createDynamicsCompressor();
+      lim.threshold.value=-16; lim.knee.value=10; lim.ratio.value=4; lim.attack.value=0.003; lim.release.value=0.12;
+      master=ctx.createGain(); master.gain.value=0.55;
+      master.connect(lim).connect(ctx.destination);
+    }catch(e){}}
     return ctx;
   }
   function arm(){const first=!armed;armed=true;const c=ac();if(c&&c.state!=="running")c.resume();
@@ -168,29 +174,33 @@ const SFX=(()=>{
     for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
     return b;
   }
-  function click(){ if(!on||!armed)return; const c=ac(); if(!c)return;
-    const src=c.createBufferSource(); src.buffer=noiseBuf(0.05);
-    const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=2600; bp.Q.value=1.1;
-    const g=c.createGain(); const t=c.currentTime;
-    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.30,t+0.004); g.gain.exponentialRampToValueAtTime(0.0001,t+0.055);
-    src.connect(bp).connect(g).connect(master); src.start(t); src.stop(t+0.06);
-    const o=c.createOscillator(),og=c.createGain(); o.type="triangle"; o.frequency.setValueAtTime(1900,t); o.frequency.exponentialRampToValueAtTime(900,t+0.03);
-    og.gain.setValueAtTime(0.0001,t); og.gain.exponentialRampToValueAtTime(0.06,t+0.003); og.gain.exponentialRampToValueAtTime(0.0001,t+0.04);
-    o.connect(og).connect(master); o.start(t); o.stop(t+0.05);
+  function click(){ if(!on||!armed)return; const c=ac(); if(!c)return; const t=c.currentTime;
+    const src=c.createBufferSource(); src.buffer=noiseBuf(0.035);
+    const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=3400; bp.Q.value=1.6;
+    const g=c.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.12,t+0.003); g.gain.exponentialRampToValueAtTime(0.0001,t+0.035);
+    src.connect(bp).connect(g).connect(master); src.start(t); src.stop(t+0.04);
+    const o=c.createOscillator(),og=c.createGain(),lp=c.createBiquadFilter();
+    o.type="sine"; o.frequency.setValueAtTime(1400,t); o.frequency.exponentialRampToValueAtTime(1150,t+0.025);
+    lp.type="lowpass"; lp.frequency.value=4200;
+    og.gain.setValueAtTime(0.0001,t); og.gain.exponentialRampToValueAtTime(0.05,t+0.004); og.gain.exponentialRampToValueAtTime(0.0001,t+0.035);
+    o.connect(lp).connect(og).connect(master); o.start(t); o.stop(t+0.04);
   }
   function blip(f1,f2,dur,vol,type){
     if(!on||!armed)return; const c=ac(); if(!c)return; const t=c.currentTime;
-    const o=c.createOscillator(),g=c.createGain();
+    const o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();
     o.type=type||"sine"; o.frequency.setValueAtTime(f1||880,t); o.frequency.exponentialRampToValueAtTime(f2||1320,t+(dur||0.09));
-    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.10,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.09));
-    o.connect(g).connect(master); o.start(t); o.stop(t+(dur||0.09)+0.02);
+    lp.type="lowpass"; lp.frequency.value=5000; lp.Q.value=0.4;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.10,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.09));
+    o.connect(lp).connect(g).connect(master); o.start(t); o.stop(t+(dur||0.09)+0.02);
   }
   function whoosh(dur,vol){
     if(!on||!armed)return; const c=ac(); if(!c)return; const t=c.currentTime;
     const src=c.createBufferSource(); src.buffer=noiseBuf(dur||0.35);
-    const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.setValueAtTime(320,t); lp.frequency.exponentialRampToValueAtTime(3200,t+(dur||0.35)); lp.Q.value=0.8;
-    const g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.10,t+0.05); g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.35));
-    src.connect(lp).connect(g).connect(master); src.start(t); src.stop(t+(dur||0.35)+0.02);
+    const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.setValueAtTime(420,t); lp.frequency.exponentialRampToValueAtTime(2600,t+(dur||0.35)); lp.Q.value=0.6;
+    const hp=c.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=260;
+    const g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime((vol||0.10)*0.85,t+0.06); g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.35));
+    src.connect(hp).connect(lp).connect(g).connect(master); src.start(t); src.stop(t+(dur||0.35)+0.02);
   }
   function chime(vol){
     if(!on||!armed)return; const c=ac(); if(!c)return; const t=c.currentTime;
@@ -205,18 +215,20 @@ const SFX=(()=>{
   return {
     arm:arm,
     key:click,
-    tick:function(){blip(900+Math.random()*200,1500,0.07,0.07,"sine")},
+    tick:function(){blip(1500,1620,0.055,0.035,"sine")},
     load:function(){whoosh(0.4,0.11)},
-    beep:function(){blip(660,990,0.11,0.10,"triangle")},
+    beep:function(){blip(880,1170,0.10,0.055,"sine")},
     ok:function(){chime(0.14)},
-    err:function(){blip(300,140,0.18,0.12,"sawtooth")},
-    toggle:function(){on=!on;try{localStorage.setItem("rv_core_sound",on?"1":"0")}catch(e){}if(on){ac();blip(990,1400,0.1,0.1,"triangle")}return on},
+    panel:function(){whoosh(0.26,0.075)},
+    err:function(){blip(320,200,0.16,0.075,"sine")},
+    toggle:function(){on=!on;try{localStorage.setItem("rv_core_sound",on?"1":"0")}catch(e){}if(on){ac();blip(1170,1500,0.09,0.05,"sine")}return on},
     get on(){return on},
     get armed(){return armed},
     state(){return ctx?ctx.state:"none"}
   };
 })();
 ["pointerdown","touchstart","keydown"].forEach(function(ev){document.addEventListener(ev,function(){SFX.arm()},{passive:true})});
+window.SFX=SFX;
 
 </script>
 
@@ -253,7 +265,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
     ctx.restore();
   }
   function label(txt,x,y,size,col,align){
-    ctx.save(); ctx.fillStyle=col||"#8b93b8"; ctx.font=(size||10)+"px ui-monospace,SFMono-Regular,Menlo,monospace";
+    ctx.save(); try{ctx.direction="ltr";}catch(e){} ctx.fillStyle=col||"#8b93b8"; ctx.font=(size||10)+"px ui-monospace,SFMono-Regular,Menlo,monospace";
     ctx.textAlign=align||"center"; ctx.textBaseline="middle"; ctx.fillText(txt,x,y); ctx.restore();
   }
 
@@ -301,7 +313,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       var hx=cx+Math.cos(en)*r, hy=cy+Math.sin(en)*r;
       ctx.beginPath(); ctx.arc(hx,hy,4,0,7); ctx.fillStyle="#fff"; ctx.fill();
       ctx.restore();
-      label(c.pct<10?c.pct.toFixed(1):Math.round(c.pct)+"%",cx,cy,16,a);
+      label((c.pct<10?c.pct.toFixed(1):Math.round(c.pct))+"%",cx,cy,16,a);
       label(String(c.l),cx,cy+r+20,10.5,"#8b93b8");
       label(c.used+" / "+c.total+" "+c.unit,cx,cy+r+36,9.5,"#6d7599");
     });
@@ -311,7 +323,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
   function drawRadar(p){
     var a=accent(), m=VDATA.metrics, n=m.length;
     if(!n){ label("لا توجد بيانات بعد",VW/2,VH/2,13,"#7f88ad"); return; }
-    var cx=VW/2, cy=VH*0.46, R=Math.min(VW*0.30,VH*0.34);
+    var cx=VW/2, cy=VH*0.46, R=Math.min(VW*0.36,VH*0.40);
     ctx.save(); ctx.strokeStyle="rgba(255,255,255,.10)"; ctx.lineWidth=1;
     for(var ring=1;ring<=4;ring++){
       ctx.beginPath();
@@ -328,7 +340,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
     var verts=[];
     for(var k=0;k<n;k++){
       var ang3=-Math.PI/2+k*2*Math.PI/n;
-      var v=Math.max(0.06,(m[k]/max))*R*ease(p);
+      var v=Math.max(0.10,Math.sqrt(m[k]/max))*R*ease(p);
       var x2=cx+Math.cos(ang3)*v, y2=cy+Math.sin(ang3)*v;
       verts.push({x:x2,y:y2,ang:ang3,val:m[k]});
       k?ctx.lineTo(x2,y2):ctx.moveTo(x2,y2);
@@ -475,11 +487,11 @@ const URL="https://wfznzvctfxddafsiycwv.supabase.co", KEY="sb_publishable_5GcNQm
 function snd(){try{return window.SFX}catch(e){return null}}
 function click(){const s=snd();if(s&&s.key)s.key();}
 function okbeep(){const s=snd();if(s&&s.beep)s.beep();}
-function errbeep(){const s=snd();if(s&&s.blip)s.blip(180,0.18,"sawtooth",0.05);}
+function errbeep(){const s=snd();if(s&&s.err)s.err();}
 
 function drawer(open,title,html){
   const d=$("drw"); if(!d) return;
-  if(open){$("dtitle").textContent=title||""; $("dbody").innerHTML=html||""; d.classList.add("on"); click();}
+  if(open){$("dtitle").textContent=title||""; $("dbody").innerHTML=html||""; d.classList.add("on"); const s2=snd(); if(s2&&s2.panel)s2.panel(); else click();}
   else d.classList.remove("on");
 }
 function row(title,meta,actions){
