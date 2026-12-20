@@ -1,6 +1,6 @@
 /* ============================================================
-   Recrova — layout & type pass (rv 339)
-   Spacing, type size, motion ONLY. No colours are set here:
+   Recrova â layout & type pass (rv 340)
+   Spacing, type size and motion ONLY. No colours are set here:
    every background, text colour and border colour stays as the
    app defines it, light and dark.
    ============================================================ */
@@ -8,15 +8,29 @@
 body{ line-height:1.55; -webkit-font-smoothing:antialiased; }
 
 main{ margin:20px auto; padding:0 18px; }
-@media(max-width:800px){ main{ margin:14px auto; padding:0 14px } }
+@media(max-width:800px){ main{ margin:16px auto; padding:0 16px } }
 
 /* cards: more breathing room, same border and colour */
 .card{
   padding:20px;
-  margin-bottom:14px;
+  margin-bottom:16px;
   transition:box-shadow .22s ease, transform .22s ease;
 }
 .card:hover{ transform:translateY(-1px); }
+
+/* composer lined up with the post cards below it */
+.card.composer{ padding:18px; }
+.card.composer > * + *{ margin-top:12px; }
+
+/* action bar under a post: the icon and its label were 2px apart */
+.act{
+  gap:6px;
+  font-size:12.5px;
+  padding:7px 4px;
+  border-radius:10px;
+  transition:background .18s ease, transform .16s ease;
+}
+.act:active{ transform:scale(.97); }
 
 /* buttons: taller hit area, same palette */
 .btn{
