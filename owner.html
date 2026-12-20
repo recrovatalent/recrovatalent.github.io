@@ -42,19 +42,20 @@ h1 b{color:var(--a);text-shadow:0 0 14px var(--glow)}
 .v small{font-size:12px;color:var(--mut);text-shadow:none;margin-inline-start:5px}
 .card.err .v{color:#ff5470;font-size:15px;text-shadow:0 0 12px rgba(255,84,112,.6)}
 .section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;opacity:0;animation:in .6s .15s forwards}
-.section h2{font-size:12.5px;margin:0 0 14px;color:var(--a);letter-spacing:1.6px;font-weight:700}
-.bars{display:flex;align-items:flex-end;gap:9px;height:150px;padding-top:6px}
+.section.hero{border-color:var(--a);box-shadow:0 0 26px rgba(0,0,0,.5),0 0 18px var(--glow);margin-bottom:12px}
+.section.hero h2{font-size:13px;margin:0 0 14px;color:var(--a);letter-spacing:1.6px;font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:10px;height:190px;padding-top:10px}
 .bar{flex:1;background:linear-gradient(180deg,var(--a),transparent);border-radius:3px 3px 0 0;min-height:4px;position:relative;box-shadow:0 0 14px var(--glow);transition:height .9s cubic-bezier(.2,.8,.2,1)}
 .bar span{position:absolute;top:-19px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--a)}
 .bar em{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:10px;color:var(--mut);font-style:normal}
 .rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}
 .ring{text-align:center}
-.ring svg{transform:rotate(-90deg);filter:drop-shadow(0 0 8px var(--glow))}
+.ring svg{transform:rotate(-90deg);filter:drop-shadow(0 0 14px var(--glow));width:132px;height:132px}
 .ring circle{fill:none;stroke-width:9;stroke-linecap:round}
 .ring .bgc{stroke:rgba(255,255,255,.07)}
 .ring .fg{stroke:var(--a);stroke-dasharray:283;stroke-dashoffset:283;transition:stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1)}
-.ring b{display:block;margin-top:-56px;font-size:16px;color:var(--a);text-shadow:0 0 14px var(--glow)}
-.ring i{display:block;margin-top:38px;font-style:normal;color:var(--mut);font-size:11px;letter-spacing:.6px}
+.ring b{display:block;margin-top:-70px;font-size:20px;color:var(--a);text-shadow:0 0 18px var(--glow)}
+.ring i{display:block;margin-top:50px;font-style:normal;color:var(--mut);font-size:11px;letter-spacing:.6px}
 .note{color:var(--mut);font-size:11px;line-height:1.8;margin-top:12px}
 .gate{max-width:420px;margin:12vh auto;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:0 0 40px rgba(0,0,0,.6)}
 .gate a{display:inline-block;margin-top:14px;background:linear-gradient(135deg,var(--a2),var(--a));color:#04060c;text-decoration:none;padding:10px 20px;border-radius:9px;font-weight:800;box-shadow:0 0 22px var(--glow)}
@@ -98,6 +99,8 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
 .card.click:hover{border-color:var(--a);box-shadow:0 0 22px var(--glow)}
 #sndbanner{position:fixed;bottom:16px;inset-inline-start:16px;z-index:12;display:none;background:linear-gradient(135deg,var(--a2),var(--a));color:#04060c;border:0;padding:11px 16px;border-radius:10px;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 0 24px var(--glow)}
 
+.pulse{animation:pl .9s ease}
+@keyframes pl{0%{box-shadow:0 0 0 0 var(--glow)}60%{box-shadow:0 0 30px 4px var(--glow)}100%{box-shadow:0 0 0 0 transparent}}
 </style>
 </head>
 <body>
@@ -114,9 +117,9 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
   <div id="app" style="display:none">
     <h1>مراقبة <b>Recrova</b> الحيّة</h1>
     <div class="term" id="term">&gt; initializing secure channel…</div>
-    <div class="grid" id="cards"></div>
-    <div class="section"><h2>&gt; ACTIVITY_7D</h2><div class="bars" id="bars"></div><div class="note">عدد المنشورات الجديدة يومياً.</div></div>
-    <div class="section"><h2>&gt; CAPACITY</h2><div class="rings" id="rings"></div><div class="note" id="capnote"></div></div>
+    <div class="section hero"><h2>&gt; ACTIVITY_7D</h2><div class="bars" id="bars"></div><div class="note">عدد المنشورات الجديدة يومياً.</div></div><div class="section hero"><h2>&gt; CAPACITY</h2><div class="rings" id="rings"></div><div class="note" id="capnote"></div></div><div class="grid" id="cards"></div>
+    
+    
     <footer>LIVE DATA · RECROVA TALENT · OWNER ONLY</footer>
   </div>
 </div>
@@ -126,13 +129,13 @@ const SFX=(()=>{
   let ctx=null, on=true, armed=false;
   try{on=localStorage.getItem("rv_core_sound")!=="0"}catch(e){}
   function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return ctx}
-  function arm(){armed=true;const c=ac();if(c&&c.state==="suspended")c.resume()}
+  function arm(){const first=!armed;armed=true;const c=ac();if(c&&c.state==="suspended")c.resume();if(first&&on){setTimeout(function(){blip(520,0.09,"triangle",0.18,780);setTimeout(function(){blip(780,0.14,"triangle",0.16,1040)},110)},60)}}
   function blip(freq,dur,type,vol,glide){
     if(!on||!armed)return;const c=ac();if(!c)return;
     const o=c.createOscillator(),g=c.createGain();
     o.type=type||"square";o.frequency.value=freq;
     if(glide)o.frequency.exponentialRampToValueAtTime(glide,c.currentTime+dur);
-    g.gain.value=0;g.gain.linearRampToValueAtTime(vol||0.03,c.currentTime+0.004);
+    g.gain.value=0;g.gain.linearRampToValueAtTime(vol||0.12,c.currentTime+0.004);
     g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+dur);
     o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+dur+0.02);
   }
@@ -147,11 +150,11 @@ const SFX=(()=>{
   }
   return {
     arm,
-    key(){blip(1500+Math.random()*400,0.02,"square",0.018)},
-    tick(){blip(880+Math.random()*260,0.03,"sine",0.012)},
-    load(){noise(0.22,0.05);blip(420,0.16,"sine",0.03,880)},
-    beep(){blip(660,0.09,"triangle",0.035,990)},
-    toggle(){on=!on;try{localStorage.setItem("rv_core_sound",on?"1":"0")}catch(e){}if(on)blip(990,0.08,"triangle",0.04);return on},
+    key(){blip(1400+Math.random()*500,0.045,"square",0.16)},
+    tick(){blip(900+Math.random()*300,0.05,"sine",0.1)},
+    load(){noise(0.28,0.14);blip(420,0.2,"sine",0.16,900)},
+    beep(){blip(660,0.12,"triangle",0.18,990)},
+    toggle(){on=!on;try{localStorage.setItem("rv_core_sound",on?"1":"0")}catch(e){}if(on)blip(990,0.1,"triangle",0.16);return on},
     get on(){return on},
     get armed(){return armed}
   };
@@ -180,8 +183,10 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
 (async()=>{
   const sb=supabase.createClient(SB_URL,SB_KEY);
   let s=null;try{const r=await sb.auth.getSession();s=r.data.session;}catch(e){}
-  if(!s){gate("سجّل الدخول أولاً",1);return;}
-  if(s.user.id!==OWNER){gate("غير مصرّح");return;}
+  const DEMO=/[?&]demo=1/.test(location.search);
+  if(!s&&DEMO){window.__DEMO=true;}
+  else if(!s){gate("سجّل الدخول أولاً",1);return;}
+  if(!window.__DEMO&&s.user.id!==OWNER){gate("غير مصرّح");return;}
   $("app").style.display="block";SFX.load();setTimeout(()=>SFX.beep(),450);
   typeLine("> secure channel established · owner verified · streaming live metrics…");
   const PANEL_MAP={profiles:"accounts",posts:"posts",jobs:"jobs",applications:"applications",messages:"messages",verification_requests:"verifications"};
@@ -191,15 +196,17 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
   const num=n=>new Intl.NumberFormat("en-US").format(n);
   function countUp(el,to){el.classList.remove("skel");const dur=1000,t0=performance.now();function f(t){const k=Math.min(1,(t-t0)/dur);el.textContent=num(Math.round(to*(1-Math.pow(1-k,3))));if(Math.random()<0.12)SFX.tick();if(k<1)requestAnimationFrame(f);}requestAnimationFrame(f);el.classList.add("bump");setTimeout(()=>el.classList.remove("bump"),700);}
   let ok=0;
-  try{const ar=await sb.rpc("admin_analytics");if(!ar.error&&ar.data&&ar.data.totals){
+  try{if(window.__DEMO)throw 0;const ar=await sb.rpc("admin_analytics");if(!ar.error&&ar.data&&ar.data.totals){
     const t=ar.data.totals;
     const map={profiles:t.users,posts:t.posts,jobs:t.jobs,applications:t.applications,messages:t.messages,verification_requests:t.verified,profile_views:t.follows,notifications:t.comments};
     for(const k in map){if(els[k]&&typeof map[k]==="number"){countUp(els[k],map[k]);ok++;}}
     window.__anTotals=t;
   }}catch(e){}
-  for(const [t] of tables){if(els[t]&&!els[t].classList.contains("skel"))continue;try{const r=await sb.from(t).select("*",{count:"exact",head:true});if(r.error)throw r.error;countUp(els[t],r.count||0);ok++;}catch(e){els[t].parentElement.classList.add("err");els[t].classList.remove("skel");els[t].textContent="N/A";}}
+  if(window.__DEMO){const D={profiles:15,posts:3,jobs:2,applications:1,messages:100,verification_requests:2,profile_views:120,notifications:40};for(const k in D){countUp(els[k],D[k]);ok++;}}
+  for(const [t] of tables){if(window.__DEMO||(els[t]&&!els[t].classList.contains("skel")))continue;try{const r=await sb.from(t).select("*",{count:"exact",head:true});if(r.error)throw r.error;countUp(els[t],r.count||0);ok++;}catch(e){els[t].parentElement.classList.add("err");els[t].classList.remove("skel");els[t].textContent="N/A";}}
   try{
-    const since=new Date(Date.now()-6*864e5);since.setHours(0,0,0,0);
+    const since=new Date(Date.now()-6*864e5);
+    if(window.__DEMO){const demo=[2,5,3,7,4,6,5];const max=7;$("bars").innerHTML=demo.map((n,i)=>'<div class="bar" style="height:0"><span>'+n+'</span><em>D'+(i+1)+'</em></div>').join("");requestAnimationFrame(()=>document.querySelectorAll(".bar").forEach((b,i)=>b.style.height=Math.max(6,demo[i]/max*150)+"px"));throw 0;}since.setHours(0,0,0,0);
     const r=await sb.from("posts").select("created_at").gte("created_at",since.toISOString()).limit(2000);
     const days=[...Array(7)].map((_,i)=>{const d=new Date(since.getTime()+i*864e5);return{lbl:d.toLocaleDateString("en-GB",{weekday:"short"}),n:0};});
     (r.data||[]).forEach(p=>{const i=Math.floor((new Date(p.created_at)-since)/864e5);if(days[i])days[i].n++;});
@@ -207,7 +214,7 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
     $("bars").innerHTML=days.map(d=>'<div class="bar" style="height:0"><span>'+d.n+'</span><em>'+d.lbl+'</em></div>').join("");
     requestAnimationFrame(()=>document.querySelectorAll(".bar").forEach((b,i)=>b.style.height=Math.max(6,days[i].n/max*130)+"px"));
   }catch(e){}
-  let stats=null;try{const r=await sb.rpc("owner_storage_stats");if(!r.error&&r.data)stats=r.data;}catch(e){}
+  let stats=null;try{if(window.__DEMO)throw 0;const r=await sb.rpc("owner_storage_stats");if(!r.error&&r.data)stats=r.data;}catch(e){}
   const MB=1048576;
   const dbMb=stats?stats.db_bytes/MB:31, stMb=stats?stats.storage_bytes/MB:5;
   const cap=[{l:"DATABASE",used:dbMb.toFixed(1),total:500,unit:"MB",pct:dbMb/500*100},{l:"STORAGE",used:stMb.toFixed(1),total:1024,unit:"MB",pct:stMb/1024*100},{l:"EGRESS / MO",used:"0.93",total:5,unit:"GB",pct:19}];
@@ -228,6 +235,7 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
       const cn=$("capnote");const bk=(d.buckets||[]).map(b=>b.name+" "+(b.bytes/1048576).toFixed(1)+"MB").join(" · ");
       cn.innerHTML="قاعدة البيانات "+db.toFixed(1)+" ميجا من ٥٠٠ · التخزين "+st.toFixed(1)+" ميجا من ١٠٢٤ (أرقام حيّة الآن)."+" الإيجرس رقم يدوي من لوحة Supabase (٠.٩٣ من ٥ جيجا هذا الشهر) لأن Supabase ما بتوفرش قراءته من SQL."+(bk?"<br>BUCKETS: "+bk:"");
     }}catch(e){}
+    const s2=snd();if(s2&&s2.beep)s2.beep();document.querySelectorAll(".section.hero").forEach(x=>{x.classList.remove("pulse");void x.offsetWidth;x.classList.add("pulse")});
     $("term").textContent="> live · refreshed "+new Date().toLocaleTimeString("en-GB");
   }
   setInterval(refreshLive,30000);
