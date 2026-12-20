@@ -350,7 +350,8 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
     ctx.restore();
     verts.forEach(function(vt,i){
       ctx.save(); ctx.beginPath(); ctx.arc(vt.x,vt.y,3.6,0,7); ctx.fillStyle="#fff"; ctx.shadowColor=glow(); ctx.shadowBlur=14; ctx.fill(); ctx.restore();
-      var lx=cx+Math.cos(vt.ang)*(R+26), ly=cy+Math.sin(vt.ang)*(R+26);
+      var lx=cx+Math.cos(vt.ang)*(R+24), ly=cy+Math.sin(vt.ang)*(R+24);
+      lx=Math.max(30,Math.min(VW-30,lx)); ly=Math.max(12,Math.min(VH-14,ly));
       var nm=(VDATA.mlabels[i]||"").toUpperCase();
       label(nm,lx,ly-7,9.5,"#8b93b8");
       label(String(vt.val),lx,ly+7,11,a);
