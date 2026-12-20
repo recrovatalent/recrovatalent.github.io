@@ -118,6 +118,7 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
     .bkrow .bt{height:7px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
     .bkrow .bt i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--glow));box-shadow:0 0 10px var(--glow);transition:width .9s cubic-bezier(.2,.8,.2,1)}
     .bkrow .bv{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:var(--fg);text-align:right}
+    .pill{border:1px solid var(--a);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.3px;transition:all .3s}
   </style>
 </head>
 <body>
@@ -144,6 +145,10 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
       <div class="dhead" style="margin-bottom:8px"><h2 style="margin:0">&gt; STORAGE</h2></div>
       <div class="srows" id="capnote"></div>
       <div class="bkbar" id="bkbar"></div>
+    </div>
+    <div class="section store">
+      <div class="dhead" style="margin-bottom:8px"><h2 style="margin:0">&gt; SECURITY</h2><span class="pill" id="secpill">—</span></div>
+      <div class="srows" id="secbox"></div>
     </div>
     
     
@@ -443,6 +448,25 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
   const dbMb=stats?stats.db_bytes/MB:31, stMb=stats?stats.storage_bytes/MB:5;
   VDATA.cap=[{l:"DATABASE",used:dbMb.toFixed(1),total:500,unit:"MB",pct:dbMb/500*100},{l:"STORAGE",used:stMb.toFixed(1),total:1024,unit:"MB",pct:stMb/1024*100},{l:"EGRESS / MO",used:"0.93",total:5,unit:"GB",pct:19}];
   vstart();
+
+  function secState(d){
+    if(!d) return {k:"na",t:"غير متاح",c:"#7f88ad"};
+    if((d.suspended||0)>=3||(d.new_24h||0)>=20) return {k:"bad",t:"تنبيه: إيقافات أو تسجيلات مرتفعة",c:"#ff4d5e"};
+    if((d.open_reports||0)>0||(d.pending_verifications||0)>0) return {k:"warn",t:"فيه بلاغات أو طلبات توثيق مفتوحة",c:"#ffb020"};
+    return {k:"ok",t:"لا شيء يحتاج انتباه",c:"var(--a)"};
+  }
+  function renderSec(d){
+    const box=$("secbox"), pill=$("secpill"); if(!box) return;
+    const st=secState(d);
+    if(pill){pill.textContent=st.t;pill.style.color=st.c;pill.style.borderColor=st.c;pill.style.boxShadow="0 0 14px "+st.c;}
+    const r2=(l,v)=>'<div class="srow"><span>'+l+'</span><b dir="ltr">'+(d?(v==null?"—":v):"غير متاح")+'</b></div>';
+    box.innerHTML=r2("حسابات جديدة آخر ٢٤ ساعة",d&&d.new_24h)
+      +r2("حسابات جديدة آخر ٧ أيام",d&&d.new_7d)
+      +r2("حسابات موقوفة",d&&d.suspended)
+      +r2("بلاغات مفتوحة",d&&d.open_reports)
+      +r2("طلبات توثيق معلّقة",d&&d.pending_verifications)
+      +'<div class="snote">محاولات الدخول الفاشلة: غير متاح — بياناتها موجودة فقط في لوحة Supabase (Logs)، مش مقروءة من الموقع.</div>';
+  }
   const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
   function renderStore(stats,note){
     const cn=$("capnote"), bb=$("bkbar"); if(!cn) return;
@@ -457,8 +481,11 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
     bb.innerHTML=bks.map(b=>'<div class="bkrow"><span class="bn">'+esc(b.n)+'</span><span class="bt"><i style="width:'+Math.max(2,(b.mb/mx*100)).toFixed(1)+'%"></i></span><span class="bv">'+b.mb.toFixed(1)+' MB</span></div>').join("");
   }
   renderStore(stats, window.__DEMO?"عرض تجريبي للشكل فقط — الأرقام ليست حقيقية.":(stats?"أرقام حيّة من Supabase الآن. الإيجرس يُقرأ يدويًا من لوحة Supabase.":"تعذّر قراءة الأرقام الحيّة الآن؛ المعروض تقديري بتاريخ ٢٠ ديسمبر."));
+  renderSec(window.__DEMO?{new_24h:1,new_7d:4,suspended:0,open_reports:1,pending_verifications:2}:null);
+  try{if(!window.__DEMO){const sr=await sb.rpc("owner_security_stats");if(!sr.error&&sr.data)renderSec(sr.data);}}catch(e){console.warn("sec",e);}
   $("term").textContent="> live · "+ok+" metrics · updated "+new Date().toLocaleTimeString("en-GB");
   async function refreshLive(){
+    if(window.__DEMO) return;
     for(const [t] of tables){
       try{const r=await sb.from(t).select("*",{count:"exact",head:true});if(r.error)continue;
         const el=els[t],cur=(el.textContent||"").replace(/[^0-9]/g,"");
@@ -470,6 +497,7 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
       const db=d.db_bytes/MB, st=d.storage_bytes/MB;
       VDATA.cap=[{l:"DATABASE",used:db.toFixed(1),total:500,unit:"MB",pct:db/500*100},{l:"STORAGE",used:st.toFixed(1),total:1024,unit:"MB",pct:st/1024*100},{l:"EGRESS",used:"0.93",total:5,unit:"GB",pct:19}];
     }}catch(e){}
+    try{const sr=await sb.rpc("owner_security_stats");if(!sr.error&&sr.data)renderSec(sr.data);}catch(e){}
     const s2=snd();if(s2&&s2.beep)s2.beep();document.querySelectorAll(".section.hero").forEach(x=>{x.classList.remove("pulse");void x.offsetWidth;x.classList.add("pulse")});
     $("term").textContent="> live · refreshed "+new Date().toLocaleTimeString("en-GB");
   }
