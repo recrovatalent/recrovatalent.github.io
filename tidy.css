@@ -1,0 +1,42 @@
+/* ============================================================
+   Recrova — layout & type pass (rv 339)
+   Spacing, type size, motion ONLY. No colours are set here:
+   every background, text colour and border colour stays as the
+   app defines it, light and dark.
+   ============================================================ */
+
+body{ line-height:1.55; -webkit-font-smoothing:antialiased; }
+
+main{ margin:20px auto; padding:0 18px; }
+@media(max-width:800px){ main{ margin:14px auto; padding:0 14px } }
+
+/* cards: more breathing room, same border and colour */
+.card{
+  padding:20px;
+  margin-bottom:14px;
+  transition:box-shadow .22s ease, transform .22s ease;
+}
+.card:hover{ transform:translateY(-1px); }
+
+/* buttons: taller hit area, same palette */
+.btn{
+  padding:9px 18px;
+  font-size:14.5px;
+  transition:transform .16s ease, opacity .16s ease;
+}
+.btn:active{ transform:scale(.98); }
+
+/* lists and rows keep a steady rhythm */
+.row{ gap:12px; }
+
+/* type scale for plain headings (class-based app headings keep theirs) */
+h2{ font-size:22px; line-height:1.3; }
+h3{ font-size:18px; line-height:1.35; }
+
+/* gentler arrival instead of an abrupt swap */
+@keyframes rvIn{ from{opacity:.001; transform:translateY(4px)} to{opacity:1; transform:none} }
+main > *{ animation:rvIn .28s ease both }
+
+@media (prefers-reduced-motion:reduce){
+  *{ animation:none!important; transition:none!important }
+}
