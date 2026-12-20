@@ -169,6 +169,21 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
   const bk=stats&&stats.buckets&&stats.buckets.length?stats.buckets.map(b=>b.name+" "+(b.bytes/1048576).toFixed(1)+"MB").join(" · "):"";
   $("capnote").innerHTML=(stats?"قاعدة البيانات والتخزين أرقام حيّة من Supabase الآن.":"تعذّر قراءة السعة الحيّة الآن (الدالة لم تُفعّل بعد)؛ الأرقام المعروضة تقديرية بتاريخ ٢٠ ديسمبر.")+" الإيجرس رقم يدوي من لوحة Supabase (٠.٩٣ من ٥ جيجا لهذا الشهر) لأن Supabase ما بتوفرش قراءته من SQL."+(bk?"<br>BUCKETS: "+bk:"");
   $("term").textContent="> live · "+ok+" metrics · updated "+new Date().toLocaleTimeString("en-GB");
+  async function refreshLive(){
+    for(const [t] of tables){
+      try{const r=await sb.from(t).select("*",{count:"exact",head:true});if(r.error)continue;
+        const el=els[t],cur=(el.textContent||"").replace(/[^0-9]/g,"");
+        if(String(r.count||0)!==cur){countUp(el,r.count||0);SFX.tick();}
+      }catch(e){}
+    }
+    try{const r=await sb.rpc("owner_storage_stats");if(!r.error&&r.data){
+      const d=r.data,db=d.db_bytes/1048576,st=d.storage_bytes/1048576;
+      const cn=$("capnote");const bk=(d.buckets||[]).map(b=>b.name+" "+(b.bytes/1048576).toFixed(1)+"MB").join(" · ");
+      cn.innerHTML="قاعدة البيانات "+db.toFixed(1)+" ميجا من ٥٠٠ · التخزين "+st.toFixed(1)+" ميجا من ١٠٢٤ (أرقام حيّة الآن)."+" الإيجرس رقم يدوي من لوحة Supabase (٠.٩٣ من ٥ جيجا هذا الشهر) لأن Supabase ما بتوفرش قراءته من SQL."+(bk?"<br>BUCKETS: "+bk:"");
+    }}catch(e){}
+    $("term").textContent="> live · refreshed "+new Date().toLocaleTimeString("en-GB");
+  }
+  setInterval(refreshLive,30000);
 })();
 </script>
 </body>
