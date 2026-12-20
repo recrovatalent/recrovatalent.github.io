@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة تحكم Recrova Talent</title>
+<style>
+:root{--p:#6d28d9;--p2:#8b5cf6;--bg:#0f0a24;--card:#1a1236;--line:#2c2352;--txt:#f1eefc;--mut:#a99fd0;--ok:#22c55e;--warn:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#2a1a5e 0%,var(--bg) 60%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+header{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--p),var(--p2));display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff;box-shadow:0 8px 24px rgba(109,40,217,.45)}
+h1{font-size:22px;margin:6px 0 2px}
+.sub{color:var(--mut);font-size:13px}
+.pill{background:rgba(109,40,217,.18);border:1px solid var(--line);color:var(--txt);padding:7px 12px;border-radius:999px;font-size:12px;display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:14px 0}
+.card{position:relative;background:linear-gradient(160deg,rgba(139,92,246,.10),rgba(26,18,54,.9));border:1px solid var(--line);border-radius:16px;padding:16px;overflow:hidden;opacity:0;transform:translateY(14px);animation:rise .6s cubic-bezier(.2,.7,.2,1) forwards}
+.card::after{content:"";position:absolute;inset:-40% -60% auto auto;width:180px;height:180px;background:radial-gradient(circle,rgba(139,92,246,.25),transparent 70%);animation:float 9s ease-in-out infinite}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(-18px,14px)}}
+.k{color:var(--mut);font-size:12.5px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.v{font-size:30px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.v small{font-size:13px;color:var(--mut);font-weight:600;margin-inline-start:5px}
+.card.err{border-color:#5b2130}.card.err .v{color:#f87171;font-size:16px}
+.section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px;opacity:0;transform:translateY(14px);animation:rise .7s .2s cubic-bezier(.2,.7,.2,1) forwards}
+.section h2{font-size:15px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:8px}
+.bar{flex:1;background:linear-gradient(180deg,var(--p2),var(--p));border-radius:8px 8px 4px 4px;min-height:4px;position:relative;transition:height .8s cubic-bezier(.2,.7,.2,1)}
+.bar span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--mut)}
+.bar em{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--mut);font-style:normal}
+.rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
+.ring{text-align:center}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10;stroke-linecap:round}
+.ring .bgc{stroke:#2c2352}
+.ring .fg{stroke:url(#g1);stroke-dasharray:283;stroke-dashoffset:283;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1)}
+.ring b{display:block;margin-top:-58px;font-size:17px}
+.ring i{display:block;margin-top:40px;font-style:normal;color:var(--mut);font-size:12px}
+.note{color:var(--mut);font-size:12px;line-height:1.7;margin-top:12px}
+.gate{max-width:440px;margin:12vh auto;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px}
+.gate a{display:inline-block;margin-top:14px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;text-decoration:none;padding:11px 20px;border-radius:12px;font-weight:700}
+footer{color:var(--mut);font-size:11.5px;text-align:center;margin-top:26px}
+.skel{height:34px;border-radius:8px;background:linear-gradient(90deg,#241a48,#33265f,#241a48);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@media(max-width:520px){.v{font-size:25px}.wrap{padding:16px 12px 50px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">R</div><div><div>Recrova Talent</div><div class="sub">لوحة تحكم المالك</div></div></div>
+    <div class="pill"><span class="dot"></span><span id="clock">—</span></div>
+  </header>
+  <div id="gate" style="display:none"></div>
+  <div id="app" style="display:none">
+    <h1>نظرة شاملة</h1>
+    <div class="sub" id="stamp">جارٍ تحميل البيانات…</div>
+    <div class="grid" id="cards"></div>
+    <div class="section">
+      <h2>النشاط آخر ٧ أيام</h2>
+      <div class="bars" id="bars"></div>
+      <div class="note">عدد المنشورات الجديدة يومياً.</div>
+    </div>
+    <div class="section">
+      <h2>السعة والتخزين</h2>
+      <div class="rings" id="rings"></div>
+      <div class="note" id="capnote"></div>
+    </div>
+    <footer>أرقام حقيقية من قاعدة بيانات Recrova Talent. صفحة خاصة بالمالك فقط.</footer>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL="https://wfznzvctfxddafsiycwv.supabase.co";
+const SB_KEY="sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD";
+const OWNER="95ab8503-f329-4731-ade5-73e034d6b6a0";
+const $=id=>document.getElementById(id);
+function tick(){const d=new Date();$("clock").textContent=d.toLocaleString("ar-EG",{hour:"2-digit",minute:"2-digit",second:"2-digit",day:"2-digit",month:"short"});}
+tick();setInterval(tick,1000);
+function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<div class="gate"><div class="logo" style="margin:0 auto 14px">R</div><h1 style="margin:0 0 8px;font-size:19px">'+msg+'</h1><div class="sub">هذه الصفحة مخصصة لحساب المالك فقط.</div>'+(link?'<a href="./">الدخول إلى الموقع</a>':'')+'</div>';}
+(async()=>{
+  const sb=supabase.createClient(SB_URL,SB_KEY);
+  let s=null;try{const r=await sb.auth.getSession();s=r.data.session;}catch(e){}
+  if(!s){gate("سجّل الدخول أولاً",1);return;}
+  if(s.user.id!==OWNER){gate("غير مصرّح");return;}
+  $("app").style.display="block";
+  const tables=[["profiles","الحسابات"],["posts","المنشورات"],["jobs","الوظائف"],["applications","طلبات التوظيف"],["messages","الرسائل"],["profile_views","مشاهدات الملف"],["notifications","الإشعارات"],["verification_requests","طلبات التوثيق"]];
+  const cards=$("cards");
+  const els={};
+  tables.forEach(([t,label],i)=>{
+    const d=document.createElement("div");d.className="card";d.style.animationDelay=(i*60)+"ms";
+    d.innerHTML='<div class="k">'+label+'</div><div class="v skel"></div>';
+    cards.appendChild(d);els[t]=d.querySelector(".v");
+  });
+  const num=n=>new Intl.NumberFormat("ar-EG").format(n);
+  function countUp(el,to){const dur=900,t0=performance.now();function f(t){const k=Math.min(1,(t-t0)/dur);el.textContent=num(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f);}requestAnimationFrame(f);}
+  let ok=0;
+  for(const [t] of tables){
+    try{
+      const r=await sb.from(t).select("*",{count:"exact",head:true});
+      if(r.error)throw r.error;
+      countUp(els[t],r.count||0);ok++;
+    }catch(e){els[t].parentElement.classList.add("err");els[t].classList.remove("skel");els[t].textContent="غير متاح";}
+  }
+  // 7-day activity from posts
+  try{
+    const since=new Date(Date.now()-6*864e5);since.setHours(0,0,0,0);
+    const r=await sb.from("posts").select("created_at").gte("created_at",since.toISOString()).limit(2000);
+    const days=[...Array(7)].map((_,i)=>{const d=new Date(since.getTime()+i*864e5);return{d,lbl:d.toLocaleDateString("ar-EG",{weekday:"short"}),n:0};});
+    (r.data||[]).forEach(p=>{const i=Math.floor((new Date(p.created_at)-since)/864e5);if(days[i])days[i].n++;});
+    const max=Math.max(1,...days.map(d=>d.n));
+    $("bars").innerHTML=days.map((d,i)=>'<div class="bar" style="height:0"><span>'+d.n+'</span><em>'+d.lbl+'</em></div>').join("");
+    requestAnimationFrame(()=>{document.querySelectorAll(".bar").forEach((b,i)=>{b.style.height=Math.max(6,days[i].n/max*130)+"px";});});
+  }catch(e){}
+  const cap=[
+    {l:"قاعدة البيانات",used:31,total:500,unit:"ميجا",pct:6},
+    {l:"التخزين",used:5,total:1024,unit:"ميجا",pct:0.5},
+    {l:"الإيجرس (هذا الشهر)",used:0.93,total:5,unit:"جيجا",pct:19}
+  ];
+  $("rings").innerHTML=cap.map(c=>'<div class="ring"><svg width="110" height="110" viewBox="0 0 110 110"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><circle class="bgc" cx="55" cy="55" r="45"/><circle class="fg" cx="55" cy="55" r="45" data-p="'+c.pct+'"/></svg><b>'+c.pct+'%</b><i>'+c.l+' · '+c.used+' / '+c.total+' '+c.unit+'</i></div>').join("");
+  setTimeout(()=>{document.querySelectorAll(".fg").forEach(c=>{const p=Math.max(2,Math.min(100,+c.dataset.p));c.style.strokeDashoffset=283-(283*p/100);});},150);
+  $("capnote").innerHTML="أرقام السعة والتخزين والإيجرس من لوحة Supabase بتاريخ ٢٠ ديسمبر ٢٠٢٦ (دورة ٢٤ نوفمبر – ٢٤ ديسمبر). هذه الأرقام لا يمكن قراءتها من الموقع مباشرة، فتُحدَّث يدوياً. باقي الأرقام أعلاه حيّة من قاعدة البيانات.";
+  $("stamp").textContent="آخر تحديث: "+new Date().toLocaleString("ar-EG")+(ok? " · "+ok+" مؤشر حيّ":"");
+})();
+</script>
+</body>
+</html>
