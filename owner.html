@@ -135,82 +135,82 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
     <h1>مراقبة <b>Recrova</b> الحيّة</h1>
     <div class="term" id="term">&gt; initializing secure channel…</div>
     <div class="section hero">
-      <div class="dhead" style="margin-bottom:6px"><h2 style="margin:0">&gt; المراقبة الحيّة</h2>
+      <div class="dhead" style="margin-bottom:6px"><h2 style="margin:0">&gt; LIVE_VISUALS</h2>
         <div class="sw"><button data-st="line" class="on">خط نيون</button><button data-st="rings">حلقات</button><button data-st="radar">رادار</button></div>
       </div>
       <canvas id="cv"></canvas>
     </div><div class="grid" id="cards"></div>
     <div class="section store">
-      <div class="dhead" style="margin-bottom:8px"><h2 style="margin:0">&gt; التخزين</h2></div>
+      <div class="dhead" style="margin-bottom:8px"><h2 style="margin:0">&gt; STORAGE</h2></div>
       <div class="srows" id="capnote"></div>
       <div class="bkbar" id="bkbar"></div>
     </div>
     
     
-    <footer>بيانات حيّة · Recrova Talent · للمالك فقط</footer>
+    <footer>LIVE DATA · RECROVA TALENT · OWNER ONLY</footer>
   </div>
 </div>
 
 <script>
-/* layered synth engine v2: clean, quiet, crisp */
+/* layered synth engine */
 const SFX=(()=>{
   let ctx=null, master=null, on=true, armed=false;
   try{on=localStorage.getItem("rv_core_sound")!=="0"}catch(e){}
   function ac(){
-    if(!ctx){try{
-      ctx=new (window.AudioContext||window.webkitAudioContext)();
-      const comp=ctx.createDynamicsCompressor();
-      comp.threshold.value=-18; comp.knee.value=12; comp.ratio.value=3; comp.attack.value=0.004; comp.release.value=0.15;
-      master=ctx.createGain(); master.gain.value=0.42;
-      master.connect(comp).connect(ctx.destination);
-    }catch(e){}}
+    if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=0.9;master.connect(ctx.destination);}catch(e){}}
     return ctx;
   }
   function arm(){const first=!armed;armed=true;const c=ac();if(c&&c.state!=="running")c.resume();
-    if(first&&on){setTimeout(()=>power(),40);}}
+    if(first&&on){setTimeout(()=>{whoosh(0.35,0.10);setTimeout(()=>chime(0.16),260)},50);}}
   function noiseBuf(dur){
     const c=ac();const n=Math.max(1,Math.floor(c.sampleRate*dur));
     const b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
-    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
     return b;
   }
-  function tone(f1,f2,dur,vol,type,delay){
-    if(!on||!armed)return; const c=ac(); if(!c)return; const t=c.currentTime+(delay||0);
-    const o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();
-    o.type=type||"sine";
-    o.frequency.setValueAtTime(f1,t);
-    if(f2&&f2!==f1) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
-    lp.type="lowpass"; lp.frequency.value=5200; lp.Q.value=0.5;
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(vol,t+Math.min(0.02,dur*0.3));
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(lp).connect(g).connect(master); o.start(t); o.stop(t+dur+0.02);
+  function click(){ if(!on||!armed)return; const c=ac(); if(!c)return;
+    const src=c.createBufferSource(); src.buffer=noiseBuf(0.05);
+    const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=2600; bp.Q.value=1.1;
+    const g=c.createGain(); const t=c.currentTime;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.30,t+0.004); g.gain.exponentialRampToValueAtTime(0.0001,t+0.055);
+    src.connect(bp).connect(g).connect(master); src.start(t); src.stop(t+0.06);
+    const o=c.createOscillator(),og=c.createGain(); o.type="triangle"; o.frequency.setValueAtTime(1900,t); o.frequency.exponentialRampToValueAtTime(900,t+0.03);
+    og.gain.setValueAtTime(0.0001,t); og.gain.exponentialRampToValueAtTime(0.06,t+0.003); og.gain.exponentialRampToValueAtTime(0.0001,t+0.04);
+    o.connect(og).connect(master); o.start(t); o.stop(t+0.05);
   }
-  function click(){
+  function blip(f1,f2,dur,vol,type){
     if(!on||!armed)return; const c=ac(); if(!c)return; const t=c.currentTime;
-    const src=c.createBufferSource(); src.buffer=noiseBuf(0.04);
-    const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=3200; bp.Q.value=1.4;
-    const g=c.createGain();
-    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.14,t+0.003); g.gain.exponentialRampToValueAtTime(0.0001,t+0.045);
-    src.connect(bp).connect(g).connect(master); src.start(t); src.stop(t+0.05);
-    tone(1250,1000,0.035,0.045,"sine",0);
+    const o=c.createOscillator(),g=c.createGain();
+    o.type=type||"sine"; o.frequency.setValueAtTime(f1||880,t); o.frequency.exponentialRampToValueAtTime(f2||1320,t+(dur||0.09));
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.10,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.09));
+    o.connect(g).connect(master); o.start(t); o.stop(t+(dur||0.09)+0.02);
   }
-  function power(){
-    if(!on||!armed)return; const c=ac(); if(!c)return;
-    tone(240,900,0.20,0.075,"sine",0);
-    tone(1320,1320,0.10,0.055,"sine",0.20);
-    tone(1760,1760,0.07,0.028,"sine",0.26);
+  function whoosh(dur,vol){
+    if(!on||!armed)return; const c=ac(); if(!c)return; const t=c.currentTime;
+    const src=c.createBufferSource(); src.buffer=noiseBuf(dur||0.35);
+    const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.setValueAtTime(320,t); lp.frequency.exponentialRampToValueAtTime(3200,t+(dur||0.35)); lp.Q.value=0.8;
+    const g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.10,t+0.05); g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.35));
+    src.connect(lp).connect(g).connect(master); src.start(t); src.stop(t+(dur||0.35)+0.02);
+  }
+  function chime(vol){
+    if(!on||!armed)return; const c=ac(); if(!c)return; const t=c.currentTime;
+    [784,1175,1568].forEach(function(f,k){
+      const o=c.createOscillator(),g=c.createGain();
+      o.type="sine"; o.frequency.value=f;
+      const st=t+k*0.045;
+      g.gain.setValueAtTime(0.0001,st); g.gain.exponentialRampToValueAtTime((vol||0.12)/(k+1),st+0.02); g.gain.exponentialRampToValueAtTime(0.0001,st+0.55);
+      o.connect(g).connect(master); o.start(st); o.stop(st+0.6);
+    });
   }
   return {
     arm:arm,
     key:click,
-    tick:function(){tone(1500,1650,0.05,0.035,"sine",0)},
-    load:function(){power()},
-    power:power,
-    beep:function(){tone(980,1180,0.09,0.05,"sine",0)},
-    ok:function(){tone(880,880,0.12,0.05,"sine",0);tone(1320,1320,0.16,0.035,"sine",0.09)},
-    err:function(){tone(300,220,0.16,0.07,"sine",0)},
-    toggle:function(){on=!on;try{localStorage.setItem("rv_core_sound",on?"1":"0")}catch(e){}if(on){ac();tone(1180,1500,0.09,0.05,"sine",0)}return on},
+    tick:function(){blip(900+Math.random()*200,1500,0.07,0.07,"sine")},
+    load:function(){whoosh(0.4,0.11)},
+    beep:function(){blip(660,990,0.11,0.10,"triangle")},
+    ok:function(){chime(0.14)},
+    err:function(){blip(300,140,0.18,0.12,"sawtooth")},
+    toggle:function(){on=!on;try{localStorage.setItem("rv_core_sound",on?"1":"0")}catch(e){}if(on){ac();blip(990,1400,0.1,0.1,"triangle")}return on},
     get on(){return on},
     get armed(){return armed},
     state(){return ctx?ctx.state:"none"}
@@ -390,7 +390,7 @@ const mt=$("mt");mt.textContent=SFX.on?"الصوت: مفعّل":"الصوت: م�
 function tick(){const d=new Date();$("clock").textContent=d.toLocaleTimeString("en-GB")+" · "+d.toLocaleDateString("en-GB");}
 tick();setInterval(tick,1000);
 function typeLine(txt){const el=$("term");el.textContent="";let i=0;const iv=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i%2===0)SFX.key();if(i>=txt.length)clearInterval(iv)},28);}
-function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<div class="gate"><div class="logo" style="margin:0 auto 14px">R</div><h1 style="margin:0 0 8px;font-size:17px">'+msg+'</h1><div class="note">دخول مقيّد · للمالك فقط</div>'+(link?'<a href="./">الدخول إلى الموقع</a>':'')+'</div>';}
+function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<div class="gate"><div class="logo" style="margin:0 auto 14px">R</div><h1 style="margin:0 0 8px;font-size:17px">'+msg+'</h1><div class="note">ACCESS RESTRICTED · OWNER ONLY</div>'+(link?'<a href="./">الدخول إلى الموقع</a>':'')+'</div>';}
 (async()=>{
   const sb=supabase.createClient(SB_URL,SB_KEY);
   let s=null;try{const r=await sb.auth.getSession();s=r.data.session;}catch(e){}
@@ -399,10 +399,10 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
   else if(!s){gate("سجّل الدخول أولاً",1);return;}
   if(!window.__DEMO&&s.user.id!==OWNER){gate("غير مصرّح");return;}
   $("app").style.display="block";SFX.load();
-  if(window.__DEMO){VDATA.days=[2,5,3,7,4,6,5];VDATA.labels=["S","S","M","T","W","T","F"];VDATA.metrics=[15,3,2,1,100,2];VDATA.mlabels=["مستخدم","منشور","وظيفة","طلب","رسالة","توثيق"];VDATA.cap=[{l:"قاعدة البيانات",used:"31.2",total:500,unit:"MB",pct:6.2},{l:"التخزين",used:"5.2",total:1024,unit:"MB",pct:0.5},{l:"الإيجرس",used:"0.93",total:5,unit:"GB",pct:19}];}setTimeout(()=>SFX.beep(),450);
-  typeLine("> القناة الآمنة مفتوحة · تم التحقق من المالك · جلب الأرقام الحيّة…");
+  if(window.__DEMO){VDATA.days=[2,5,3,7,4,6,5];VDATA.labels=["S","S","M","T","W","T","F"];VDATA.metrics=[15,3,2,1,100,2];VDATA.mlabels=["USERS","POSTS","JOBS","APPS","MSGS","VERIF"];VDATA.cap=[{l:"DATABASE",used:"31.2",total:500,unit:"MB",pct:6.2},{l:"STORAGE",used:"5.2",total:1024,unit:"MB",pct:0.5},{l:"EGRESS",used:"0.93",total:5,unit:"GB",pct:19}];}setTimeout(()=>SFX.beep(),450);
+  typeLine("> secure channel established · owner verified · streaming live metrics…");
   const PANEL_MAP={profiles:"accounts",posts:"posts",jobs:"jobs",applications:"applications",messages:"messages",verification_requests:"verifications"};
-  const tables=[["messages","الرسائل"]].slice(0,0).concat([["posts","ACCOUNTS"]].slice(0,0)).concat([["posts","المنشورات"],["jobs","الوظائف"],["applications","الطلبات"],["messages","الرسائل"],["profile_views","المشاهدات"],["notifications","التنبيهات"],["verification_requests","التوثيقات"]]);
+  const tables=[["messages","MESSAGES"]].slice(0,0).concat([["posts","ACCOUNTS"]].slice(0,0)).concat([["posts","POSTS"],["jobs","JOBS"],["applications","APPLICATIONS"],["messages","MESSAGES"],["profile_views","PROFILE_VIEWS"],["notifications","NOTIFICATIONS"],["verification_requests","VERIFICATIONS"]]);
   const els={};
   tables.forEach(([t,label],i)=>{const d=document.createElement("div");d.className="card"+(PANEL_MAP[t]?" click":"");if(PANEL_MAP[t])d.dataset.panel=PANEL_MAP[t];d.style.animationDelay=(i*55)+"ms";d.innerHTML='<div class="k">'+label+(PANEL_MAP[t]?' <span style="opacity:.55">›</span>':'')+'</div><div class="v skel"></div>';$("cards").appendChild(d);els[t]=d.querySelector(".v");});
   const num=n=>new Intl.NumberFormat("en-US").format(n);
@@ -412,9 +412,9 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
     const t=ar.data.totals;
     const map={profiles:t.users,posts:t.posts,jobs:t.jobs,applications:t.applications,messages:t.messages,verification_requests:t.verified,profile_views:t.follows,notifications:t.comments};
     for(const k in map){if(els[k]&&typeof map[k]==="number"){countUp(els[k],map[k]);ok++;}}
-    window.__anTotals=t;VDATA.metrics=[t.users||0,t.posts||0,t.jobs||0,t.applications||0,t.messages||0,t.verified||0];VDATA.mlabels=["مستخدم","منشور","وظيفة","طلب","رسالة","توثيق"];
+    window.__anTotals=t;VDATA.metrics=[t.users||0,t.posts||0,t.jobs||0,t.applications||0,t.messages||0,t.verified||0];VDATA.mlabels=["USERS","POSTS","JOBS","APPS","MSGS","VERIF"];
   }}catch(e){}
-  if(window.__DEMO){VDATA.metrics=[15,3,2,1,100,2];VDATA.mlabels=["مستخدم","منشور","وظيفة","طلب","رسالة","توثيق"];const D={profiles:15,posts:3,jobs:2,applications:1,messages:100,verification_requests:2,profile_views:120,notifications:40};for(const k in D){if(els[k]){countUp(els[k],D[k]);ok++;}}}
+  if(window.__DEMO){VDATA.metrics=[15,3,2,1,100,2];VDATA.mlabels=["USERS","POSTS","JOBS","APPS","MSGS","VERIF"];const D={profiles:15,posts:3,jobs:2,applications:1,messages:100,verification_requests:2,profile_views:120,notifications:40};for(const k in D){if(els[k]){countUp(els[k],D[k]);ok++;}}}
   for(const [t] of tables){if(window.__DEMO||(els[t]&&!els[t].classList.contains("skel")))continue;try{const r=await sb.from(t).select("*",{count:"exact",head:true});if(r.error)throw r.error;countUp(els[t],r.count||0);ok++;}catch(e){els[t].parentElement.classList.add("err");els[t].classList.remove("skel");els[t].textContent="N/A";}}
   try{
     const since=new Date(Date.now()-6*864e5);
@@ -428,7 +428,7 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
   let stats=null;try{if(window.__DEMO)throw 0;const r=await sb.rpc("owner_storage_stats");if(!r.error&&r.data)stats=r.data;}catch(e){}
   const MB=1048576;
   const dbMb=stats?stats.db_bytes/MB:31, stMb=stats?stats.storage_bytes/MB:5;
-  VDATA.cap=[{l:"قاعدة البيانات",used:dbMb.toFixed(1),total:500,unit:"MB",pct:dbMb/500*100},{l:"التخزين",used:stMb.toFixed(1),total:1024,unit:"MB",pct:stMb/1024*100},{l:"EGRESS / MO",used:"0.93",total:5,unit:"GB",pct:19}];
+  VDATA.cap=[{l:"DATABASE",used:dbMb.toFixed(1),total:500,unit:"MB",pct:dbMb/500*100},{l:"STORAGE",used:stMb.toFixed(1),total:1024,unit:"MB",pct:stMb/1024*100},{l:"EGRESS / MO",used:"0.93",total:5,unit:"GB",pct:19}];
   vstart();
   const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
   function renderStore(stats,note){
@@ -444,7 +444,7 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
     bb.innerHTML=bks.map(b=>'<div class="bkrow"><span class="bn">'+esc(b.n)+'</span><span class="bt"><i style="width:'+Math.max(2,(b.mb/mx*100)).toFixed(1)+'%"></i></span><span class="bv">'+b.mb.toFixed(1)+' MB</span></div>').join("");
   }
   renderStore(stats, window.__DEMO?"عرض تجريبي للشكل فقط — الأرقام ليست حقيقية.":(stats?"أرقام حيّة من Supabase الآن. الإيجرس يُقرأ يدويًا من لوحة Supabase.":"تعذّر قراءة الأرقام الحيّة الآن؛ المعروض تقديري بتاريخ ٢٠ ديسمبر."));
-  $("term").textContent="> حيّ · "+ok+" قياس · تحديث "+new Date().toLocaleTimeString("en-GB");
+  $("term").textContent="> live · "+ok+" metrics · updated "+new Date().toLocaleTimeString("en-GB");
   async function refreshLive(){
     for(const [t] of tables){
       try{const r=await sb.from(t).select("*",{count:"exact",head:true});if(r.error)continue;
@@ -455,10 +455,10 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
     try{const r=await sb.rpc("owner_storage_stats");if(!r.error&&r.data){
       const d=r.data; renderStore(d,"أرقام حيّة من Supabase الآن. الإيجرس يُقرأ يدويًا من لوحة Supabase.");
       const db=d.db_bytes/MB, st=d.storage_bytes/MB;
-      VDATA.cap=[{l:"قاعدة البيانات",used:db.toFixed(1),total:500,unit:"MB",pct:db/500*100},{l:"التخزين",used:st.toFixed(1),total:1024,unit:"MB",pct:st/1024*100},{l:"الإيجرس",used:"0.93",total:5,unit:"GB",pct:19}];
+      VDATA.cap=[{l:"DATABASE",used:db.toFixed(1),total:500,unit:"MB",pct:db/500*100},{l:"STORAGE",used:st.toFixed(1),total:1024,unit:"MB",pct:st/1024*100},{l:"EGRESS",used:"0.93",total:5,unit:"GB",pct:19}];
     }}catch(e){}
     const s2=snd();if(s2&&s2.beep)s2.beep();document.querySelectorAll(".section.hero").forEach(x=>{x.classList.remove("pulse");void x.offsetWidth;x.classList.add("pulse")});
-    $("term").textContent="> حيّ · آخر تحديث "+new Date().toLocaleTimeString("en-GB");
+    $("term").textContent="> live · refreshed "+new Date().toLocaleTimeString("en-GB");
   }
   setInterval(refreshLive,30000);
 })();
