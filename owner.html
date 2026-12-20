@@ -97,7 +97,6 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
 .searchbox{width:100%;background:#0d1020;border:1px solid var(--line);color:var(--txt);font-family:inherit;font-size:12px;padding:9px 11px;border-radius:9px;margin-bottom:10px}
 .card.click{cursor:pointer}
 .card.click:hover{border-color:var(--a);box-shadow:0 0 22px var(--glow)}
-#sndbanner{position:fixed;bottom:16px;inset-inline-start:16px;z-index:12;display:none;background:linear-gradient(135deg,var(--a2),var(--a));color:#04060c;border:0;padding:11px 16px;border-radius:10px;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 0 24px var(--glow)}
 
 .pulse{animation:pl .9s ease}
 @keyframes pl{0%{box-shadow:0 0 0 0 var(--glow)}60%{box-shadow:0 0 30px 4px var(--glow)}100%{box-shadow:0 0 0 0 transparent}}
@@ -127,7 +126,6 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
     <div class="brand"><div class="logo">R</div><div><div class="bt">RECROVA <span style="color:var(--a)">CORE</span></div><div class="bs">لوحة المالك</div></div></div>
     <div class="tools">
       <button class="tg" id="tg">اللون: بنفسجي</button>
-      <button class="tg" id="mt">الصوت: مفعّل</button>
       <div class="pill"><span class="dot"></span><span id="clock">—</span></div>
     </div>
   </header>
@@ -160,7 +158,7 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
 /* layered synth engine */
 const SFX=(()=>{
   let ctx=null, master=null, on=true, armed=false;
-  try{on=localStorage.getItem("rv_core_sound")!=="0"}catch(e){}
+  try{localStorage.removeItem("rv_core_sound")}catch(e){} on=true;
   function ac(){
     if(!ctx){try{
       ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -171,8 +169,16 @@ const SFX=(()=>{
     }catch(e){}}
     return ctx;
   }
-  function arm(){const first=!armed;armed=true;const c=ac();if(c&&c.state!=="running")c.resume();
-    if(first&&on){setTimeout(()=>{whoosh(0.35,0.10);setTimeout(()=>chime(0.16),260)},50);}}
+  function arm(){
+    const first=!armed; armed=true; on=true;
+    const c=ac(); if(!c) return;
+    try{ if(c.state!=="running") c.resume(); }catch(e){}
+    try{
+      const b=c.createBuffer(1,1,c.sampleRate);
+      const src=c.createBufferSource(); src.buffer=b; src.connect(c.destination); src.start(0);
+    }catch(e){}
+    if(first){ try{ whoosh(0.35,0.10); setTimeout(()=>chime(0.16),260); }catch(e){} }
+  }
   function noiseBuf(dur){
     const c=ac();const n=Math.max(1,Math.floor(c.sampleRate*dur));
     const b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
@@ -232,14 +238,13 @@ const SFX=(()=>{
     state(){return ctx?ctx.state:"none"}
   };
 })();
-["pointerdown","touchstart","keydown"].forEach(function(ev){document.addEventListener(ev,function(){SFX.arm()},{passive:true})});
+["pointerdown","touchstart","touchend","click","keydown","scroll"].forEach(function(ev){document.addEventListener(ev,function(){try{SFX.arm()}catch(e){}},{passive:true})});
 window.SFX=SFX;
 
 </script>
 
   <div class="drawer" id="drw"><div class="dpanel"><div class="dhead"><h3 id="dtitle">—</h3><button class="tg" id="dclose">إغلاق ✕</button></div><div id="dbody"></div></div></div>
 </div>
-<button id="sndbanner">🔊 اضغط لتشغيل الأصوات</button>
 <script>
 /* ===== animated canvas visuals: 3 styles ===== */
 window.VDATA=window.VDATA||{days:[],labels:[],cap:[],metrics:[],mlabels:[]};var VDATA=window.VDATA;
@@ -404,7 +409,6 @@ const tg=$("tg");
 function setTheme(t){document.documentElement.dataset.theme=t;tg.textContent=t==="green"?"اللون: أخضر":"اللون: بنفسجي";try{localStorage.setItem("rv_core_theme",t)}catch(e){}}
 try{const t=localStorage.getItem("rv_core_theme");if(t)setTheme(t)}catch(e){}
 tg.onclick=()=>{setTheme(document.documentElement.dataset.theme==="green"?"purple":"green");SFX.key();};
-const mt=$("mt");mt.textContent=SFX.on?"الصوت: مفعّل":"الصوت: مكتوم";mt.onclick=()=>{const v=SFX.toggle();mt.textContent=v?"الصوت: مفعّل":"الصوت: مكتوم";};
 function tick(){const d=new Date();$("clock").textContent=d.toLocaleTimeString("en-GB")+" · "+d.toLocaleDateString("en-GB");}
 tick();setInterval(tick,1000);
 function typeLine(txt){const el=$("term");el.textContent="";let i=0;const iv=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i%2===0)SFX.key();if(i>=txt.length)clearInterval(iv)},28);}
@@ -650,16 +654,6 @@ document.addEventListener("click",async function(e){
   }catch(err){errbeep();alert(String(err));}
 });
 
-/* sound: visible prompt until armed */
-function paintBanner(){
-  const s=snd(); const el=$("sndbanner");
-  if(!s||!el)return;
-  el.style.display = s.armed===false ? "block" : "none";
-  el.textContent = "🔊 اضغط لتشغيل الأصوات";
-}
-setTimeout(paintBanner,800);
-document.addEventListener("pointerdown",function(){setTimeout(paintBanner,300)},{passive:true});
-const sb=$("sndbanner"); if(sb) sb.addEventListener("click",function(){const s=snd();if(s){s.arm();}paintBanner();okbeep();});
 })();
 </script>
 
