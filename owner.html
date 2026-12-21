@@ -171,7 +171,7 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
   </header>
   <div id="gate" style="display:none"></div>
   <div id="app" style="display:none">
-    <h1>RECROVA <b>CORE</b></h1>
+    
     <div class="term" id="term">&gt; initializing secure channel…</div>
     <div class="section hero">
       <div class="dhead" style="margin-bottom:6px"><h2 style="margin:0">&gt; LIVE_VISUALS</h2>
@@ -538,7 +538,7 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
   if(!window.__DEMO&&(!s.user||s.user.id!==OWNER)){notOwnerBox();return;}
 $("app").style.display="block";SFX.load();
   if(window.__DEMO){VDATA.days=[2,5,3,7,4,6,5];VDATA.labels=["S","S","M","T","W","T","F"];VDATA.metrics=[15,3,2,1,100,2];VDATA.mlabels=["USERS","POSTS","JOBS","APPS","MSGS","VERIF"];VDATA.cap=[{l:"DATABASE",used:"31.2",total:500,unit:"MB",pct:6.2},{l:"STORAGE",used:"5.2",total:1024,unit:"MB",pct:0.5},{l:"EGRESS",used:"0.93",total:5,unit:"GB",pct:19}];}setTimeout(()=>SFX.beep(),450);
-  typeLine("> secure channel established · owner verified · streaming live metrics…");
+  typeLine("> owner verified · live");
   const PANEL_MAP={profiles:"accounts",posts:"posts",jobs:"jobs",applications:"applications",messages:"messages",verification_requests:"verifications"};
   const tables=[["messages","MESSAGES"]].slice(0,0).concat([["posts","ACCOUNTS"]].slice(0,0)).concat([["posts","POSTS"],["jobs","JOBS"],["applications","APPLICATIONS"],["messages","MESSAGES"],["profile_views","PROFILE_VIEWS"],["notifications","NOTIFICATIONS"],["verification_requests","VERIFICATIONS"]]);
   const els={};
