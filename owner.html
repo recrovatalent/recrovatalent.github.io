@@ -496,12 +496,47 @@ function typeLine(txt){const el=$("term");el.textContent="";let i=0;const iv=set
 function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<div class="gate"><div class="logo" style="margin:0 auto 14px">R</div><h1 style="margin:0 0 8px;font-size:17px">'+msg+'</h1><div class="note">ACCESS RESTRICTED · OWNER ONLY</div>'+(link?'<a href="./">الدخول إلى الموقع</a>':'')+'</div>';}
 (async()=>{
   const sb=supabase.createClient(SB_URL,SB_KEY);
-  let s=null;try{const r=await sb.auth.getSession();s=r.data.session;}catch(e){}
+    let s=null;try{const r=await sb.auth.getSession();s=r.data.session;}catch(e){}
+  if(!s){try{const rr=await sb.auth.refreshSession();s=(rr&&rr.data&&rr.data.session)||null;}catch(e){}}
   const DEMO=/[?&]demo=1/.test(location.search);
+  function gateBox(html){const g=$("gate");g.style.display="block";g.innerHTML='<div class="gate">'+html+'</div>';}
+  function loginBox(msg){
+    gateBox('<div class="logo" style="margin:0 auto 14px">R</div>'+
+      '<h1 style="margin:0 0 6px;font-size:17px">'+msg+'</h1>'+
+      '<div class="note" style="margin:0 0 14px">الصفحة دي للمالك بس. سجّل الدخول بحساب المالك.</div>'+
+      '<input id="ogem" type="email" autocomplete="username" placeholder="البريد الإلكتروني" style="width:100%;margin:6px 0;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-family:inherit;font-size:13px">'+
+      '<input id="ogpw" type="password" autocomplete="current-password" placeholder="كلمة المرور" style="width:100%;margin:6px 0;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-family:inherit;font-size:13px">'+
+      '<button id="ogbtn" class="tg" style="width:100%;margin-top:8px;font-weight:800;padding:11px;border-radius:9px">دخول</button>'+
+      '<div id="ogmsg" class="note" style="margin-top:10px;min-height:16px"></div>'+
+      '<a href="/" style="display:inline-block;margin-top:10px">رجوع للموقع</a>');
+    const btn=$("ogbtn"), em=$("ogem"), pw=$("ogpw"), msgEl=$("ogmsg");
+    const go=async function(){
+      const e=(em.value||"").trim(), p=pw.value||"";
+      if(!e||!p){msgEl.textContent="اكتب البريد وكلمة المرور.";return;}
+      btn.disabled=true; msgEl.textContent="جاري الدخول…";
+      try{
+        const r=await sb.auth.signInWithPassword({email:e,password:p});
+        if(r.error){msgEl.textContent="البريد أو كلمة المرور غير صحيحة.";btn.disabled=false;return;}
+        const u=r.data&&r.data.user;
+        if(!u||u.id!==OWNER){msgEl.textContent="الحساب ده مش حساب المالك.";try{await sb.auth.signOut();}catch(_){}btn.disabled=false;return;}
+        msgEl.textContent="تم الدخول…"; location.reload();
+      }catch(err){msgEl.textContent="تعذّر الدخول، جرّب تاني.";btn.disabled=false;}
+    };
+    btn.onclick=go;
+    pw.addEventListener("keydown",function(ev){if(ev.key==="Enter")go();});
+  }
+  function notOwnerBox(){
+    gateBox('<div class="logo" style="margin:0 auto 14px">R</div>'+
+      '<h1 style="margin:0 0 6px;font-size:17px">الصفحة دي للمالك بس</h1>'+
+      '<div class="note" style="margin:0 0 14px">الحساب اللي مسجّل دخوله مش حساب المالك.</div>'+
+      '<button id="ogout" class="tg" style="width:100%;font-weight:800;padding:11px;border-radius:9px">تسجيل الدخول بحساب تاني</button>'+
+      '<a href="/" style="display:inline-block;margin-top:12px">رجوع للموقع</a>');
+    $("ogout").onclick=async function(){try{await sb.auth.signOut();}catch(_){}location.reload();};
+  }
   if(!s&&DEMO){window.__DEMO=true;}
-  else if(!s){gate("سجّل الدخول أولاً",1);return;}
-  if(!window.__DEMO&&s.user.id!==OWNER){gate("غير مصرّح");return;}
-  $("app").style.display="block";SFX.load();
+  else if(!s){loginBox("تسجيل الدخول للمالك");return;}
+  if(!window.__DEMO&&(!s.user||s.user.id!==OWNER)){notOwnerBox();return;}
+$("app").style.display="block";SFX.load();
   if(window.__DEMO){VDATA.days=[2,5,3,7,4,6,5];VDATA.labels=["S","S","M","T","W","T","F"];VDATA.metrics=[15,3,2,1,100,2];VDATA.mlabels=["USERS","POSTS","JOBS","APPS","MSGS","VERIF"];VDATA.cap=[{l:"DATABASE",used:"31.2",total:500,unit:"MB",pct:6.2},{l:"STORAGE",used:"5.2",total:1024,unit:"MB",pct:0.5},{l:"EGRESS",used:"0.93",total:5,unit:"GB",pct:19}];}setTimeout(()=>SFX.beep(),450);
   typeLine("> secure channel established · owner verified · streaming live metrics…");
   const PANEL_MAP={profiles:"accounts",posts:"posts",jobs:"jobs",applications:"applications",messages:"messages",verification_requests:"verifications"};
