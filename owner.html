@@ -397,13 +397,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
     var w=VW-padX*2, h=bottom-top;
     var max=Math.max.apply(null,d.concat([1]));
     var pts=d.map(function(v,i){ return {x:padX+(n===1?w/2:w*i/(n-1)), y:bottom-(v/max)*h*0.9}; });
-    var loop=(VPHASE%7)/7;
-    var sweep=loop<0.62?ease(loop/0.62):1;
-    var prog=Math.min(1,ease(p))*0.4+0.6*sweep;
-    var fp=Math.max(0,(pts.length-1)*prog);
-    var cut=Math.floor(fp), frac=fp-cut;
-    var path=pts.slice(0,Math.min(pts.length,cut+1));
-    if(cut<pts.length-1&&frac>0.002){var A=pts[cut],B=pts[cut+1];path.push({x:A.x+(B.x-A.x)*frac,y:A.y+(B.y-A.y)*frac});}
+    var path=pts.slice(0);
     if(path.length<2)path.push({x:pts[0].x+0.1,y:pts[0].y});
     ctx.save();
     var g=ctx.createLinearGradient(0,top,0,bottom); g.addColorStop(0,glow()); g.addColorStop(1,"rgba(0,0,0,0)");
