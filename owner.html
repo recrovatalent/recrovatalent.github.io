@@ -487,7 +487,7 @@ const SB_KEY="sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD";
 const OWNER="95ab8503-f329-4731-ade5-73e034d6b6a0";
 const $=id=>document.getElementById(id);
 const tg={textContent:"",onclick:null};
-function setTheme(t){document.documentElement.dataset.theme=t;tg.textContent=t==="green"?"اللون: أخضر":"اللون: بنفسجي";try{localStorage.setItem("rv_core_theme",t)}catch(e){}}
+function setTheme(t){document.documentElement.dataset.theme=t;tg.textContent=t==="green"?"GREEN":"VIOLET";try{localStorage.setItem("rv_core_theme",t)}catch(e){}}
 try{const t=localStorage.getItem("rv_core_theme");if(t)setTheme(t)}catch(e){}
 tg.onclick=()=>{setTheme(document.documentElement.dataset.theme==="green"?"purple":"green");SFX.key();};
 function tick(){const d=new Date();$("clock").textContent=d.toLocaleTimeString("en-GB")+" · "+d.toLocaleDateString("en-GB");}
@@ -585,14 +585,14 @@ $("app").style.display="block";SFX.load();
       +r2("Suspended accounts",d&&d.suspended)
       +r2("Open reports",d&&d.open_reports)
       +r2("Pending verifications",d&&d.pending_verifications)
-      +'<div class="snote">Failed sign-ins: غير متاح — بياناتها موجودة فقط في لوحة Supabase (Logs)</div>';
+      +'<div class="snote">Failed sign-ins: see Supabase logs</div>';
   }
   const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
   function renderStore(stats,note){
     const cn=$("capnote"), bb=$("bkbar"); if(!cn) return;
     const dbMb=stats?stats.db_bytes/MB:31.2, stMb=stats?stats.storage_bytes/MB:5.2;
-    cn.innerHTML='<div class="srow"><span>قاعدة البيانات</span><b dir="ltr">'+dbMb.toFixed(1)+' / 500 MB</b></div>'
-      +'<div class="srow"><span>التخزين</span><b dir="ltr">'+stMb.toFixed(1)+' / 1024 MB</b></div>'
+    cn.innerHTML='<div class="srow"><span>DATABASE</span><b dir="ltr">'+dbMb.toFixed(1)+' / 500 MB</b></div>'
+      +'<div class="srow"><span>STORAGE</span><b dir="ltr">'+stMb.toFixed(1)+' / 1024 MB</b></div>'
       +'<div class="srow"><span>EGRESS THIS MONTH</span><b dir="ltr">0.93 / 5 GB</b></div>'
       +'<div class="snote">'+note+'</div>';
     const bks=(stats&&stats.buckets&&stats.buckets.length)?stats.buckets.map(b=>({n:b.name,mb:(b.bytes||0)/MB})):(window.__DEMO?[{n:"recrova-messages",mb:2.6},{n:"recrova-images",mb:2.0},{n:"recrova-cvs",mb:0.7},{n:"id-verification",mb:0.1}]:[]);
@@ -600,7 +600,7 @@ $("app").style.display="block";SFX.load();
     const mx=Math.max.apply(null,bks.map(b=>b.mb).concat([0.01]));
     bb.innerHTML=bks.map(b=>'<div class="bkrow"><span class="bn">'+esc(b.n)+'</span><span class="bt"><i style="width:'+Math.max(2,(b.mb/mx*100)).toFixed(1)+'%"></i></span><span class="bv">'+b.mb.toFixed(1)+' MB</span></div>').join("");
   }
-  renderStore(stats, window.__DEMO?"عرض تجريبي للشكل فقط — الأرقام ليست حقيقية.":(stats?"":"تعذّر قراءة الأرقام الحيّة الآن؛ المعروض تقديري بتاريخ ٢٠ ديسمبر."));
+  renderStore(stats, window.__DEMO?"Demo preview - figures are illustrative.":(stats?"":"Live figures unavailable."));
   renderSec(window.__DEMO?{new_24h:1,new_7d:4,suspended:0,open_reports:1,pending_verifications:2}:null);
   try{if(!window.__DEMO){const sr=await sb.rpc("owner_security_stats");if(!sr.error&&sr.data)renderSec(sr.data);}}catch(e){console.warn("sec",e);}
   $("term").textContent="> live · "+ok+" metrics · updated "+new Date().toLocaleTimeString("en-GB");
@@ -660,31 +660,31 @@ function allowed(){return ME&&ME.id===OWNER;}
 async function panelAccounts(q){
   await ready();
   const r=await SB.rpc("admin_search_accounts",{q:(q||"")});
-  if(r.error){console.warn("accounts",r.error);return drawer(true,"ACCOUNTS",'<div class="m">تعذّر تحميل قائمة الحسابات الآن. جرّب البحث بالاسم.</div>'+searchBox(q));}
+  if(r.error){console.warn("accounts",r.error);return drawer(true,"ACCOUNTS",'<div class="m">Accounts list unavailable. Search by name.</div>'+searchBox(q));}
   const rows=r.data||[];
   drawer(true,"ACCOUNTS · "+rows.length,searchBox(q)+(rows.map(p=>row(esc(p.name||"—")+(p.verified?" ✔":"")+(p.suspended?" ⛔":""),
-      esc(p.headline||"")+" · "+(p.kind==="company"?"شركة":"شخص")+" · "+fmt(p.created_at),
-      btn("تفاصيل","acc",p.id))).join("")||"<div class='m'>لا نتائج — اكتب اسم للبحث.</div>"));
+      esc(p.headline||"")+" · "+(p.kind==="company"?"COMPANY":"PERSON")+" · "+fmt(p.created_at),
+      btn("DETAILS","acc",p.id))).join("")||"<div class='m'>No results.</div>"));
   const qi=$("qacc"); if(qi){qi.addEventListener("keydown",e=>{if(e.key==="Enter")panelAccounts(qi.value.trim())});}
 }
-function searchBox(q){return '<input class="searchbox" id="qacc" placeholder="ابحث بالاسم…" value="'+esc(q||"")+'">';}
+function searchBox(q){return '<input class="searchbox" id="qacc" placeholder="Search by name…" value="'+esc(q||"")+'">';}
 function friendly(err,what){
   console.warn("[core] "+what, err);
   const m=(err&&(err.message||err.error_description))||"";
-  if(/permission denied|not_allowed|row-level/i.test(m)) return "غير مسموح بقراءة هذه البيانات من هنا.";
-  if(/timeout|timed out/i.test(m)) return "الطلب استغرق وقتاً طويلاً. جرّب تاني.";
-  return "تعذّر تحميل البيانات الآن.";
+  if(/permission denied|not_allowed|row-level/i.test(m)) return "Not permitted to read this data here.";
+  if(/timeout|timed out/i.test(m)) return "Request timed out. Try again.";
+  return "Could not load data.";
 }
 async function panelAccount(id){
   await ready();
   const r=await SB.rpc("admin_account_review",{p_id:id});
   if(r.error){console.warn("review",r.error);return drawer(true,"ACCOUNT",'<div class="m">'+friendly(r.error,"review")+"</div>");}
   const d=r.data||{},p=d.profile||{},c=d.counts||{};
-  let h=row(esc(p.name||"—"),esc(p.headline||"")+" · "+(p.kind==="company"?"شركة":"شخص")+" · انضم "+fmt(p.created_at)+"<br>منشورات "+(c.posts||0)+" · وظائف "+(c.jobs||0)+" · تقديمات "+(c.applications||0)+" · بلاغات "+(c.reports||0),
-    btn(p.verified?"إلغاء التوثيق":"توثيق","verify",id)+btn(p.suspended?"رفع الإيقاف":"إيقاف الحساب","suspend",id,{danger:true}));
-  h+='<div class="rowi"><b>تحذير</b><div class="acts"><input class="searchbox" id="wtext" placeholder="نص التحذير" style="margin:0"><button data-act="warn" data-id="'+esc(id)+'">إرسال</button></div></div>';
-  (d.posts||[]).slice(0,10).forEach(x=>{h+=row(esc((x.body||"(بدون نص)").slice(0,120)),fmt(x.created_at),btn("إزالة المنشور","delpost",x.id,{danger:true}))});
-  (d.reports||[]).slice(0,10).forEach(x=>{h+=row("بلاغ: "+esc(x.reason||""),esc(x.item_type||"")+" · "+fmt(x.created_at)+" · "+esc(x.status||""),"")});
+  let h=row(esc(p.name||"—"),esc(p.headline||"")+" · "+(p.kind==="company"?"COMPANY":"PERSON")+" · joined "+fmt(p.created_at)+"<br>posts "+(c.posts||0)+" · "+(c.jobs||0)+" · "+(c.applications||0)+" · "+(c.reports||0),
+    btn(p.verified?"UNVERIFY":"VERIFY","verify",id)+btn(p.suspended?"UNSUSPEND":"SUSPEND","suspend",id,{danger:true}));
+  h+='<div class="rowi"><b>WARN</b><div class="acts"><input class="searchbox" id="wtext" placeholder="Warning text" style="margin:0"><button data-act="warn" data-id="'+esc(id)+'"></button></div></div>';
+  (d.posts||[]).slice(0,10).forEach(x=>{h+=row(esc((x.body||"(no text)").slice(0,120)),fmt(x.created_at),btn("REMOVE POST","delpost",x.id,{danger:true}))});
+  (d.reports||[]).slice(0,10).forEach(x=>{h+=row("REPORT: "+esc(x.reason||""),esc(x.item_type||"")+" · "+fmt(x.created_at)+" · "+esc(x.status||""),"")});
   drawer(true,"ACCOUNT",h);
 }
 
@@ -700,7 +700,7 @@ async function panelPosts(){
   const r=await ownerList("posts");
   if(r.err) return drawer(true,"POSTS",'<div class="m">'+friendly(r.err,"posts")+"</div>");
   const rows=r.rows;
-  drawer(true,"POSTS · "+rows.length,rows.map(x=>row(esc((x.body||"(صورة فقط)").slice(0,140)),esc(x.author_name||"")+" · "+fmt(x.created_at)+(x.image_path?" · 🖼":""),btn("إزالة","delpost",x.id,{danger:true}))).join("")||"<div class='m'>لا يوجد.</div>");
+  drawer(true,"POSTS · "+rows.length,rows.map(x=>row(esc((x.body||"(image only)").slice(0,140)),esc(x.author_name||"")+" · "+fmt(x.created_at)+(x.image_path?" · 🖼":""),btn("","delpost",x.id,{danger:true}))).join("")||"<div class='m'>None.</div>");
 }
 
 async function panelJobs(){
@@ -708,7 +708,7 @@ async function panelJobs(){
   const r=await ownerList("jobs");
   if(r.err) return drawer(true,"JOBS",'<div class="m">'+friendly(r.err,"jobs")+"</div>");
   const rows=r.rows;
-  drawer(true,"JOBS · "+rows.length,rows.map(x=>row(esc(x.title||"—"),esc(x.location||"")+" · "+fmt(x.created_at)+(x.closed?" · مغلقة":""),btn("إزالة","deljob",x.id,{danger:true}))).join("")||"<div class='m'>لا يوجد.</div>");
+  drawer(true,"JOBS · "+rows.length,rows.map(x=>row(esc(x.title||"—"),esc(x.location||"")+" · "+fmt(x.created_at)+(x.closed?" · CLOSED":""),btn("REMOVE","deljob",x.id,{danger:true}))).join("")||"<div class='m'>None.</div>");
 }
 
 async function panelApplications(){
@@ -716,7 +716,7 @@ async function panelApplications(){
   const r=await ownerList("applications");
   if(r.err) return drawer(true,"APPLICATIONS",'<div class="m">'+friendly(r.err,"applications")+"</div>");
   const rows=r.rows;
-  drawer(true,"APPLICATIONS · "+rows.length,rows.map(x=>row(esc(x.job_title||"طلب"),esc(x.applicant_name||"")+" · "+esc(x.status||"")+" · "+fmt(x.created_at),"")).join("")||"<div class='m'>لا يوجد.</div>");
+  drawer(true,"APPLICATIONS · "+rows.length,rows.map(x=>row(esc(x.job_title||"APPLICATION"),esc(x.applicant_name||"")+" · "+esc(x.status||"")+" · "+fmt(x.created_at),"")).join("")||"<div class='m'>None.</div>");
 }
 
 async function panelVerifications(){
@@ -724,8 +724,8 @@ async function panelVerifications(){
   const r=await ownerList("verifications");
   if(r.err) return drawer(true,"VERIFICATIONS",'<div class="m">'+friendly(r.err,"verifications")+"</div>");
   const rows=r.rows;
-  drawer(true,"VERIFICATIONS · "+rows.length,rows.map(x=>row(esc(x.full_name||"طلب توثيق"),(x.has_front?"صورة أمام":"بدون صورة")+" · "+fmt(x.created_at)+" · "+esc(x.status||""),
-    btn("توثيق الحساب","verify",x.user_id)+btn("إلغاء","unverify",x.user_id))).join("")||"<div class='m'>لا يوجد.</div>");
+  drawer(true,"VERIFICATIONS · "+rows.length,rows.map(x=>row(esc(x.full_name||"VERIFICATION"),(x.has_front?"front image":"no image")+" · "+fmt(x.created_at)+" · "+esc(x.status||""),
+    btn("VERIFY","verify",x.user_id)+btn("CANCEL","unverify",x.user_id))).join("")||"<div class='m'>None.</div>");
 }
 
 async function panelReports(){
@@ -733,8 +733,8 @@ async function panelReports(){
   const r=await ownerList("reports");
   if(r.err) return drawer(true,"REPORTS",'<div class="m">'+friendly(r.err,"reports")+"</div>");
   const rows=r.rows;
-  drawer(true,"REPORTS · "+rows.length,rows.map(x=>row("بلاغ: "+esc(x.reason||""),esc(x.job_title||"")+" · "+fmt(x.created_at)+" · "+(x.reviewed_at?"Reviewed":"مفتوح"),
-    btn("إزالة المحتوى","delreported",x.id,{danger:true}))).join("")||"<div class='m'>لا يوجد.</div>");
+  drawer(true,"REPORTS · "+rows.length,rows.map(x=>row("REPORT: "+esc(x.reason||""),esc(x.job_title||"")+" · "+fmt(x.created_at)+" · "+(x.reviewed_at?"Reviewed":"OPEN"),
+    btn("REMOVE CONTENT","delreported",x.id,{danger:true}))).join("")||"<div class='m'>None.</div>");
 }
 
 function panelMessages(){
@@ -758,15 +758,15 @@ document.addEventListener("click",async function(e){
   try{
     let r=null;
     if(act==="acc"){return panelAccount(id);}
-    if(act==="verify"){if(!confirm("توثيق هذا الحساب؟"))return;r=await SB.rpc("set_verification",{target:id,v:true});}
-    if(act==="unverify"){if(!confirm("إلغاء التوثيق؟"))return;r=await SB.rpc("set_verification",{target:id,v:false});}
-    if(act==="suspend"){if(!confirm("إيقاف الحساب؟"))return;r=await SB.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"من OWNER CONSOLE"});}
-    if(act==="warn"){const t=($("wtext")&&$("wtext").value||"").trim();if(t.length<2){alert("اكتب نص التحذير");return;}r=await SB.rpc("admin_warn",{p_id:id,p_body:t});}
-    if(act==="delpost"){if(!confirm("إزالة المنشور نهائياً؟"))return;r=await SB.rpc("admin_remove_item",{p_type:"post",p_id:String(id)});}
-    if(act==="deljob"){if(!confirm("إزالة الوظيفة نهائياً؟"))return;r=await SB.rpc("admin_remove_item",{p_type:"job",p_id:String(id)});}
-    if(act==="delreported"){if(!confirm("إزالة المحتوى المبلّغ عنه؟"))return;r=await SB.rpc("admin_remove_reported",{rid:id});}
-    if(r&&r.error){errbeep();alert("خطأ: "+r.error.message);}
-    else{okbeep();b.textContent="تم ✓";b.disabled=true;}
+    if(act==="verify"){if(!confirm("Verify this account?"))return;r=await SB.rpc("set_verification",{target:id,v:true});}
+    if(act==="unverify"){if(!confirm("Remove verification?"))return;r=await SB.rpc("set_verification",{target:id,v:false});}
+    if(act==="suspend"){if(!confirm("Suspend this account?"))return;r=await SB.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"owner console"});}
+    if(act==="warn"){const t=($("wtext")&&$("wtext").value||"").trim();if(t.length<2){alert("Enter warning text");return;}r=await SB.rpc("admin_warn",{p_id:id,p_body:t});}
+    if(act==="delpost"){if(!confirm("Delete this post?"))return;r=await SB.rpc("admin_remove_item",{p_type:"post",p_id:String(id)});}
+    if(act==="deljob"){if(!confirm("Delete this job?"))return;r=await SB.rpc("admin_remove_item",{p_type:"job",p_id:String(id)});}
+    if(act==="delreported"){if(!confirm("Delete reported content?"))return;r=await SB.rpc("admin_remove_reported",{rid:id});}
+    if(r&&r.error){errbeep();alert("Error: "+r.error.message);}
+    else{okbeep();b.textContent="DONE ✓";b.disabled=true;}
   }catch(err){errbeep();alert(String(err));}
 });
 
