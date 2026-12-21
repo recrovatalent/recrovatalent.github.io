@@ -120,6 +120,12 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
     .pill{border:1px solid var(--a);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.3px;transition:all .3s}
   </style>
 <style id="rvmotion">
+.pbar i{position:relative;overflow:hidden}
+.pbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 22%,rgba(255,255,255,.55) 50%,transparent 78%);opacity:.16;transform:translateX(-120%);animation:pshine 3.4s ease-in-out infinite alternate;will-change:transform;pointer-events:none}
+.pbar:nth-child(2) i::after{animation-delay:.22s}.pbar:nth-child(3) i::after{animation-delay:.44s}.pbar:nth-child(4) i::after{animation-delay:.66s}.pbar:nth-child(5) i::after{animation-delay:.88s}.pbar:nth-child(6) i::after{animation-delay:1.1s}.pbar:nth-child(7) i::after{animation-delay:1.32s}
+@keyframes pshine{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+@media (prefers-reduced-motion: reduce){.pbar i::after{animation:none;opacity:0}}
+
 #alarmbar{position:fixed;inset:0 0 auto 0;z-index:9999;display:none;background:linear-gradient(90deg,rgba(120,10,20,.96),rgba(70,6,12,.96));border-bottom:1px solid #ff4d5e;box-shadow:0 0 30px rgba(255,77,94,.5)}
 #alarmbar.on{display:block;animation:abpulse 1.6s ease-in-out infinite}
 #alarmbar.test{background:linear-gradient(90deg,rgba(90,60,10,.96),rgba(60,40,6,.96));border-bottom-color:#ffb020;box-shadow:0 0 24px rgba(255,176,32,.4)}
@@ -196,7 +202,7 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
   <header>
     <div class="brand"><div class="logo">R</div><div><div class="bt">RECROVA <span style="color:var(--a)">CORE</span></div><div class="bs">OWNER CONSOLE</div></div></div>
     <div class="tools">
-      
+      <button class="tg" id="olo" style="margin-inline-end:8px">LOG OUT</button>
       <div class="pill"><span class="dot"></span><span id="clock">—</span></div>
     </div>
   </header>
@@ -1039,6 +1045,24 @@ document.addEventListener("click",async function(e){
   if(alerts.length&&!bar.classList.contains('on'))show(alerts.join(' · '),false);
  }
  setTimeout(tick,4000);setInterval(tick,60000);
+})();
+</script>
+
+<script id="rvlogout">
+(function(){
+ var b=document.getElementById('olo');if(!b)return;
+ b.addEventListener('click',async function(){
+   b.disabled=true;b.textContent="SIGNING OUT…";
+   try{
+     var c=supabase.createClient("https://wfznzvctfxddafsiycwv.supabase.co","sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD");
+     await c.auth.signOut({scope:'local'});
+   }catch(e){}
+   try{
+     for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&(k.indexOf('sb-')===0||k.indexOf('-auth-token')>-1))localStorage.removeItem(k);}
+     sessionStorage.clear();
+   }catch(e){}
+   location.replace("owner.html?out="+Date.now());
+ });
 })();
 </script>
 </body>
