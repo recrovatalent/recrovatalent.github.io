@@ -120,6 +120,7 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
     .pill{border:1px solid var(--a);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.3px;transition:all .3s}
   </style>
 <style id="rvmotion">
+html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:border-box}canvas{display:block;max-width:100%}#app,header,.section,.card,.pcard{max-width:100%}
 .prot{margin-top:14px}.pwrap{display:grid;grid-template-columns:150px 1fr;gap:10px}@media(max-width:560px){.pwrap{grid-template-columns:1fr}}
 .pcard{border:1px solid var(--line);border-radius:10px;padding:12px;background:rgba(10,12,24,.55)}
 .pscore{font-size:38px;font-weight:800;line-height:1;color:var(--a);text-shadow:0 0 18px var(--glow);font-family:ui-monospace,Menlo,monospace}
@@ -130,10 +131,10 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
 .pchk .lb{color:var(--fg)}.pchk .ds{color:var(--mut);font-size:11px;display:block;margin-top:2px;line-height:1.6}
 .pcharts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}@media(max-width:560px){.pcharts{grid-template-columns:1fr}}
 .pct{font-size:10.5px;letter-spacing:1.3px;color:var(--a);font-weight:700;margin-bottom:8px}
-.bars{display:flex;align-items:stretch;gap:6px;height:74px}
-.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-height:0}
-.bar i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--a),rgba(139,92,246,.25));box-shadow:0 0 12px var(--glow);height:0;transition:height 1.1s cubic-bezier(.2,.8,.2,1)}
-.bar span{font-size:9.5px;color:var(--mut);font-family:ui-monospace,Menlo,monospace}
+.pbars{display:flex;align-items:stretch;gap:6px;height:74px}
+.pbar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-height:0}
+.pbar i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--a),rgba(139,92,246,.25));box-shadow:0 0 12px var(--glow);height:0;transition:height 1.1s cubic-bezier(.2,.8,.2,1)}
+.pbar span{font-size:9.5px;color:var(--mut);font-family:ui-monospace,Menlo,monospace}
 .pcard.dim{opacity:.75}.alerts{margin-top:10px}
 .al{display:flex;gap:8px;align-items:baseline;font-size:12px;padding:4px 0}.al b{font-family:ui-monospace,Menlo,monospace}
 .al.warn b{color:#ffb020}.al.bad b{color:#ff4d5e}.al.quiet{color:var(--mut)}
@@ -212,8 +213,8 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
       <div class="dhead" style="margin-bottom:8px"><h2 style="margin:0">&gt; PROTECTION</h2><span class="pill" id="protpill">checking…</span></div>
       <div class="pwrap"><div class="pcard"><div class="pscore" id="pscore">—</div><div class="plab">protection score</div><div class="snote" id="psub">running checks…</div></div><div class="pcard" id="pchecks"></div></div>
       <div class="pcharts">
-        <div class="pcard"><div class="pct">REPORTS · LAST 7 DAYS</div><div class="bars" id="barReports"></div><div class="snote">Each bar is one day. A report is someone flagging a post, a job or an account. You clear them from REPORTS.</div></div>
-        <div class="pcard"><div class="pct">ACCOUNTS · STATE</div><div class="bars" id="barStates"></div><div class="snote">Verified accounts against suspended ones, out of all accounts on the site.</div></div>
+        <div class="pcard"><div class="pct">REPORTS · LAST 7 DAYS</div><div class="pbars" id="barReports"></div><div class="snote">Each bar is one day. A report is someone flagging a post, a job or an account. You clear them from REPORTS.</div></div>
+        <div class="pcard"><div class="pct">ACCOUNTS · STATE</div><div class="pbars" id="barStates"></div><div class="snote">Verified accounts against suspended ones, out of all accounts on the site.</div></div>
         <div class="pcard dim"><div class="pct">FAILED SIGN-INS</div><div class="snote">Not covered. Supabase keeps sign-in logs on a paid plan and this project records none, so I will not score it.</div></div>
         <div class="pcard dim"><div class="pct">DENIED REQUESTS</div><div class="snote">Not covered. The database does not report a count of blocked or refused requests to us.</div></div>
       </div>
@@ -426,7 +427,8 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
   function drawRadar(p){
     var a=accent(), m=VDATA.metrics, n=m.length;
     if(!n){ label("No data yet",VW/2,VH/2,13,"#7f88ad"); return; }
-    var cx=VW/2, cy=VH*0.46, R=Math.min(VW*0.36,VH*0.40);
+    var PADX=52, PADT=44, PADB=40;
+    var cx=VW/2, cy=VH/2, R=Math.max(34,Math.min(cx-PADX,cy-PADT,VW-cx-PADX,VH-cy-PADB));
     ctx.save(); ctx.strokeStyle="rgba(255,255,255,.10)"; ctx.lineWidth=1;
     for(var ring=1;ring<=4;ring++){
       ctx.beginPath();
@@ -469,8 +471,8 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       ctx.save(); ctx.beginPath(); ctx.arc(vt.x,vt.y,3.6+1.2*blip,0,7);
       ctx.fillStyle="#fff"; ctx.globalAlpha=.55+.35*blip; ctx.shadowColor=glow(); ctx.shadowBlur=14+10*blip; ctx.fill();
       ctx.globalAlpha=1; ctx.restore();
-      var lx=cx+Math.cos(vt.ang)*(R+24), ly=cy+Math.sin(vt.ang)*(R+24);
-      lx=Math.max(30,Math.min(VW-30,lx)); ly=Math.max(12,Math.min(VH-14,ly));
+      var lx=cx+Math.cos(vt.ang)*(R+20), ly=cy+Math.sin(vt.ang)*(R+20);
+      lx=Math.max(26,Math.min(VW-26,lx)); ly=Math.max(16,Math.min(VH-16,ly));
       var nm=(VDATA.mlabels[i]||"").toUpperCase();
       label(nm,lx,ly-7,9.5,"#8b93b8");
       label(String(vt.val),lx,ly+7,11,a);
@@ -896,7 +898,7 @@ document.addEventListener("click",async function(e){
  const URL="https://wfznzvctfxddafsiycwv.supabase.co",KEY="sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD",OWNER="95ab8503-f329-4731-ade5-73e034d6b6a0";
  const DEMO=/[?&]demo=1/.test(location.search);
  const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- function bars(el,items){if(!el)return;const mx=Math.max.apply(null,items.map(x=>x.v).concat([1]));el.innerHTML=items.map(x=>'<div class="bar"><span>'+esc(x.v)+'</span><i data-h="'+Math.max(2,Math.round(x.v/mx*100))+'"></i><span>'+esc(x.l)+'</span></div>').join("");setTimeout(function(){el.querySelectorAll("i").forEach(function(b){b.style.height=b.dataset.h+"%";});},60);}
+ function bars(el,items){if(!el)return;const mx=Math.max.apply(null,items.map(x=>x.v).concat([1]));el.innerHTML=items.map(x=>'<div class="pbar"><span>'+esc(x.v)+'</span><i data-h="'+Math.max(2,Math.round(x.v/mx*100))+'"></i><span>'+esc(x.l)+'</span></div>').join("");setTimeout(function(){el.querySelectorAll("i").forEach(function(b){b.style.height=b.dataset.h+"%";});},60);}
  function chk(list){const el=$("pchecks");if(!el)return;el.innerHTML=list.map(function(c){
    const m=c.st==="ok"?"✓":(c.st==="bad"?"✕":"–");
    return '<div class="pchk '+c.st+'"><span class="st">'+m+'</span><span><span class="lb">'+esc(c.l)+'</span><span class="ds">'+esc(c.d)+'</span></span></div>';
