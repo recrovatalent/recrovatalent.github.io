@@ -399,7 +399,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
     var pts=d.map(function(v,i){ return {x:padX+(n===1?w/2:w*i/(n-1)), y:bottom-(v/max)*h*0.9}; });
     var loop=(VPHASE%7)/7;
     var sweep=loop<0.62?ease(loop/0.62):1;
-    var prog=Math.min(1,ease(p))*0.4+0.6*sweep;
+    var prog=1;
     var fp=Math.max(0,(pts.length-1)*prog);
     var cut=Math.floor(fp), frac=fp-cut;
     var path=pts.slice(0,Math.min(pts.length,cut+1));
