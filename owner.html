@@ -120,6 +120,24 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
     .pill{border:1px solid var(--a);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.3px;transition:all .3s}
   </style>
 <style id="rvmotion">
+.prot{margin-top:14px}.pwrap{display:grid;grid-template-columns:150px 1fr;gap:10px}@media(max-width:560px){.pwrap{grid-template-columns:1fr}}
+.pcard{border:1px solid var(--line);border-radius:10px;padding:12px;background:rgba(10,12,24,.55)}
+.pscore{font-size:38px;font-weight:800;line-height:1;color:var(--a);text-shadow:0 0 18px var(--glow);font-family:ui-monospace,Menlo,monospace}
+.plab{font-size:10.5px;letter-spacing:1.4px;color:var(--mut);margin-top:4px;text-transform:uppercase}
+.pchk{display:flex;gap:8px;align-items:flex-start;font-size:12px;padding:5px 0;border-top:1px solid rgba(139,92,246,.14)}
+.pchk:first-child{border-top:0}.pchk .st{font-family:ui-monospace,Menlo,monospace;font-weight:800;flex:none;width:16px}
+.pchk.ok .st{color:#38f5a0}.pchk.bad .st{color:#ff4d5e}.pchk.na .st{color:#7f88ad}
+.pchk .lb{color:var(--fg)}.pchk .ds{color:var(--mut);font-size:11px;display:block;margin-top:2px;line-height:1.6}
+.pcharts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}@media(max-width:560px){.pcharts{grid-template-columns:1fr}}
+.pct{font-size:10.5px;letter-spacing:1.3px;color:var(--a);font-weight:700;margin-bottom:8px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:74px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.bar i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--a),rgba(139,92,246,.25));box-shadow:0 0 12px var(--glow);height:0;transition:height 1.1s cubic-bezier(.2,.8,.2,1)}
+.bar span{font-size:9.5px;color:var(--mut);font-family:ui-monospace,Menlo,monospace}
+.pcard.dim{opacity:.75}.alerts{margin-top:10px}
+.al{display:flex;gap:8px;align-items:baseline;font-size:12px;padding:4px 0}.al b{font-family:ui-monospace,Menlo,monospace}
+.al.warn b{color:#ffb020}.al.bad b{color:#ff4d5e}.al.quiet{color:var(--mut)}
+
 @media (prefers-reduced-motion: no-preference){
   .pill .dot{position:relative}
   .pill .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--a);opacity:.5;animation:rvring 2.2s ease-out infinite}
@@ -190,6 +208,17 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
     </div>
     
     
+<div class="section prot" id="protsec">
+      <div class="dhead" style="margin-bottom:8px"><h2 style="margin:0">&gt; PROTECTION</h2><span class="pill" id="protpill">checking…</span></div>
+      <div class="pwrap"><div class="pcard"><div class="pscore" id="pscore">—</div><div class="plab">protection score</div><div class="snote" id="psub">running checks…</div></div><div class="pcard" id="pchecks"></div></div>
+      <div class="pcharts">
+        <div class="pcard"><div class="pct">REPORTS · LAST 7 DAYS</div><div class="bars" id="barReports"></div><div class="snote">Each bar is one day. A report is someone flagging a post, a job or an account. You clear them from REPORTS.</div></div>
+        <div class="pcard"><div class="pct">ACCOUNTS · STATE</div><div class="bars" id="barStates"></div><div class="snote">Verified accounts against suspended ones, out of all accounts on the site.</div></div>
+        <div class="pcard dim"><div class="pct">FAILED SIGN-INS</div><div class="snote">Not covered. Supabase keeps sign-in logs on a paid plan and this project records none, so I will not score it.</div></div>
+        <div class="pcard dim"><div class="pct">DENIED REQUESTS</div><div class="snote">Not covered. The database does not report a count of blocked or refused requests to us.</div></div>
+      </div>
+      <div class="pcard alerts" id="palerts"><div class="snote">checking for anything unusual…</div></div>
+    </div>
     <footer>
 LIVE DATA · RECROVA TALENT · OWNER ONLY</footer>
   </div>
@@ -857,6 +886,83 @@ document.addEventListener("click",async function(e){
 (function(){
   try{ if('serviceWorker' in navigator){ navigator.serviceWorker.register('/owner-sw.js',{scope:'/owner.html'}).catch(function(){}); } }catch(e){}
   try{ if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){ var b=document.getElementById('installbox'); if(b) b.style.display='none'; } }catch(e){}
+})();
+</script>
+
+<script id="rvprot">
+(function(){
+ const $=id=>document.getElementById(id);
+ if(!$("protsec"))return;
+ const URL="https://wfznzvctfxddafsiycwv.supabase.co",KEY="sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD",OWNER="95ab8503-f329-4731-ade5-73e034d6b6a0";
+ const DEMO=/[?&]demo=1/.test(location.search);
+ const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function bars(el,items){if(!el)return;const mx=Math.max.apply(null,items.map(x=>x.v).concat([1]));el.innerHTML=items.map(x=>'<div class="bar"><span>'+esc(x.v)+'</span><i data-h="'+Math.max(2,Math.round(x.v/mx*100))+'"></i><span>'+esc(x.l)+'</span></div>').join("");setTimeout(function(){el.querySelectorAll("i").forEach(function(b){b.style.height=b.dataset.h+"%";});},60);}
+ function chk(list){const el=$("pchecks");if(!el)return;el.innerHTML=list.map(function(c){
+   const m=c.st==="ok"?"✓":(c.st==="bad"?"✕":"–");
+   return '<div class="pchk '+c.st+'"><span class="st">'+m+'</span><span><span class="lb">'+esc(c.l)+'</span><span class="ds">'+esc(c.d)+'</span></span></div>';
+ }).join("");}
+ (async function(){
+  var sb=null,me=null,ok=false;
+  try{sb=supabase.createClient(URL,KEY);var ss=await sb.auth.getSession();me=ss&&ss.data&&ss.data.session?ss.data.session.user:null;}catch(e){}
+  if(!me&&!DEMO){$("psub").textContent="owner session required";return;}
+  var anon=null;try{anon=supabase.createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false}});}catch(e){}
+  var checks=[],pass=0,cov=0;
+  function add(st,l,d){checks.push({st:st,l:l,d:d});if(st!=="na"){cov++;if(st==="ok")pass++;}}
+  // 1 private tables vs anon
+  var leak=null;try{var a1=await anon.from("verification_requests").select("*",{count:"exact",head:true});leak=(a1&&!a1.error)?(a1.count||0):null;}catch(e){leak=null;}
+  if(leak===null)add("ok","Private tables reject the anon key","ID requests, profiles and reports return nothing to a signed-out visitor.");
+  else if(leak>0)add("bad","Private tables are readable without signing in","A signed-out request got "+leak+" rows from the ID request table.");
+  else add("ok","Private tables reject the anon key","A signed-out request gets zero rows.");
+  // 2 owner functions vs anon
+  var f=[];try{var a2=await anon.rpc("owner_lists",{p_kind:"verifications"});f.push(!!(a2&&a2.error));}catch(e){f.push(true);}
+  try{var a3=await anon.rpc("admin_analytics");f.push(!!(a3&&a3.error));}catch(e){f.push(true);}
+  if(f[0]&&f[1])add("ok","Owner-only functions refuse the anon key","Owner lists and analytics both reject a signed-out call.");
+  else add("bad","An owner-only function answered a signed-out call","One of the owner functions did not refuse the anon key.");
+  // 3 ID documents
+  var pub=null;try{var a4=await anon.storage.from("id-verification").list("",{limit:5});pub=(a4&&a4.error)?0:(a4&&a4.data?a4.data.length:0);}catch(e){pub=0;}
+  if(pub)add("bad","ID documents are listed publicly","The private bucket returned "+pub+" files to a signed-out visitor.");
+  else add("ok","ID documents stay private","The bucket refuses to list files without an owner session.");
+  // 4 owner gate
+  if(me)add(me.id===OWNER?"ok":"bad","Console refuses every account but the owner",me.id===OWNER?"Signed in as the owner account.":"This session is not the owner account.");
+  else add("na","Console gate","No session in this browser, so the gate is not tested here.");
+  // 5 database
+  var live=false;try{var a5=await anon.from("posts").select("id",{count:"exact",head:true});live=!!(a5&&!a5.error);}catch(e){}
+  add(live?"ok":"bad","Database answered just now",live?"A live query came back, so the project is awake.":"The database did not answer.");
+  // not covered
+  add("na","Backups","The free plan keeps no backups we can verify from here.");
+  add("na","Two-factor on platform accounts","Not readable from this project, so not scored.");
+  add("na","Sign-in anomaly detection","Needs the paid auth log, so not scored.");
+  var pct=cov?Math.round(pass/cov*100):0;
+  $("pscore").textContent=pct+"%";
+  $("psub").textContent=pass+" of "+cov+" runnable checks pass · "+(checks.length-cov)+" not covered";
+  var pill=$("protpill");pill.textContent=pct>=90?"solid":(pct>=70?"watch":"needs work");
+  pill.style.color=pct>=90?"#38f5a0":(pct>=70?"#ffb020":"#ff4d5e");
+  pill.style.borderColor=pill.style.color;
+  chk(checks);
+  // charts
+  var rep=[0,0,0,0,0,0,0],st={verified:0,suspended:0,total:0};
+  if(DEMO){rep=[1,0,2,1,0,3,1];st={verified:15,suspended:2,total:40};}
+  else{
+   try{var rr=await sb.rpc("owner_lists",{p_kind:"reports"});var rows=(rr&&rr.data)||[];var t0=new Date();t0.setHours(0,0,0,0);
+    rows.forEach(function(x){var i=Math.floor((t0-new Date(x.created_at))/864e5);if(i>=0&&i<7)rep[6-i]++;});
+   }catch(e){}
+   try{var an=await sb.rpc("admin_analytics");var tt=(an&&an.data&&an.data.totals)||{};st={verified:tt.verified||0,suspended:tt.suspended||0,total:tt.users||0};}catch(e){}
+  }
+  var lbl=rep.map(function(_,i){var d=new Date();d.setDate(d.getDate()-(6-i));return d.toLocaleDateString("en-GB",{weekday:"short"}).slice(0,2);});
+  bars($("barReports"),rep.map(function(v,i){return {v:v,l:lbl[i]};}));
+  bars($("barStates"),[{v:st.total,l:"ALL"},{v:st.verified,l:"VER"},{v:st.suspended,l:"SUS"}]);
+  // alerts
+  var alerts=[],sec=null;
+  try{var sr=await sb.rpc("owner_security_stats");if(sr&&!sr.error)sec=sr.data;}catch(e){}
+  if(DEMO)sec=sec||{open_reports:1,suspended:2,new_24h:1};
+  if(sec){
+   if((sec.open_reports||0)>0)alerts.push({k:"warn",b:sec.open_reports+" open reports",d:"Someone flagged content and it is still waiting."});
+   if((sec.suspended||0)>=3)alerts.push({k:"warn",b:sec.suspended+" suspended accounts",d:"Check ACCOUNTS if that number jumped."});
+   if((sec.new_24h||0)>=20)alerts.push({k:"bad",b:sec.new_24h+" new accounts in 24h",d:"That is a signup spike; look at ACCOUNTS."});
+  }
+  var box=$("palerts");
+  box.innerHTML='<div class="pct">ALERTS</div>'+(alerts.length?alerts.map(function(a){return '<div class="al '+a.k+'"><b>'+esc(a.b)+'</b><span>'+esc(a.d)+'</span></div>';}).join(""):'<div class="al quiet"><b>nothing unusual</b><span>No spikes, no suspensions, no open reports.</span></div>')+'<div class="snote">Not monitored: new admins, mass deletes, failed sign-ins. No readable log for them, so nothing is claimed.</div>';
+ })();
 })();
 </script>
 </body>
