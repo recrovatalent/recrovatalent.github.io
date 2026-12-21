@@ -694,7 +694,10 @@ $("app").style.display="block";SFX.load();
   renderStore(stats, window.__DEMO?"Demo preview - figures are illustrative.":(stats?"":"Live figures unavailable."));
   renderSec(window.__DEMO?{new_24h:1,new_7d:4,suspended:0,open_reports:1,pending_verifications:2}:null);
   try{if(!window.__DEMO){const sr=await sb.rpc("owner_security_stats");if(!sr.error&&sr.data)renderSec(sr.data);}}catch(e){console.warn("sec",e);}
-  $("term").textContent="> live · "+ok+" metrics · updated "+new Date().toLocaleTimeString("en-GB");
+  window.__rvSetTerm=function(n){window.__rvMetrics=n;window.__rvTermBase="> live · "+n+" metrics · updated ";window.__rvPaintTerm();};
+  window.__rvPaintTerm=function(){var el=$("term");if(!el||!window.__rvTermBase)return;el.textContent=window.__rvTermBase+new Date().toLocaleTimeString("en-GB");};
+  if(!window.__rvTick){window.__rvTick=setInterval(function(){try{window.__rvPaintTerm();}catch(e){}},1000);}
+  window.__rvSetTerm(ok);
   async function refreshLive(){
     if(window.__DEMO) return;
     for(const [t] of tables){
@@ -710,7 +713,7 @@ $("app").style.display="block";SFX.load();
     }}catch(e){}
     try{const sr=await sb.rpc("owner_security_stats");if(!sr.error&&sr.data)renderSec(sr.data);}catch(e){}
     const s2=snd();if(s2&&s2.beep)s2.beep();document.querySelectorAll(".section.hero").forEach(x=>{x.classList.remove("pulse");void x.offsetWidth;x.classList.add("pulse")});
-    $("term").textContent="> live · refreshed "+new Date().toLocaleTimeString("en-GB");
+    window.__rvSetTerm(typeof ok!=="undefined"?ok:(window.__rvMetrics||0));
   }
   window.__rvRefresh=refreshLive;
   setInterval(refreshLive,30000);
