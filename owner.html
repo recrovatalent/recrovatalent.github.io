@@ -398,6 +398,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
   function drawLine(p){
     var a=accent(), d=VDATA.days, n=d.length;
     if(!n){ label("No data yet",VW/2,VH/2,13,"#7f88ad"); return; }
+    var noAct=!!(VDATA.cum&&VDATA.winN===0);
     var padX=Math.max(26,VW*0.05), top=34, bottom=VH-46;
     var w=VW-padX*2, h=bottom-top;
     var max=Math.max.apply(null,d.concat([1]));
@@ -427,6 +428,8 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       label(String(d[j]),pt.x,pt.y-15,11.5,a);
       if(VDATA.labels[j]) label(String(VDATA.labels[j]),pt.x,bottom+22,10,"#7f88ad");
     }
+    if(VDATA.cum) label("CUMULATIVE · 7 DAYS",padX,top-12,10,"#7f88ad");
+    if(noAct) label("no activity in this period",VW/2,VH/2+2,12.5,"#9aa3c7");
     function ptOn(arr,u){var n2=arr.length; if(n2<2) return arr[0]; var segs=[],total=0;
       for(var i3=1;i3<n2;i3++){var dx=arr[i3].x-arr[i3-1].x, dy=arr[i3].y-arr[i3-1].y; var L=Math.sqrt(dx*dx+dy*dy); segs.push(L); total+=L;}
       var target=Math.max(0,Math.min(1,u))*total, acc=0;
@@ -653,11 +656,17 @@ $("app").style.display="block";SFX.load();
   try{
     const since=new Date(Date.now()-6*864e5);
     if(window.__DEMO){VDATA.days=[2,5,3,7,4,6,5];VDATA.labels=["D1","D2","D3","D4","D5","D6","D7"];vstart();throw 0;}since.setHours(0,0,0,0);
-    const r=await sb.from("posts").select("created_at").gte("created_at",since.toISOString()).limit(2000);
     const days=[...Array(7)].map((_,i)=>{const d=new Date(since.getTime()+i*864e5);return{lbl:d.toLocaleDateString("en-GB",{weekday:"short"}),n:0};});
-    (r.data||[]).forEach(p=>{const i=Math.floor((new Date(p.created_at)-since)/864e5);if(days[i])days[i].n++;});
-    const max=Math.max(1,...days.map(d=>d.n));
-    VDATA.days=days.map(d=>d.n);VDATA.labels=days.map(d=>d.lbl);vstart();
+    let winN=0;
+    for(const tb of ["posts","jobs","applications"]){
+      const r=await sb.from(tb).select("created_at").gte("created_at",since.toISOString()).limit(2000);
+      (r.data||[]).forEach(p=>{const i=Math.floor((new Date(p.created_at)-since)/864e5);if(days[i]){days[i].n++;winN++;}});
+    }
+    const tot=window.__anTotals||{};
+    const allTot=(tot.posts||0)+(tot.jobs||0)+(tot.applications||0);
+    const base=Math.max(0,allTot-winN);
+    let run=base; const cum=days.map(d=>{run+=d.n;return run;});
+    VDATA.days=cum;VDATA.labels=days.map(d=>d.lbl);VDATA.cum=true;VDATA.winN=winN;VDATA.base=base;vstart();
   }catch(e){}
   let stats=null;try{if(window.__DEMO)throw 0;const r=await sb.rpc("owner_storage_stats");if(!r.error&&r.data)stats=r.data;}catch(e){}
   const MB=1048576;
