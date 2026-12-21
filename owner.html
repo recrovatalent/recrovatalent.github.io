@@ -121,7 +121,7 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
   </style>
 <style id="rvmotion">
 .pbar i{position:relative;overflow:hidden}
-.pbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 22%,rgba(255,255,255,.55) 50%,transparent 78%);opacity:.16;transform:translateX(-120%);animation:pshine 3.4s ease-in-out infinite alternate;will-change:transform;pointer-events:none}
+.pbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 22%,rgba(255,255,255,.75) 50%,transparent 76%);opacity:.32;transform:translateX(-120%);animation:pshine 3.2s cubic-bezier(.45,0,.55,1) infinite alternate;will-change:transform;pointer-events:none}
 .pbar:nth-child(2) i::after{animation-delay:.22s}.pbar:nth-child(3) i::after{animation-delay:.44s}.pbar:nth-child(4) i::after{animation-delay:.66s}.pbar:nth-child(5) i::after{animation-delay:.88s}.pbar:nth-child(6) i::after{animation-delay:1.1s}.pbar:nth-child(7) i::after{animation-delay:1.32s}
 @keyframes pshine{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
 @media (prefers-reduced-motion: reduce){.pbar i::after{animation:none;opacity:0}}
