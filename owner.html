@@ -537,23 +537,24 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
   else if(!s){loginBox("Owner sign-in");return;}
   if(!window.__DEMO&&(!s.user||s.user.id!==OWNER)){notOwnerBox();return;}
 $("app").style.display="block";SFX.load();
-  if(window.__DEMO){VDATA.days=[2,5,3,7,4,6,5];VDATA.labels=["S","S","M","T","W","T","F"];VDATA.metrics=[15,3,2,1,100,2];VDATA.mlabels=["USERS","POSTS","JOBS","APPS","MSGS","VERIF"];VDATA.cap=[{l:"DATABASE",used:"31.2",total:500,unit:"MB",pct:6.2},{l:"STORAGE",used:"5.2",total:1024,unit:"MB",pct:0.5},{l:"EGRESS",used:"0.93",total:5,unit:"GB",pct:19}];}setTimeout(()=>SFX.beep(),450);
+  if(window.__DEMO){VDATA.days=[2,5,3,7,4,6,5];VDATA.labels=["S","S","M","T","W","T","F"];VDATA.metrics=[3,2,1,2];VDATA.mlabels=["POSTS","JOBS","APPS","VERIF"];VDATA.cap=[{l:"DATABASE",used:"31.2",total:500,unit:"MB",pct:6.2},{l:"STORAGE",used:"5.2",total:1024,unit:"MB",pct:0.5},{l:"EGRESS",used:"0.93",total:5,unit:"GB",pct:19}];}setTimeout(()=>SFX.beep(),450);
   typeLine("> owner verified · live");
   const PANEL_MAP={profiles:"accounts",posts:"posts",jobs:"jobs",applications:"applications",messages:"messages",verification_requests:"verifications"};
-  const tables=[["messages","MESSAGES"]].slice(0,0).concat([["posts","ACCOUNTS"]].slice(0,0)).concat([["posts","POSTS"],["jobs","JOBS"],["applications","APPLICATIONS"],["messages","MESSAGES"],["profile_views","PROFILE_VIEWS"],["notifications","NOTIFICATIONS"],["verification_requests","VERIFICATIONS"]]);
+  const tables=[["messages","MESSAGES"]].slice(0,0).concat([["posts","ACCOUNTS"]].slice(0,0)).concat([["posts","POSTS"],["jobs","JOBS"],["applications","APPLICATIONS"],["verification_requests","VERIFICATIONS"]]);
   const els={};
+  const countFor=t=>t==="verification_requests"?sb.from(t).select("*",{count:"exact",head:true}).eq("status","pending"):sb.from(t).select("*",{count:"exact",head:true});
   tables.forEach(([t,label],i)=>{const d=document.createElement("div");d.className="card"+(PANEL_MAP[t]?" click":"");if(PANEL_MAP[t])d.dataset.panel=PANEL_MAP[t];d.style.animationDelay=(i*55)+"ms";d.innerHTML='<div class="k">'+label+(PANEL_MAP[t]?' <span style="opacity:.55">›</span>':'')+'</div><div class="v skel"></div>';$("cards").appendChild(d);els[t]=d.querySelector(".v");});
   const num=n=>new Intl.NumberFormat("en-US").format(n);
   function countUp(el,to){el.classList.remove("skel");const dur=1000,t0=performance.now();function f(t){const k=Math.min(1,(t-t0)/dur);el.textContent=num(Math.round(to*(1-Math.pow(1-k,3))));if(Math.random()<0.12)SFX.tick();if(k<1)requestAnimationFrame(f);}requestAnimationFrame(f);el.classList.add("bump");setTimeout(()=>el.classList.remove("bump"),700);}
   let ok=0;
   try{if(window.__DEMO)throw 0;const ar=await sb.rpc("admin_analytics");if(!ar.error&&ar.data&&ar.data.totals){
     const t=ar.data.totals;
-    const map={profiles:t.users,posts:t.posts,jobs:t.jobs,applications:t.applications,messages:t.messages,verification_requests:t.verified,profile_views:t.follows,notifications:t.comments};
+    const map={posts:t.posts,jobs:t.jobs,applications:t.applications};
     for(const k in map){if(els[k]&&typeof map[k]==="number"){countUp(els[k],map[k]);ok++;}}
-    window.__anTotals=t;VDATA.metrics=[t.users||0,t.posts||0,t.jobs||0,t.applications||0,t.messages||0,t.verified||0];VDATA.mlabels=["USERS","POSTS","JOBS","APPS","MSGS","VERIF"];
+    window.__anTotals=t;VDATA.metrics=[t.posts||0,t.jobs||0,t.applications||0,t.verified||0];VDATA.mlabels=["POSTS","JOBS","APPS","VERIF"];
   }}catch(e){}
-  if(window.__DEMO){VDATA.metrics=[15,3,2,1,100,2];VDATA.mlabels=["USERS","POSTS","JOBS","APPS","MSGS","VERIF"];const D={profiles:15,posts:3,jobs:2,applications:1,messages:100,verification_requests:2,profile_views:120,notifications:40};for(const k in D){if(els[k]){countUp(els[k],D[k]);ok++;}}}
-  for(const [t] of tables){if(window.__DEMO||(els[t]&&!els[t].classList.contains("skel")))continue;try{const r=await sb.from(t).select("*",{count:"exact",head:true});if(r.error)throw r.error;countUp(els[t],r.count||0);ok++;}catch(e){els[t].parentElement.classList.add("err");els[t].classList.remove("skel");els[t].textContent="N/A";}}
+  if(window.__DEMO){VDATA.metrics=[3,2,1,2];VDATA.mlabels=["POSTS","JOBS","APPS","VERIF"];const D={posts:3,jobs:2,applications:1,verification_requests:2};for(const k in D){if(els[k]){countUp(els[k],D[k]);ok++;}}}
+  for(const [t] of tables){if(window.__DEMO||(els[t]&&!els[t].classList.contains("skel")))continue;try{const r=await countFor(t);if(r.error)throw r.error;countUp(els[t],r.count||0);ok++;}catch(e){els[t].parentElement.classList.add("err");els[t].classList.remove("skel");els[t].textContent="N/A";}}
   try{
     const since=new Date(Date.now()-6*864e5);
     if(window.__DEMO){VDATA.days=[2,5,3,7,4,6,5];VDATA.labels=["D1","D2","D3","D4","D5","D6","D7"];vstart();throw 0;}since.setHours(0,0,0,0);
@@ -607,7 +608,7 @@ $("app").style.display="block";SFX.load();
   async function refreshLive(){
     if(window.__DEMO) return;
     for(const [t] of tables){
-      try{const r=await sb.from(t).select("*",{count:"exact",head:true});if(r.error)continue;
+      try{const r=await countFor(t);if(r.error)continue;
         const el=els[t],cur=(el.textContent||"").replace(/[^0-9]/g,"");
         if(String(r.count||0)!==cur){countUp(el,r.count||0);SFX.tick();}
       }catch(e){}
@@ -621,9 +622,11 @@ $("app").style.display="block";SFX.load();
     const s2=snd();if(s2&&s2.beep)s2.beep();document.querySelectorAll(".section.hero").forEach(x=>{x.classList.remove("pulse");void x.offsetWidth;x.classList.add("pulse")});
     $("term").textContent="> live · refreshed "+new Date().toLocaleTimeString("en-GB");
   }
+  window.__rvRefresh=refreshLive;
   setInterval(refreshLive,30000);
 })();
 </script>
+<style>.vq{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:rgba(10,12,24,.6)}.vqh{display:flex;gap:10px;align-items:center}.vqav{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;border:1px solid var(--line);color:var(--a);background:rgba(139,92,246,.08);flex:none}.vqt{min-width:0}.vqt b{font-size:14px}.vqi{display:flex;gap:8px;margin:10px 0}.vqi img{width:46%;max-height:150px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}</style>
 <script>
 /* ===== Recrova Core: control centre (owner only) ===== */
 (function(){
@@ -721,11 +724,38 @@ async function panelApplications(){
 
 async function panelVerifications(){
   await ready();
-  const r=await ownerList("verifications");
-  if(r.err) return drawer(true,"VERIFICATIONS",'<div class="m">'+friendly(r.err,"verifications")+"</div>");
-  const rows=r.rows;
-  drawer(true,"VERIFICATIONS · "+rows.length,rows.map(x=>row(esc(x.full_name||"VERIFICATION"),(x.has_front?"front image":"no image")+" · "+fmt(x.created_at)+" · "+esc(x.status||""),
-    btn("VERIFY","verify",x.user_id)+btn("CANCEL","unverify",x.user_id))).join("")||"<div class='m'>None.</div>");
+  if(!allowed()){errbeep();alert("Owner only");return;}
+  const r=await SB.from("verification_requests").select("*").eq("status","pending").order("created_at");
+  if(r.error){console.warn("verif",r.error);return drawer(true,"VERIFICATIONS",'<div class="m">Could not load requests.</div>');}
+  const rows=r.data||[];
+  const ids=rows.map(x=>x.user_id);let pm={};
+  if(ids.length){const pr=await SB.from("profiles").select("id,name,headline,avatar_path,verified").in("id",ids);(pr.data||[]).forEach(x=>pm[x.id]=x);}
+  const parts=[];
+  for(const x of rows){
+    const p=pm[x.user_id]||{};
+    const ini=esc(((p.name||x.full_name||"?")+"").trim().charAt(0).toUpperCase()||"?");
+    let u1=null,u2=null;
+    try{if(x.id_front){const s=await SB.storage.from("id-verification").createSignedUrl(x.id_front,900);u1=s&&s.data?s.data.signedUrl:null;}}catch(e){}
+    try{if(x.id_back){const s=await SB.storage.from("id-verification").createSignedUrl(x.id_back,900);u2=s&&s.data?s.data.signedUrl:null;}}catch(e){}
+    parts.push('<div class="vq"><div class="vqh"><span class="vqav">'+ini+'</span><div class="vqt"><b>'+esc(p.name||x.full_name||"Account")+'</b>'
+      +'<div class="m">'+esc(p.headline||"no headline")+(p.verified?" · already verified":"")+'</div>'
+      +'<div class="m">ID name: '+esc(x.full_name||"—")+'</div>'
+      +'<div class="m">'+fmt(x.created_at)+' · '+esc(String(x.user_id).slice(0,8))+'</div></div></div>'
+      +'<div class="vqi">'+(u1?'<img src="'+u1+'" alt="ID front" onclick="window.open(this.src)">':'<span class="m">front image missing</span>')
+      +(u2?'<img src="'+u2+'" alt="ID back" onclick="window.open(this.src)">':'<span class="m">back image missing</span>')+'</div>'
+      +'<div class="acts">'+btn("APPROVE","vapprove",x.id)+btn("REJECT","vreject",x.id,{danger:true})+'</div></div>');
+  }
+  drawer(true,"VERIFICATIONS · "+rows.length,parts.join("")||"<div class='m'>No pending requests.</div>");
+}
+
+async function reviewVerif(id,approve){
+  const r=await SB.rpc("review_verification",{req:id,approve:approve});
+  if(r&&r.error){console.warn("review",r.error);return r.error;}
+  try{
+    const q=await SB.from("verification_requests").select("id_front,id_back").eq("id",id).maybeSingle();
+    const row=q&&q.data;if(row){const ps=[row.id_front,row.id_back].filter(Boolean);if(ps.length)await SB.storage.from("id-verification").remove(ps);await SB.from("verification_requests").update({id_front:null,id_back:null}).eq("id",id);}
+  }catch(e){}
+  return null;
 }
 
 async function panelReports(){
@@ -765,6 +795,7 @@ document.addEventListener("click",async function(e){
     if(act==="delpost"){if(!confirm("Delete this post?"))return;r=await SB.rpc("admin_remove_item",{p_type:"post",p_id:String(id)});}
     if(act==="deljob"){if(!confirm("Delete this job?"))return;r=await SB.rpc("admin_remove_item",{p_type:"job",p_id:String(id)});}
     if(act==="delreported"){if(!confirm("Delete reported content?"))return;r=await SB.rpc("admin_remove_reported",{rid:id});}
+    if(act==="vapprove"||act==="vreject"){const yes=act==="vapprove";if(!confirm(yes?"Approve and verify this account?":"Reject this request?"))return;const e2=await reviewVerif(id,yes);if(e2){errbeep();alert("Could not complete: "+e2.message);return;}okbeep();if(window.__rvRefresh)window.__rvRefresh();await panelVerifications();return;}
     if(r&&r.error){errbeep();alert("Error: "+r.error.message);}
     else{okbeep();b.textContent="DONE ✓";b.disabled=true;}
   }catch(err){errbeep();alert(String(err));}
