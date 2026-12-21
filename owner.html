@@ -119,13 +119,36 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
     .bkrow .bv{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:var(--fg);text-align:right}
     .pill{border:1px solid var(--a);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.3px;transition:all .3s}
   </style>
+<style id="rvmotion">
+@media (prefers-reduced-motion: no-preference){
+  .pill .dot{position:relative}
+  .pill .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--a);opacity:.5;animation:rvring 2.2s ease-out infinite}
+  @keyframes rvring{0%{transform:scale(.6);opacity:.55}70%{transform:scale(1.9);opacity:0}100%{opacity:0}}
+  .section{position:relative;overflow:hidden}
+  .section::after{content:"";position:absolute;top:0;left:0;width:55%;height:100%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(80,255,160,.05),transparent);transform:translateX(-120%);animation:rvsheen 9s linear infinite}
+  @keyframes rvsheen{0%{transform:translateX(-120%)}55%,100%{transform:translateX(230%)}}
+  .card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 22px var(--glow);opacity:0;animation:rvbreath 5.5s ease-in-out infinite}
+  .card:nth-child(2n)::before{animation-delay:1.1s}
+  .card:nth-child(3n)::before{animation-delay:2.2s}
+  @keyframes rvbreath{0%,100%{opacity:0}50%{opacity:.7}}
+  .term{position:relative;padding-left:12px}
+  .term::after{content:"";position:absolute;left:0;top:2px;bottom:2px;width:2px;background:var(--a);box-shadow:0 0 12px var(--a);animation:rvbar 2.6s ease-in-out infinite}
+  @keyframes rvbar{0%,100%{opacity:.25;transform:scaleY(.55)}50%{opacity:1;transform:scaleY(1)}}
+  .sw button.on{animation:rvtab 2.8s ease-in-out infinite}
+  @keyframes rvtab{0%,100%{box-shadow:0 0 0 rgba(0,0,0,0)}50%{box-shadow:0 0 16px var(--glow)}}
+  #cv{transition:opacity .22s ease,transform .22s ease}
+  #cv.rvswap{opacity:.25;transform:scale(.995)}
+  .rv-in{animation:rvin .7s cubic-bezier(.2,.8,.2,1) both!important}
+  @keyframes rvin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="brand"><div class="logo">R</div><div><div class="bt">RECROVA <span style="color:var(--a)">CORE</span></div><div class="bs">لوحة المالك</div></div></div>
     <div class="tools">
-      <button class="tg" id="tg">اللون: بنفسجي</button>
+      
       <div class="pill"><span class="dot"></span><span id="clock">—</span></div>
     </div>
   </header>
@@ -405,7 +428,7 @@ const SB_URL="https://wfznzvctfxddafsiycwv.supabase.co";
 const SB_KEY="sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD";
 const OWNER="95ab8503-f329-4731-ade5-73e034d6b6a0";
 const $=id=>document.getElementById(id);
-const tg=$("tg");
+const tg={textContent:"",onclick:null};
 function setTheme(t){document.documentElement.dataset.theme=t;tg.textContent=t==="green"?"اللون: أخضر":"اللون: بنفسجي";try{localStorage.setItem("rv_core_theme",t)}catch(e){}}
 try{const t=localStorage.getItem("rv_core_theme");if(t)setTheme(t)}catch(e){}
 tg.onclick=()=>{setTheme(document.documentElement.dataset.theme==="green"?"purple":"green");SFX.key();};
@@ -658,5 +681,39 @@ document.addEventListener("click",async function(e){
 </script>
 
 
+<script id="rvmotionjs">
+(function(){
+  try{var el=document.getElementById('tg');if(el&&el.parentNode)el.parentNode.removeChild(el);}catch(e){}
+  try{localStorage.removeItem('rv_core_theme');}catch(e){}
+  try{document.documentElement.dataset.theme='green';}catch(e){}
+  var reduce=false;try{reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+  if(reduce)return;
+  try{
+    var cv=document.getElementById('cv');
+    var bs=document.querySelectorAll('.sw button');
+    for(var i=0;i<bs.length;i++){
+      bs[i].addEventListener('click',function(){
+        if(!cv)return;
+        cv.classList.add('rvswap');
+        setTimeout(function(){cv.classList.remove('rvswap');},180);
+      });
+    }
+  }catch(e){}
+  try{
+    if('IntersectionObserver' in window){
+      var io=new IntersectionObserver(function(es){
+        for(var i=0;i<es.length;i++){
+          if(es[i].isIntersecting){es[i].target.classList.add('rv-in');io.unobserve(es[i].target);}
+        }
+      },{threshold:0.12});
+      var hook=function(){
+        var ss=document.querySelectorAll('.section');
+        for(var i=0;i<ss.length;i++){if(!ss[i].classList.contains('rv-in'))io.observe(ss[i]);}
+      };
+      hook();setTimeout(hook,1200);setTimeout(hook,4000);
+    }
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
