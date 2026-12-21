@@ -152,6 +152,13 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
   @keyframes rvflash{0%{opacity:.55}100%{opacity:1}}
 }
 </style>
+<link rel="manifest" href="/owner.webmanifest">
+<meta name="theme-color" content="#04060c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الأونر">
+<link rel="apple-touch-icon" href="/owner-icon-180.png">
 </head>
 <body>
 <div class="wrap">
@@ -183,7 +190,12 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
     </div>
     
     
-    <footer>LIVE DATA · RECROVA TALENT · OWNER ONLY</footer>
+    <div class="section" id="installbox">
+      <div class="dhead" style="margin-bottom:8px"><h2 style="margin:0">&gt; تثبيت الأونر</h2></div>
+      <div class="note">آيفون (Safari): اضغط زر المشاركة ↗ ثم «إضافة إلى الشاشة الرئيسية».<br>أندرويد (Chrome): اضغط ⋮ ثم «تثبيت التطبيق».</div>
+    </div>
+    <footer>
+LIVE DATA · RECROVA TALENT · OWNER ONLY</footer>
   </div>
 </div>
 
@@ -773,6 +785,12 @@ document.addEventListener("click",async function(e){
       };
     }
   }catch(e){}
+})();
+</script>
+<script id="rvownersw">
+(function(){
+  try{ if('serviceWorker' in navigator){ navigator.serviceWorker.register('/owner-sw.js',{scope:'/owner.html'}).catch(function(){}); } }catch(e){}
+  try{ if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){ var b=document.getElementById('installbox'); if(b) b.style.display='none'; } }catch(e){}
 })();
 </script>
 </body>
