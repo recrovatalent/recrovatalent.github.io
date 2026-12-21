@@ -120,6 +120,18 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
     .pill{border:1px solid var(--a);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.3px;transition:all .3s}
   </style>
 <style id="rvmotion">
+#alarmbar{position:fixed;inset:0 0 auto 0;z-index:9999;display:none;background:linear-gradient(90deg,rgba(120,10,20,.96),rgba(70,6,12,.96));border-bottom:1px solid #ff4d5e;box-shadow:0 0 30px rgba(255,77,94,.5)}
+#alarmbar.on{display:block;animation:abpulse 1.6s ease-in-out infinite}
+#alarmbar.test{background:linear-gradient(90deg,rgba(90,60,10,.96),rgba(60,40,6,.96));border-bottom-color:#ffb020;box-shadow:0 0 24px rgba(255,176,32,.4)}
+@keyframes abpulse{0%,100%{box-shadow:0 0 18px rgba(255,77,94,.35)}50%{box-shadow:0 0 40px rgba(255,77,94,.75)}}
+.abwrap{display:flex;align-items:center;gap:10px;padding:10px 12px;max-width:1100px;margin:0 auto;flex-wrap:wrap}
+.abtag{font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:10.5px;letter-spacing:1.6px;color:#fff;background:#ff4d5e;padding:3px 8px;border-radius:5px}
+#alarmbar.test .abtag{background:#ffb020;color:#1a1204}
+.abtxt{flex:1;min-width:180px;font-size:12.5px;color:#fff;line-height:1.5}
+.abt,.abd{font-family:inherit;cursor:pointer;border-radius:7px;padding:6px 11px;font-size:11px;font-weight:700;letter-spacing:.6px}
+.abt{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
+.abd{background:#fff;color:#8b0d18;border:0}
+
 html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:border-box}canvas{display:block;max-width:100%}#app,header,.section,.card,.pcard{max-width:100%}
 .prot{margin-top:14px}.pwrap{display:grid;grid-template-columns:150px 1fr;gap:10px}@media(max-width:560px){.pwrap{grid-template-columns:1fr}}
 .pcard{border:1px solid var(--line);border-radius:10px;padding:12px;background:rgba(10,12,24,.55)}
@@ -188,7 +200,8 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
       <div class="pill"><span class="dot"></span><span id="clock">—</span></div>
     </div>
   </header>
-  <div id="gate" style="display:none"></div>
+  <div id="alarmbar" role="alert" aria-live="assertive"><div class="abwrap"><span class="abtag" id="abtag">ALARM</span><span class="abtxt" id="abtxt"></span><button id="abtest" class="abt">TEST</button><button id="abdis" class="abd">DISMISS</button></div></div>
+<div id="gate" style="display:none"></div>
   <div id="app" style="display:none">
     
     <div class="term" id="term">&gt; initializing secure channel…</div>
@@ -965,6 +978,67 @@ document.addEventListener("click",async function(e){
   var box=$("palerts");
   box.innerHTML='<div class="pct">ALERTS</div>'+(alerts.length?alerts.map(function(a){return '<div class="al '+a.k+'"><b>'+esc(a.b)+'</b><span>'+esc(a.d)+'</span></div>';}).join(""):'<div class="al quiet"><b>nothing unusual</b><span>No spikes, no suspensions, no open reports.</span></div>')+'<div class="snote">Not monitored: new admins, mass deletes, failed sign-ins. No readable log for them, so nothing is claimed.</div>';
  })();
+})();
+</script>
+
+<script id="rvsec">
+(function(){
+ var bar=document.getElementById('alarmbar');if(!bar)return;
+ var txt=document.getElementById('abtxt'),tag=document.getElementById('abtag');
+ var URL="https://wfznzvctfxddafsiycwv.supabase.co",KEY="sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD";
+ // thresholds, in one place so normal traffic never trips them
+ var T={suspendedJump:3, reportsJump:5, signups24h:40, postsDrop:10, windowMin:30};
+ var AC=null;
+ function actx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running'){AC.resume();}return AC}catch(e){return null}}
+ function siren(bursts){
+   var c=actx();if(!c)return;var t0=c.currentTime;
+   for(var i=0;i<bursts;i++){
+     [880,1180].forEach(function(f,k){
+       var t=t0+i*0.44+k*0.19;
+       var o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();
+       o.type='sawtooth';lp.type='lowpass';lp.frequency.value=3000;
+       o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*0.7,t+0.17);
+       g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.16,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.17);
+       o.connect(lp).connect(g).connect(c.destination);o.start(t);o.stop(t+0.19);
+     });
+   }
+ }
+ function show(msg,isTest){
+   bar.classList.add('on');bar.classList.toggle('test',!!isTest);
+   tag.textContent=isTest?'TEST ALARM':'ALARM';
+   txt.textContent=msg;
+   siren(isTest?2:3);
+   if(!isTest){try{localStorage.setItem('rvsec_alert',msg)}catch(e){}}
+ }
+ function hide(){bar.classList.remove('on');bar.classList.remove('test');try{localStorage.removeItem('rvsec_alert')}catch(e){}}
+ document.getElementById('abdis').onclick=hide;
+ document.getElementById('abtest').onclick=function(){show('Test alarm. This is only a test: nothing happened on the site.',true);};
+ try{var saved=localStorage.getItem('rvsec_alert');if(saved)show(saved,false);}catch(e){}
+ var DEMO=/[?&]demo=1/.test(location.search);
+ if(DEMO)return;
+ var sb=null;
+ try{sb=supabase.createClient(URL,KEY);}catch(e){return}
+ function base(){try{return JSON.parse(localStorage.getItem('rvsec_base')||'null')}catch(e){return null}}
+ function save(o){try{localStorage.setItem('rvsec_base',JSON.stringify(o))}catch(e){}}
+ async function tick(){
+  var ss=null;try{var s=await sb.auth.getSession();ss=s&&s.data?s.data.session:null;}catch(e){}
+  if(!ss)return;
+  var sec=null,posts=null;
+  try{var r=await sb.rpc('owner_security_stats');if(r&&!r.error)sec=r.data;}catch(e){}
+  try{var p=await sb.from('posts').select('id',{count:'exact',head:true});if(p&&!p.error)posts=p.count||0;}catch(e){}
+  if(!sec&&posts===null)return;
+  var now=Date.now(),b=base(),alerts=[];
+  var cur={t:now,susp:sec?(sec.suspended||0):null,rep:sec?(sec.open_reports||0):null,n24:sec?(sec.new_24h||0):null,posts:posts};
+  if(b&&(now-b.t)<T.windowMin*60000){
+   if(b.susp!==null&&cur.susp!==null&&cur.susp-b.susp>=T.suspendedJump)alerts.push((cur.susp-b.susp)+' accounts suspended in the last '+T.windowMin+' minutes');
+   if(b.rep!==null&&cur.rep!==null&&cur.rep-b.rep>=T.reportsJump)alerts.push((cur.rep-b.rep)+' new reports in the last '+T.windowMin+' minutes');
+   if(b.posts!==null&&cur.posts!==null&&b.posts-cur.posts>=T.postsDrop)alerts.push((b.posts-cur.posts)+' posts disappeared since the last check');
+  }
+  if(cur.n24!==null&&cur.n24>=T.signups24h)alerts.push(cur.n24+' new accounts in 24 hours');
+  if(!b||(now-b.t)>=T.windowMin*60000)save(cur);
+  if(alerts.length&&!bar.classList.contains('on'))show(alerts.join(' · '),false);
+ }
+ setTimeout(tick,4000);setInterval(tick,60000);
 })();
 </script>
 </body>
