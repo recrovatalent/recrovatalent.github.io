@@ -399,7 +399,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
     var pts=d.map(function(v,i){ return {x:padX+(n===1?w/2:w*i/(n-1)), y:bottom-(v/max)*h*0.9}; });
     var loop=(VPHASE%7)/7;
     var sweep=loop<0.62?ease(loop/0.62):1;
-    var prog=1;
+    var prog=Math.min(1,ease(p))*0.4+0.6*sweep;
     var fp=Math.max(0,(pts.length-1)*prog);
     var cut=Math.floor(fp), frac=fp-cut;
     var path=pts.slice(0,Math.min(pts.length,cut+1));
@@ -428,19 +428,20 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       for(var k2=0;k2<segs.length;k2++){ if(acc+segs[k2]>=target){ var f2=segs[k2]?(target-acc)/segs[k2]:0; return {x:arr[k2].x+(arr[k2+1].x-arr[k2].x)*f2, y:arr[k2].y+(arr[k2+1].y-arr[k2].y)*f2}; } acc+=segs[k2]; }
       return arr[n2-1];
     }
-    var us=(VPHASE%3.4)/3.4;
+    var us=0.02+0.88*((VPHASE%3.4)/3.4);
+    var hfade=Math.max(0,Math.min(1,Math.min(us-0.02,0.90-us)/0.06));
     ctx.save(); ctx.lineCap="round"; ctx.lineJoin="round";
     for(var g2=0;g2<3;g2++){
       var a0=Math.max(0,us-0.055-g2*0.045), a1=us;
       ctx.beginPath(); var s0=ptOn(path,a0); ctx.moveTo(s0.x,s0.y);
       for(var q=1;q<=6;q++){var s1=ptOn(path,a0+(a1-a0)*q/6); ctx.lineTo(s1.x,s1.y);}
-      ctx.globalAlpha=g2===0?0.95:(g2===1?0.38:0.18);
+      ctx.globalAlpha=(g2===0?0.95:(g2===1?0.38:0.18))*hfade;
       ctx.lineWidth=g2===0?3.6:(g2===1?6:9);
       ctx.strokeStyle=g2===0?"#ffffff":a; ctx.shadowColor=glow(); ctx.shadowBlur=g2===0?22:14;
       ctx.stroke();
     }
     var hd=ptOn(path,us);
-    ctx.globalAlpha=.95; ctx.beginPath(); ctx.arc(hd.x,hd.y,4.2,0,7); ctx.fillStyle="#fff"; ctx.shadowColor=glow(); ctx.shadowBlur=20; ctx.fill();
+    ctx.globalAlpha=.95*hfade; ctx.beginPath(); ctx.arc(hd.x,hd.y,4.2,0,7); ctx.fillStyle="#fff"; ctx.shadowColor=glow(); ctx.shadowBlur=20; ctx.fill();
     ctx.restore();
     var mp=path[path.length-1];
     var pulse=0.55+0.45*Math.sin(VPHASE*4);
