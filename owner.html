@@ -122,6 +122,11 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
     .pill{border:1px solid var(--a);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.3px;transition:all .3s}
   </style>
 <style id="rvmotion">
+.who{margin-inline-start:auto;display:flex;gap:7px;align-items:baseline;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);text-align:right}
+.who b{color:var(--fg);font-weight:700}
+.who i{color:var(--a);font-style:normal}
+@media (max-width:560px){.who{flex-basis:100%;justify-content:flex-end;margin:0 0 4px 0;font-size:9.5px}}
+
 .bkrow .bt i{position:relative;overflow:hidden}
 .bkrow .bt i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 24%,rgba(255,255,255,.8) 50%,transparent 76%);opacity:.32;transform:translateX(-120%);animation:pshine 3.6s cubic-bezier(.45,0,.55,1) infinite alternate;will-change:transform;pointer-events:none}
 .bkrow:nth-child(2) .bt i::after{animation-delay:.3s}.bkrow:nth-child(3) .bt i::after{animation-delay:.6s}.bkrow:nth-child(4) .bt i::after{animation-delay:.9s}.bkrow:nth-child(5) .bt i::after{animation-delay:1.2s}
@@ -211,6 +216,7 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
 <body>
 <div class="wrap">
   <header>
+    <div class="who"><b>MOSTAFA ASHRAF</b><i>·</i><b>YOUSSEF HANAFY</b></div>
     <div class="brand"><div class="logo">R</div><div><div class="bt">RECROVA <span style="color:var(--a)">CORE</span></div><div class="bs">OWNER CONSOLE</div></div></div>
     <div class="tools">
       <button class="tg" id="olo" style="margin-inline-end:8px">LOG OUT</button>
@@ -357,7 +363,9 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
     var c=el(); if(!c) return false;
     var w=Math.round(c.clientWidth||(c.parentElement?c.parentElement.clientWidth:0)||0);
     if(w<80) return false;
-    var h=window.innerWidth<560?250:300;
+    var h;
+    if(VSTYLE==="rings"){var cw0=w/3, r0=Math.min(cw0*0.40,90); h=Math.round(2*r0+76);}
+    else h=window.innerWidth<560?250:300;
     if(!force && ctx && Math.abs(w-VW)<2 && h===VH) return true;
     VW=w; VH=h;
     c.width=Math.round(VW*DPR); c.height=Math.round(VH*DPR); c.style.height=VH+"px";
@@ -414,6 +422,10 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       label(String(d[j]),pt.x,pt.y-15,11.5,a);
       if(VDATA.labels[j]) label(String(VDATA.labels[j]),pt.x,bottom+22,10,"#7f88ad");
     }
+    var tl=(VPHASE%4)/4, tp=tl*(pts.length-1), ti=Math.floor(tp), tf=tp-ti;
+    var TA=pts[Math.min(ti,pts.length-1)], TB=pts[Math.min(ti+1,pts.length-1)];
+    var hx=TA.x+(TB.x-TA.x)*tf, hy=TA.y+(TB.y-TA.y)*tf;
+    ctx.save(); ctx.beginPath(); ctx.arc(hx,hy,4.6,0,7); ctx.fillStyle="#fff"; ctx.globalAlpha=.85; ctx.shadowColor=glow(); ctx.shadowBlur=20; ctx.fill(); ctx.restore();
     var mp=path[path.length-1];
     var pulse=0.55+0.45*Math.sin(VPHASE*4);
     ctx.save();
@@ -426,9 +438,9 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
 /* ---------- 2: capacity rings ---------- */
   function drawRings(p){
     var a=accent(), caps=VDATA.cap.length?VDATA.cap:[{pct:0,l:"—",used:0,total:1,unit:""}];
-    var n=caps.length, cw=VW/n, r=Math.min(cw*0.30, VH*0.27);
+    var n=caps.length, cw=VW/n, r=Math.min(cw*0.40,90);
     caps.forEach(function(c,i){
-      var cx=cw*(i+0.5), cy=VH*0.40;
+      var cx=cw*(i+0.5), cy=VH*0.5-14;
       var cyc=((VPHASE+i*1.3)%7)/7;
       var recount=cyc<0.24?ease(cyc/0.24):1;
       var val=Math.max(0,Math.min(100,c.pct))*ease(p)*recount;
@@ -439,7 +451,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       ctx.strokeStyle=g; ctx.lineCap="round"; ctx.shadowColor=glow(); ctx.shadowBlur=18;
       ctx.beginPath(); ctx.arc(cx,cy,r,st,en); ctx.stroke();
       var sw=VPHASE*1.15+i*0.7;
-      ctx.globalAlpha=.30; ctx.lineWidth=2.5; ctx.strokeStyle=a; ctx.shadowBlur=10;
+      ctx.globalAlpha=.55; ctx.lineWidth=3.6; ctx.strokeStyle=a; ctx.shadowBlur=14;
       ctx.beginPath(); ctx.arc(cx,cy,r+8,sw,sw+1.05); ctx.stroke(); ctx.globalAlpha=1;
       var pulse=0.6+0.4*Math.sin(VPHASE*3+i);
       var hx=cx+Math.cos(en)*r, hy=cy+Math.sin(en)*r;
