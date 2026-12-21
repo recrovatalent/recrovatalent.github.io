@@ -1,0 +1,19 @@
+{
+  "name": "Recrova Core",
+  "short_name": "الأونر",
+  "description": "لوحة المالك — Recrova Talent live metrics, storage and security.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/owner.html",
+  "scope": "/owner.html",
+  "id": "/owner.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#04060c",
+  "theme_color": "#04060c",
+  "icons": [
+    { "src": "/owner-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/owner-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/owner-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
