@@ -85,7 +85,9 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .dpanel{position:absolute;inset:0 0 0 auto;width:min(560px,100%);background:#080a14;border-inline-start:1px solid var(--line);padding:18px;overflow:auto;animation:slide .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes slide{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
-.dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.dhead h2{flex:0 0 auto}
+#secpill{max-width:100%;white-space:normal;line-height:1.35;font-size:10.5px;padding:5px 10px;border-radius:8px;letter-spacing:.6px}
 .dhead h3{margin:0;font-size:14px;color:var(--a);letter-spacing:1.4px}
 .rowi{border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-bottom:9px;background:rgba(255,255,255,.02)}
 .rowi b{font-size:13px}
@@ -120,6 +122,15 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
     .pill{border:1px solid var(--a);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.3px;transition:all .3s}
   </style>
 <style id="rvmotion">
+.bkrow .bt i{position:relative;overflow:hidden}
+.bkrow .bt i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 24%,rgba(255,255,255,.8) 50%,transparent 76%);opacity:.32;transform:translateX(-120%);animation:pshine 3.6s cubic-bezier(.45,0,.55,1) infinite alternate;will-change:transform;pointer-events:none}
+.bkrow:nth-child(2) .bt i::after{animation-delay:.3s}.bkrow:nth-child(3) .bt i::after{animation-delay:.6s}.bkrow:nth-child(4) .bt i::after{animation-delay:.9s}.bkrow:nth-child(5) .bt i::after{animation-delay:1.2s}
+#secbox{position:relative;overflow:hidden}
+#secbox::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 32%,rgba(80,255,160,.16) 50%,transparent 68%);transform:translateX(-120%);animation:pshine 7s ease-in-out infinite alternate;will-change:transform}
+.pwrap>.pcard:first-child{position:relative;overflow:hidden}
+.pwrap>.pcard:first-child::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 34%,rgba(80,255,160,.20) 50%,transparent 66%);transform:translateX(-120%);animation:pshine 5.5s ease-in-out infinite alternate;will-change:transform}
+@media (prefers-reduced-motion: reduce){.bkrow .bt i::after,#secbox::after,.pwrap>.pcard:first-child::after{animation:none;opacity:0}}
+
 .pbar i{position:relative;overflow:hidden}
 .pbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 22%,rgba(255,255,255,.75) 50%,transparent 76%);opacity:.32;transform:translateX(-120%);animation:pshine 3.2s cubic-bezier(.45,0,.55,1) infinite alternate;will-change:transform;pointer-events:none}
 .pbar:nth-child(2) i::after{animation-delay:.22s}.pbar:nth-child(3) i::after{animation-delay:.44s}.pbar:nth-child(4) i::after{animation-delay:.66s}.pbar:nth-child(5) i::after{animation-delay:.88s}.pbar:nth-child(6) i::after{animation-delay:1.1s}.pbar:nth-child(7) i::after{animation-delay:1.32s}
@@ -622,9 +633,9 @@ $("app").style.display="block";SFX.load();
 
   function secState(d){
     if(!d) return {k:"na",t:"n/a",c:"#7f88ad"};
-    if((d.suspended||0)>=3||(d.new_24h||0)>=20) return {k:"bad",t:"Alert: high suspensions or signups",c:"#ff4d5e"};
-    if((d.open_reports||0)>0||(d.pending_verifications||0)>0) return {k:"warn",t:"Open reports or verification requests",c:"#ffb020"};
-    return {k:"ok",t:"Nothing needs attention",c:"var(--a)"};
+    if((d.suspended||0)>=3||(d.new_24h||0)>=20) return {k:"bad",t:"Alert",c:"#ff4d5e"};
+    if((d.open_reports||0)>0||(d.pending_verifications||0)>0) return {k:"warn",t:"Needs attention",c:"#ffb020"};
+    return {k:"ok",t:"All clear",c:"var(--a)"};
   }
   function renderSec(d){
     const box=$("secbox"), pill=$("secpill"); if(!box) return;
