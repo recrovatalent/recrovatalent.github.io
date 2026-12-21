@@ -190,10 +190,6 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
     </div>
     
     
-    <div class="section" id="installbox">
-      <div class="dhead" style="margin-bottom:8px"><h2 style="margin:0">&gt; INSTALL</h2></div>
-      <div class="note">iPhone (Safari): Share ↗ then Add to Home Screen.<br>Android (Chrome): menu ⋮ then Install app.</div>
-    </div>
     <footer>
 LIVE DATA · RECROVA TALENT · OWNER ONLY</footer>
   </div>
@@ -493,7 +489,7 @@ tg.onclick=()=>{setTheme(document.documentElement.dataset.theme==="green"?"purpl
 function tick(){const d=new Date();$("clock").textContent=d.toLocaleTimeString("en-GB")+" · "+d.toLocaleDateString("en-GB");}
 tick();setInterval(tick,1000);
 function typeLine(txt){const el=$("term");el.textContent="";let i=0;const iv=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i%2===0)SFX.key();if(i>=txt.length)clearInterval(iv)},28);}
-function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<div class="gate"><div class="logo" style="margin:0 auto 14px">R</div><h1 style="margin:0 0 8px;font-size:17px">'+msg+'</h1><div class="note">ACCESS RESTRICTED · OWNER ONLY</div>'+(link?'<a href="./">Back to site</a>':'')+'</div>';}
+function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<div class="gate"><div class="logo" style="margin:0 auto 14px">R</div><h1 style="margin:0 0 8px;font-size:17px">'+msg+'</h1>'+(link?'<a href="./">Back to site</a>':'')+'</div>';}
 (async()=>{
   const sb=supabase.createClient(SB_URL,SB_KEY);
     let s=null;try{const r=await sb.auth.getSession();s=r.data.session;}catch(e){}
@@ -503,7 +499,7 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
   function loginBox(msg){
     gateBox('<div class="logo" style="margin:0 auto 14px">R</div>'+
       '<h1 style="margin:0 0 6px;font-size:17px">'+msg+'</h1>'+
-      '<div class="note" style="margin:0 0 14px">Owner only. Sign in with the owner account.</div>'+
+      ''+
       '<input id="ogem" type="email" autocomplete="username" placeholder="Email" style="width:100%;margin:6px 0;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-family:inherit;font-size:13px">'+
       '<input id="ogpw" type="password" autocomplete="current-password" placeholder="Password" style="width:100%;margin:6px 0;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-family:inherit;font-size:13px">'+
       '<button id="ogbtn" class="tg" style="width:100%;margin-top:8px;font-weight:800;padding:11px;border-radius:9px">Sign in</button>'+
@@ -528,7 +524,7 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
   function notOwnerBox(){
     gateBox('<div class="logo" style="margin:0 auto 14px">R</div>'+
       '<h1 style="margin:0 0 6px;font-size:17px">Owner only</h1>'+
-      '<div class="note" style="margin:0 0 14px">This account is not the owner.</div>'+
+      ''+
       '<button id="ogout" class="tg" style="width:100%;font-weight:800;padding:11px;border-radius:9px">Sign in with another account</button>'+
       '<a href="/" style="display:inline-block;margin-top:12px">Back to site</a>');
     $("ogout").onclick=async function(){try{await sb.auth.signOut();}catch(_){}location.reload();};
