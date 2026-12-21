@@ -487,13 +487,13 @@ const SB_KEY="sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD";
 const OWNER="95ab8503-f329-4731-ade5-73e034d6b6a0";
 const $=id=>document.getElementById(id);
 const tg={textContent:"",onclick:null};
-function setTheme(t){document.documentElement.dataset.theme=t;tg.textContent=t==="green"?"GREEN":"PURPLE";try{localStorage.setItem("rv_core_theme",t)}catch(e){}}
+function setTheme(t){document.documentElement.dataset.theme=t;tg.textContent=t==="green"?"اللون: أخضر":"اللون: بنفسجي";try{localStorage.setItem("rv_core_theme",t)}catch(e){}}
 try{const t=localStorage.getItem("rv_core_theme");if(t)setTheme(t)}catch(e){}
 tg.onclick=()=>{setTheme(document.documentElement.dataset.theme==="green"?"purple":"green");SFX.key();};
 function tick(){const d=new Date();$("clock").textContent=d.toLocaleTimeString("en-GB")+" · "+d.toLocaleDateString("en-GB");}
 tick();setInterval(tick,1000);
 function typeLine(txt){const el=$("term");el.textContent="";let i=0;const iv=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i%2===0)SFX.key();if(i>=txt.length)clearInterval(iv)},28);}
-function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<div class="gate"><div class="logo" style="margin:0 auto 14px">R</div><h1 style="margin:0 0 8px;font-size:17px">'+msg+'</h1><div class="note">ACCESS RESTRICTED · OWNER ONLY</div>'+(link?'<a href="./">الSign in إلى الموقع</a>':'')+'</div>';}
+function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<div class="gate"><div class="logo" style="margin:0 auto 14px">R</div><h1 style="margin:0 0 8px;font-size:17px">'+msg+'</h1><div class="note">ACCESS RESTRICTED · OWNER ONLY</div>'+(link?'<a href="./">Back to site</a>':'')+'</div>';}
 (async()=>{
   const sb=supabase.createClient(SB_URL,SB_KEY);
     let s=null;try{const r=await sb.auth.getSession();s=r.data.session;}catch(e){}
@@ -512,15 +512,15 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
     const btn=$("ogbtn"), em=$("ogem"), pw=$("ogpw"), msgEl=$("ogmsg");
     const go=async function(){
       const e=(em.value||"").trim(), p=pw.value||"";
-      if(!e||!p){msgEl.textContent="اكتب البريد وPassword.";return;}
-      btn.disabled=true; msgEl.textContent="جاري الSign in…";
+      if(!e||!p){msgEl.textContent="Enter email and password.";return;}
+      btn.disabled=true; msgEl.textContent="Signing in…";
       try{
         const r=await sb.auth.signInWithPassword({email:e,password:p});
-        if(r.error){msgEl.textContent="البريد أو Password غير صحيحة.";btn.disabled=false;return;}
+        if(r.error){msgEl.textContent="Wrong email or password.";btn.disabled=false;return;}
         const u=r.data&&r.data.user;
         if(!u||u.id!==OWNER){msgEl.textContent="That account is not the owner.";try{await sb.auth.signOut();}catch(_){}btn.disabled=false;return;}
-        msgEl.textContent="تم الSign in…"; location.reload();
-      }catch(err){msgEl.textContent="تعذّر الSign in، جرّب تاني.";btn.disabled=false;}
+        msgEl.textContent="Signed in…"; location.reload();
+      }catch(err){msgEl.textContent="Sign-in failed, try again.";btn.disabled=false;}
     };
     btn.onclick=go;
     pw.addEventListener("keydown",function(ev){if(ev.key==="Enter")go();});
@@ -528,8 +528,8 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
   function notOwnerBox(){
     gateBox('<div class="logo" style="margin:0 auto 14px">R</div>'+
       '<h1 style="margin:0 0 6px;font-size:17px">Owner only</h1>'+
-      '<div class="note" style="margin:0 0 14px">الحساب اللي مسجّل Sign inه مش حساب المالك.</div>'+
-      '<button id="ogout" class="tg" style="width:100%;font-weight:800;padding:11px;border-radius:9px">تسجيل الSign in بحساب تاني</button>'+
+      '<div class="note" style="margin:0 0 14px">This account is not the owner.</div>'+
+      '<button id="ogout" class="tg" style="width:100%;font-weight:800;padding:11px;border-radius:9px">Sign in with another account</button>'+
       '<a href="/" style="display:inline-block;margin-top:12px">Back to site</a>');
     $("ogout").onclick=async function(){try{await sb.auth.signOut();}catch(_){}location.reload();};
   }
@@ -538,7 +538,7 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
   if(!window.__DEMO&&(!s.user||s.user.id!==OWNER)){notOwnerBox();return;}
 $("app").style.display="block";SFX.load();
   if(window.__DEMO){VDATA.days=[2,5,3,7,4,6,5];VDATA.labels=["S","S","M","T","W","T","F"];VDATA.metrics=[15,3,2,1,100,2];VDATA.mlabels=["USERS","POSTS","JOBS","APPS","MSGS","VERIF"];VDATA.cap=[{l:"DATABASE",used:"31.2",total:500,unit:"MB",pct:6.2},{l:"STORAGE",used:"5.2",total:1024,unit:"MB",pct:0.5},{l:"EGRESS",used:"0.93",total:5,unit:"GB",pct:19}];}setTimeout(()=>SFX.beep(),450);
-  typeLine("> owner verified · live");
+  typeLine("> secure channel established · owner verified · streaming live metrics…");
   const PANEL_MAP={profiles:"accounts",posts:"posts",jobs:"jobs",applications:"applications",messages:"messages",verification_requests:"verifications"};
   const tables=[["messages","MESSAGES"]].slice(0,0).concat([["posts","ACCOUNTS"]].slice(0,0)).concat([["posts","POSTS"],["jobs","JOBS"],["applications","APPLICATIONS"],["messages","MESSAGES"],["profile_views","PROFILE_VIEWS"],["notifications","NOTIFICATIONS"],["verification_requests","VERIFICATIONS"]]);
   const els={};
@@ -571,21 +571,21 @@ $("app").style.display="block";SFX.load();
 
   function secState(d){
     if(!d) return {k:"na",t:"n/a",c:"#7f88ad"};
-    if((d.suspended||0)>=3||(d.new_24h||0)>=20) return {k:"bad",t:"تنبيه: إيقافات أو تسجيلات مرتفعة",c:"#ff4d5e"};
-    if((d.open_reports||0)>0||(d.pending_verifications||0)>0) return {k:"warn",t:"فيه بلاغات أو طلبات توثيق مفتوحة",c:"#ffb020"};
-    return {k:"ok",t:"لا شيء يحتاج انتباه",c:"var(--a)"};
+    if((d.suspended||0)>=3||(d.new_24h||0)>=20) return {k:"bad",t:"Alert: high suspensions or signups",c:"#ff4d5e"};
+    if((d.open_reports||0)>0||(d.pending_verifications||0)>0) return {k:"warn",t:"Open reports or verification requests",c:"#ffb020"};
+    return {k:"ok",t:"Nothing needs attention",c:"var(--a)"};
   }
   function renderSec(d){
     const box=$("secbox"), pill=$("secpill"); if(!box) return;
     const st=secState(d);
     if(pill){pill.textContent=st.t;pill.style.color=st.c;pill.style.borderColor=st.c;pill.style.boxShadow="0 0 14px "+st.c;}
     const r2=(l,v)=>'<div class="srow"><span>'+l+'</span><b dir="ltr">'+(d?(v==null?"—":v):"n/a")+'</b></div>';
-    box.innerHTML=r2("حسابات جديدة آخر ٢٤ ساعة",d&&d.new_24h)
-      +r2("حسابات جديدة آخر ٧ أيام",d&&d.new_7d)
-      +r2("حسابات موقوفة",d&&d.suspended)
-      +r2("بلاغات مفتوحة",d&&d.open_reports)
-      +r2("طلبات توثيق معلّقة",d&&d.pending_verifications)
-      +'<div class="snote">محاولات الSign in الفاشلة: n/a — بياناتها موجودة فقط في لوحة Supabase (Logs)، مش مقروءة من الموقع.</div>';
+    box.innerHTML=r2("New accounts, last 24h",d&&d.new_24h)
+      +r2("New accounts, last 7 days",d&&d.new_7d)
+      +r2("Suspended accounts",d&&d.suspended)
+      +r2("Open reports",d&&d.open_reports)
+      +r2("Pending verifications",d&&d.pending_verifications)
+      +'<div class="snote">Failed sign-ins: غير متاح — بياناتها موجودة فقط في لوحة Supabase (Logs)</div>';
   }
   const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
   function renderStore(stats,note){
@@ -593,7 +593,7 @@ $("app").style.display="block";SFX.load();
     const dbMb=stats?stats.db_bytes/MB:31.2, stMb=stats?stats.storage_bytes/MB:5.2;
     cn.innerHTML='<div class="srow"><span>قاعدة البيانات</span><b dir="ltr">'+dbMb.toFixed(1)+' / 500 MB</b></div>'
       +'<div class="srow"><span>التخزين</span><b dir="ltr">'+stMb.toFixed(1)+' / 1024 MB</b></div>'
-      +'<div class="srow"><span>الإيجرس هذا الشهر</span><b dir="ltr">0.93 / 5 GB</b></div>'
+      +'<div class="srow"><span>EGRESS THIS MONTH</span><b dir="ltr">0.93 / 5 GB</b></div>'
       +'<div class="snote">'+note+'</div>';
     const bks=(stats&&stats.buckets&&stats.buckets.length)?stats.buckets.map(b=>({n:b.name,mb:(b.bytes||0)/MB})):(window.__DEMO?[{n:"recrova-messages",mb:2.6},{n:"recrova-images",mb:2.0},{n:"recrova-cvs",mb:0.7},{n:"id-verification",mb:0.1}]:[]);
     if(!bks.length){ bb.innerHTML=""; return; }
@@ -663,7 +663,7 @@ async function panelAccounts(q){
   if(r.error){console.warn("accounts",r.error);return drawer(true,"ACCOUNTS",'<div class="m">تعذّر تحميل قائمة الحسابات الآن. جرّب البحث بالاسم.</div>'+searchBox(q));}
   const rows=r.data||[];
   drawer(true,"ACCOUNTS · "+rows.length,searchBox(q)+(rows.map(p=>row(esc(p.name||"—")+(p.verified?" ✔":"")+(p.suspended?" ⛔":""),
-      esc(p.headline||"")+" · "+(p.kind==="company"?"Company":"Person")+" · "+fmt(p.created_at),
+      esc(p.headline||"")+" · "+(p.kind==="company"?"شركة":"شخص")+" · "+fmt(p.created_at),
       btn("تفاصيل","acc",p.id))).join("")||"<div class='m'>لا نتائج — اكتب اسم للبحث.</div>"));
   const qi=$("qacc"); if(qi){qi.addEventListener("keydown",e=>{if(e.key==="Enter")panelAccounts(qi.value.trim())});}
 }
@@ -680,11 +680,11 @@ async function panelAccount(id){
   const r=await SB.rpc("admin_account_review",{p_id:id});
   if(r.error){console.warn("review",r.error);return drawer(true,"ACCOUNT",'<div class="m">'+friendly(r.error,"review")+"</div>");}
   const d=r.data||{},p=d.profile||{},c=d.counts||{};
-  let h=row(esc(p.name||"—"),esc(p.headline||"")+" · "+(p.kind==="company"?"Company":"Person")+" · انضم "+fmt(p.created_at)+"<br>منشورات "+(c.posts||0)+" · وظائف "+(c.jobs||0)+" · تقديمات "+(c.applications||0)+" · بلاغات "+(c.reports||0),
+  let h=row(esc(p.name||"—"),esc(p.headline||"")+" · "+(p.kind==="company"?"شركة":"شخص")+" · انضم "+fmt(p.created_at)+"<br>منشورات "+(c.posts||0)+" · وظائف "+(c.jobs||0)+" · تقديمات "+(c.applications||0)+" · بلاغات "+(c.reports||0),
     btn(p.verified?"إلغاء التوثيق":"توثيق","verify",id)+btn(p.suspended?"رفع الإيقاف":"إيقاف الحساب","suspend",id,{danger:true}));
   h+='<div class="rowi"><b>تحذير</b><div class="acts"><input class="searchbox" id="wtext" placeholder="نص التحذير" style="margin:0"><button data-act="warn" data-id="'+esc(id)+'">إرسال</button></div></div>';
-  (d.posts||[]).slice(0,10).forEach(x=>{h+=row(esc((x.body||"(بدون نص)").slice(0,120)),fmt(x.created_at),btn("Remove المنشور","delpost",x.id,{danger:true}))});
-  (d.reports||[]).slice(0,10).forEach(x=>{h+=row("Report: "+esc(x.reason||""),esc(x.item_type||"")+" · "+fmt(x.created_at)+" · "+esc(x.status||""),"")});
+  (d.posts||[]).slice(0,10).forEach(x=>{h+=row(esc((x.body||"(بدون نص)").slice(0,120)),fmt(x.created_at),btn("إزالة المنشور","delpost",x.id,{danger:true}))});
+  (d.reports||[]).slice(0,10).forEach(x=>{h+=row("بلاغ: "+esc(x.reason||""),esc(x.item_type||"")+" · "+fmt(x.created_at)+" · "+esc(x.status||""),"")});
   drawer(true,"ACCOUNT",h);
 }
 
@@ -700,7 +700,7 @@ async function panelPosts(){
   const r=await ownerList("posts");
   if(r.err) return drawer(true,"POSTS",'<div class="m">'+friendly(r.err,"posts")+"</div>");
   const rows=r.rows;
-  drawer(true,"POSTS · "+rows.length,rows.map(x=>row(esc((x.body||"(صورة فقط)").slice(0,140)),esc(x.author_name||"")+" · "+fmt(x.created_at)+(x.image_path?" · 🖼":""),btn("Remove","delpost",x.id,{danger:true}))).join("")||"<div class='m'>None.</div>");
+  drawer(true,"POSTS · "+rows.length,rows.map(x=>row(esc((x.body||"(صورة فقط)").slice(0,140)),esc(x.author_name||"")+" · "+fmt(x.created_at)+(x.image_path?" · 🖼":""),btn("إزالة","delpost",x.id,{danger:true}))).join("")||"<div class='m'>لا يوجد.</div>");
 }
 
 async function panelJobs(){
@@ -708,7 +708,7 @@ async function panelJobs(){
   const r=await ownerList("jobs");
   if(r.err) return drawer(true,"JOBS",'<div class="m">'+friendly(r.err,"jobs")+"</div>");
   const rows=r.rows;
-  drawer(true,"JOBS · "+rows.length,rows.map(x=>row(esc(x.title||"—"),esc(x.location||"")+" · "+fmt(x.created_at)+(x.closed?" · مغلقة":""),btn("Remove","deljob",x.id,{danger:true}))).join("")||"<div class='m'>None.</div>");
+  drawer(true,"JOBS · "+rows.length,rows.map(x=>row(esc(x.title||"—"),esc(x.location||"")+" · "+fmt(x.created_at)+(x.closed?" · مغلقة":""),btn("إزالة","deljob",x.id,{danger:true}))).join("")||"<div class='m'>لا يوجد.</div>");
 }
 
 async function panelApplications(){
@@ -716,7 +716,7 @@ async function panelApplications(){
   const r=await ownerList("applications");
   if(r.err) return drawer(true,"APPLICATIONS",'<div class="m">'+friendly(r.err,"applications")+"</div>");
   const rows=r.rows;
-  drawer(true,"APPLICATIONS · "+rows.length,rows.map(x=>row(esc(x.job_title||"طلب"),esc(x.applicant_name||"")+" · "+esc(x.status||"")+" · "+fmt(x.created_at),"")).join("")||"<div class='m'>None.</div>");
+  drawer(true,"APPLICATIONS · "+rows.length,rows.map(x=>row(esc(x.job_title||"طلب"),esc(x.applicant_name||"")+" · "+esc(x.status||"")+" · "+fmt(x.created_at),"")).join("")||"<div class='m'>لا يوجد.</div>");
 }
 
 async function panelVerifications(){
@@ -725,7 +725,7 @@ async function panelVerifications(){
   if(r.err) return drawer(true,"VERIFICATIONS",'<div class="m">'+friendly(r.err,"verifications")+"</div>");
   const rows=r.rows;
   drawer(true,"VERIFICATIONS · "+rows.length,rows.map(x=>row(esc(x.full_name||"طلب توثيق"),(x.has_front?"صورة أمام":"بدون صورة")+" · "+fmt(x.created_at)+" · "+esc(x.status||""),
-    btn("توثيق الحساب","verify",x.user_id)+btn("إلغاء","unverify",x.user_id))).join("")||"<div class='m'>None.</div>");
+    btn("توثيق الحساب","verify",x.user_id)+btn("إلغاء","unverify",x.user_id))).join("")||"<div class='m'>لا يوجد.</div>");
 }
 
 async function panelReports(){
@@ -733,12 +733,12 @@ async function panelReports(){
   const r=await ownerList("reports");
   if(r.err) return drawer(true,"REPORTS",'<div class="m">'+friendly(r.err,"reports")+"</div>");
   const rows=r.rows;
-  drawer(true,"REPORTS · "+rows.length,rows.map(x=>row("Report: "+esc(x.reason||""),esc(x.job_title||"")+" · "+fmt(x.created_at)+" · "+(x.reviewed_at?"تمت المراجعة":"مفتوح"),
-    btn("Remove المحتوى","delreported",x.id,{danger:true}))).join("")||"<div class='m'>None.</div>");
+  drawer(true,"REPORTS · "+rows.length,rows.map(x=>row("بلاغ: "+esc(x.reason||""),esc(x.job_title||"")+" · "+fmt(x.created_at)+" · "+(x.reviewed_at?"Reviewed":"مفتوح"),
+    btn("إزالة المحتوى","delreported",x.id,{danger:true}))).join("")||"<div class='m'>لا يوجد.</div>");
 }
 
 function panelMessages(){
-  drawer(true,"MESSAGES","<div class='m'>الرسائل تُعرض كعدد فقط. محتوى المحادثات الخاصة بين المستخدمين n/a من هنا نهائياً.</div>");
+  drawer(true,"MESSAGES","<div class='m'>Messages are shown as counts only. Private chats are not readable here.</div>");
 }
 
 const P={accounts:()=>panelAccounts(""),posts:panelPosts,jobs:panelJobs,applications:panelApplications,verifications:panelVerifications,reports:panelReports,messages:panelMessages};
@@ -753,7 +753,7 @@ document.addEventListener("click",async function(e){
   e.preventDefault();
   const act=b.dataset.act,id=b.dataset.id;
   await ready();
-  if(!allowed()){errbeep();alert("غير مصرّح");return;}
+  if(!allowed()){errbeep();alert("Owner only");return;}
   click();
   try{
     let r=null;
@@ -762,9 +762,9 @@ document.addEventListener("click",async function(e){
     if(act==="unverify"){if(!confirm("إلغاء التوثيق؟"))return;r=await SB.rpc("set_verification",{target:id,v:false});}
     if(act==="suspend"){if(!confirm("إيقاف الحساب؟"))return;r=await SB.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"من OWNER CONSOLE"});}
     if(act==="warn"){const t=($("wtext")&&$("wtext").value||"").trim();if(t.length<2){alert("اكتب نص التحذير");return;}r=await SB.rpc("admin_warn",{p_id:id,p_body:t});}
-    if(act==="delpost"){if(!confirm("Remove المنشور نهائياً؟"))return;r=await SB.rpc("admin_remove_item",{p_type:"post",p_id:String(id)});}
-    if(act==="deljob"){if(!confirm("Remove الوظيفة نهائياً؟"))return;r=await SB.rpc("admin_remove_item",{p_type:"job",p_id:String(id)});}
-    if(act==="delreported"){if(!confirm("Remove المحتوى المبلّغ عنه؟"))return;r=await SB.rpc("admin_remove_reported",{rid:id});}
+    if(act==="delpost"){if(!confirm("إزالة المنشور نهائياً؟"))return;r=await SB.rpc("admin_remove_item",{p_type:"post",p_id:String(id)});}
+    if(act==="deljob"){if(!confirm("إزالة الوظيفة نهائياً؟"))return;r=await SB.rpc("admin_remove_item",{p_type:"job",p_id:String(id)});}
+    if(act==="delreported"){if(!confirm("إزالة المحتوى المبلّغ عنه؟"))return;r=await SB.rpc("admin_remove_reported",{rid:id});}
     if(r&&r.error){errbeep();alert("خطأ: "+r.error.message);}
     else{okbeep();b.textContent="تم ✓";b.disabled=true;}
   }catch(err){errbeep();alert(String(err));}
