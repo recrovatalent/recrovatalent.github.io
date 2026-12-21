@@ -409,14 +409,18 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a2)*R,cy+Math.sin(a2)*R); ctx.stroke(); }
     ctx.restore();
     var sweep=(VPHASE*0.85)%(Math.PI*2);
-    ctx.save(); ctx.lineCap="round";
-    for(var s=0;s<34;s++){
-      var aa=sweep-s*0.042;
-      ctx.globalAlpha=0.30*(1-s/34);
-      ctx.strokeStyle=a; ctx.lineWidth=s<3?2.4:1.6;
-      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(aa)*R,cy+Math.sin(aa)*R); ctx.stroke();
-    }
-    ctx.globalAlpha=1; ctx.restore();
+    ctx.save();
+    try{
+      var cg=ctx.createConicGradient(sweep,cx,cy);
+      cg.addColorStop(0,"rgba(80,255,160,.30)");
+      cg.addColorStop(0.05,"rgba(80,255,160,.12)");
+      cg.addColorStop(0.13,"rgba(80,255,160,0)");
+      cg.addColorStop(1,"rgba(80,255,160,0)");
+      ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fillStyle=cg; ctx.fill();
+    }catch(e){}
+    ctx.strokeStyle=a; ctx.lineWidth=2; ctx.shadowColor=glow(); ctx.shadowBlur=14;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(sweep)*R,cy+Math.sin(sweep)*R); ctx.stroke();
+    ctx.restore();
     var max=Math.max.apply(null,m.concat([1]));
     var g=ctx.createRadialGradient(cx,cy,4,cx,cy,R); g.addColorStop(0,glow()); g.addColorStop(1,"rgba(0,0,0,0)");
     ctx.save(); ctx.beginPath();
@@ -432,9 +436,9 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
     ctx.strokeStyle=a; ctx.lineWidth=2; ctx.shadowColor=glow(); ctx.shadowBlur=18; ctx.stroke();
     ctx.restore();
     verts.forEach(function(vt,i){
-      var blip=Math.max(0,Math.sin(VPHASE*1.7+i*1.9));
-      ctx.save(); ctx.beginPath(); ctx.arc(vt.x,vt.y,3.6+3.4*blip,0,7);
-      ctx.fillStyle="#fff"; ctx.globalAlpha=.35+.65*blip; ctx.shadowColor=glow(); ctx.shadowBlur=14+10*blip; ctx.fill();
+      var blip=0.5+0.5*Math.sin(VPHASE*1.1+i*1.9);
+      ctx.save(); ctx.beginPath(); ctx.arc(vt.x,vt.y,3.6+1.2*blip,0,7);
+      ctx.fillStyle="#fff"; ctx.globalAlpha=.55+.35*blip; ctx.shadowColor=glow(); ctx.shadowBlur=14+10*blip; ctx.fill();
       ctx.globalAlpha=1; ctx.restore();
       var lx=cx+Math.cos(vt.ang)*(R+24), ly=cy+Math.sin(vt.ang)*(R+24);
       lx=Math.max(30,Math.min(VW-30,lx)); ly=Math.max(12,Math.min(VH-14,ly));
