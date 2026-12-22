@@ -2078,3 +2078,37 @@ function boot(){
 setTimeout(boot,4000);
 window.RVPUSH={enable:async function(){try{var p=await Notification.requestPermission();if(p==='granted')await sub();return p}catch(e){return 'err'}},sync:sub};
 })();
+/* v276: APK version awareness + update check from version.json */
+;(function(){
+try{
+ var q=new URLSearchParams(location.search);
+ var av=q.get('appv')||'';
+ if(av){try{sessionStorage.setItem('rvapp','1')}catch(e){}}
+ if(!av)return;
+ window.__RVAPPV=av;
+ function ar2(){return typeof lang!=='undefined'&&lang==='ar'}
+ function cmp(a,b){a=String(a).split('.').map(Number);b=String(b).split('.').map(Number);for(var i=0;i<3;i++){if((a[i]||0)>(b[i]||0))return 1;if((a[i]||0)<(b[i]||0))return -1}return 0}
+ function banner(box,v){
+  if(document.getElementById('rvapknew'))return;
+  var d=document.createElement('div');d.id='rvapknew';
+  d.style.cssText='margin:12px 0;padding:12px;border-radius:14px;background:#2d2656;border:1px solid #5B2DE8;text-align:center';
+  var t=document.createElement('div');t.style.cssText='font-weight:700;margin-bottom:8px';t.textContent=ar2()?'نسخة جديدة '+v+' متاحة':'New version '+v+' is available';
+  var a=document.createElement('a');a.className='btn';a.style.cssText='display:block;text-decoration:none';a.href=box.__apk||'/download.html';a.textContent=ar2()?'تحميل التحديث':'Download update';
+  d.appendChild(t);d.appendChild(a);box.appendChild(d);
+ }
+ function poll(){
+  var box=document.getElementById('rvvbox');
+  if(!box)return;
+  var cur=box.querySelector('#rvvcur');
+  if(cur&&cur.getAttribute('data-av')!==av){cur.setAttribute('data-av',av);cur.textContent=(ar2()?'الإصدار الحالي: ':'Current version: ')+av}
+  fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+   if(!j||!j.version)return;
+   box.__apk=j.apk||'/download.html';
+   if(cmp(j.version,av)>0)banner(box,j.version);
+  }).catch(function(){});
+ }
+ setInterval(poll,3000);
+ setTimeout(poll,1200);
+ setInterval(poll,300000);
+}catch(e){}
+})();
