@@ -1184,6 +1184,7 @@ document.addEventListener("click",async function(e){
   async function fetchAll(force){
     if(!force&&UAC.rows&&Date.now()-UAC.at<15000)return UAC.rows;
     var cli=client();if(!cli)throw new Error("no client");
+    try{var _ss=await cli.auth.getSession();if(!_ss||!_ss.data||!_ss.data.session){return UAC.rows||[]}}catch(e){return UAC.rows||[]}
     var r=await cli.rpc("admin_search_accounts",{q:""});
     if(r.error)throw r.error;
     var rows=r.data||[];
