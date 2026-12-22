@@ -219,6 +219,13 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
 <meta name="apple-mobile-web-app-title" content="Recrova Core">
 <link rel="apple-touch-icon" href="/owner-icon-180.png">
 <style id="rvbadgecss">.vbadge{width:15px;height:15px;vertical-align:middle;margin-inline-start:5px;shape-rendering:geometricPrecision}@media (max-width:900px){.vbadge{width:16px;height:16px}}</style>
+<style id="rvtoastcss">#rvtoast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140%);min-width:240px;max-width:min(92vw,420px);background:#0b1412;border:1px solid rgba(120,255,160,.45);color:#dfffe9;border-radius:12px;padding:12px 14px 14px;font:600 12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;box-shadow:0 18px 50px rgba(0,0,0,.55);z-index:99999;transition:transform .18s ease-out;opacity:0;pointer-events:none;overflow:hidden}
+#rvtoast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#rvtoast.err{border-color:rgba(255,120,120,.55);color:#ffd9d9}
+#rvtoast .tu{margin-inline-start:10px;background:rgba(120,255,160,.14);border:1px solid rgba(120,255,160,.45);color:#b9ffcd;border-radius:8px;padding:5px 10px;font:700 11px ui-monospace,monospace;cursor:pointer}
+#rvtoast .tbar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,#7dffa8,#2ee06a);transition:width .08s linear}
+@media (prefers-reduced-motion: reduce){#rvtoast{transition:none}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -359,6 +366,16 @@ window.SFX=SFX;
   <div class="drawer" id="drw"><div class="dpanel"><div class="dhead"><h3 id="dtitle">—</h3><button class="tg" id="dclose">Close ✕</button></div><div id="dbody"></div></div></div>
 </div>
 <script>
+  function rvToast(msg,undo,isErr){
+    var w=document.getElementById("rvtoast");
+    if(!w){w=document.createElement("div");w.id="rvtoast";document.body.appendChild(w);}
+    w.className="on"+(isErr?" err":"");
+    w.innerHTML='<span class="tm">'+msg+'</span>'+(undo?'<button class="tu">UNDO</button>':'')+'<span class="tbar"></span>';
+    var bar=w.querySelector(".tbar"),t0=Date.now(),ub=w.querySelector(".tu");
+    if(w._iv)clearInterval(w._iv);
+    if(ub)ub.onclick=function(){if(w._iv)clearInterval(w._iv);w.className="";try{undo();}catch(e){}};
+    w._iv=setInterval(function(){var p=1-(Date.now()-t0)/10000;if(p<=0){clearInterval(w._iv);w.className="";return;}bar.style.width=(p*100)+"%";},80);
+  }
 function rvB(v){ return v?'<svg class="vbadge" viewBox="0 0 24 24" role="img" aria-label="Verified"><path fill="#0A66C2" d="M12.00 2.00Q15.18 0.12 17.00 3.34Q20.70 3.30 20.66 7.00Q23.88 8.82 22.00 12.00Q23.88 15.18 20.66 17.00Q20.70 20.70 17.00 20.66Q15.18 23.88 12.00 22.00Q8.82 23.88 7.00 20.66Q3.30 20.70 3.34 17.00Q0.12 15.18 2.00 12.00Q0.12 8.82 3.34 7.00Q3.30 3.30 7.00 3.34Q8.82 0.12 12.00 2.00Z"/><path fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7.4 12.3l3.1 3.1 6.1-6.8"/></svg>':''; }
 /* ===== animated canvas visuals: rings + radar side by side ===== */
 window.VDATA=window.VDATA||{days:[],labels:[],cap:[],metrics:[],mlabels:[]};var VDATA=window.VDATA;
@@ -754,7 +771,7 @@ async function panelApplications(){
 
 async function panelVerifications(){
   await ready();
-  if(!allowed()){errbeep();alert("Owner only");return;}
+  if(!allowed()){errbeep();rvToast("OWNER ONLY",null,true);return;}
   const r=await SB.from("verification_requests").select("*").eq("status","pending").order("created_at");
   if(r.error){console.warn("verif",r.error);return drawer(true,"VERIFICATIONS",'<div class="m">Could not load requests.</div>');}
   const rows=r.data||[];
@@ -813,22 +830,22 @@ document.addEventListener("click",async function(e){
   e.preventDefault();
   const act=b.dataset.act,id=b.dataset.id;
   await ready();
-  if(!allowed()){errbeep();alert("Owner only");return;}
+  if(!allowed()){errbeep();rvToast("OWNER ONLY",null,true);return;}
   click();
   try{
     let r=null;
     if(act==="acc"){return panelAccount(id);}
-    if(act==="verify"){if(!confirm("Verify this account?"))return;r=await SB.rpc("set_verification",{target:id,v:true});}
-    if(act==="unverify"){if(!confirm("Remove verification?"))return;r=await SB.rpc("set_verification",{target:id,v:false});}
-    if(act==="suspend"){if(!confirm("Suspend this account?"))return;r=await SB.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"owner console"});}
-    if(act==="warn"){const t=($("wtext")&&$("wtext").value||"").trim();if(t.length<2){alert("Enter warning text");return;}r=await SB.rpc("admin_warn",{p_id:id,p_body:t});}
-    if(act==="delpost"){if(!confirm("Delete this post?"))return;r=await SB.rpc("admin_remove_item",{p_type:"post",p_id:String(id)});}
-    if(act==="deljob"){if(!confirm("Delete this job?"))return;r=await SB.rpc("admin_remove_item",{p_type:"job",p_id:String(id)});}
-    if(act==="delreported"){if(!confirm("Delete reported content?"))return;r=await SB.rpc("admin_remove_reported",{rid:id});}
-    if(act==="vapprove"||act==="vreject"){const yes=act==="vapprove";if(!confirm(yes?"Approve and verify this account?":"Reject this request?"))return;const e2=await reviewVerif(id,yes);if(e2){errbeep();alert("Could not complete: "+e2.message);return;}okbeep();if(window.__rvRefresh)window.__rvRefresh();await panelVerifications();return;}
-    if(r&&r.error){errbeep();alert("Error: "+r.error.message);}
-    else{okbeep();b.textContent="DONE ✓";b.disabled=true;}
-  }catch(err){errbeep();alert(String(err));}
+    if(act==="verify"){r=await SB.rpc("set_verification",{target:id,v:true});if(!r.error)rvToast("VERIFIED",function(){SB.rpc("set_verification",{target:id,v:false});});}
+    if(act==="unverify"){r=await SB.rpc("set_verification",{target:id,v:false});if(!r.error)rvToast("UNVERIFIED",function(){SB.rpc("set_verification",{target:id,v:true});});}
+    if(act==="suspend"){r=await SB.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"owner console"});if(!r.error)rvToast("SUSPENDED",function(){SB.rpc("admin_set_suspended",{p_id:id,p_flag:false,p_reason:null});});}
+    if(act==="warn"){const wt=($("wtext")&&$("wtext").value||"").trim();r=await SB.rpc("admin_warn",{p_id:id,p_body:wt.length>=2?wt:"يرجى الالتزام بقواعد المنصة."});if(!r.error)rvToast("WARNING SENT",null);}
+    if(act==="delpost"){r=await SB.rpc("admin_remove_item",{p_type:"post",p_id:String(id)});if(!r.error)rvToast("POST REMOVED",null);}
+    if(act==="deljob"){r=await SB.rpc("admin_remove_item",{p_type:"job",p_id:String(id)});if(!r.error)rvToast("JOB REMOVED",null);}
+    if(act==="delreported"){r=await SB.rpc("admin_remove_reported",{rid:id});if(!r.error)rvToast("CONTENT REMOVED",null);}
+    if(act==="vapprove"||act==="vreject"){const yes=act==="vapprove";const e2=await reviewVerif(id,yes);if(e2){errbeep();rvToast("COULD NOT COMPLETE",null,true);return;}okbeep();rvToast(yes?"APPROVED":"REJECTED",null);if(window.__rvRefresh)window.__rvRefresh();await panelVerifications();return;}
+    if(r&&r.error){errbeep();rvToast("ACTION FAILED",null,true);}
+    else{okbeep();b.textContent="DONE";b.disabled=true;}
+  }catch(err){errbeep();rvToast("ACTION FAILED",null,true);}
 });
 
 })();
@@ -1255,27 +1272,13 @@ document.addEventListener("click",async function(e){
     window.scrollTo(0,0);
   }
   async function doAct(act,id){
-    var cli=client(),r=null,reason,body;
-    if(act==="suspend"){
-      reason=window.prompt("Suspend reason (the account owner sees it):","");
-      if(reason===null||!reason.trim())return;
-      r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:reason.trim()});
-    }else if(act==="unsuspend"){
-      if(!window.confirm("Unsuspend this account?"))return;
-      r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:false,p_reason:null});
-    }else if(act==="warn"){
-      body=window.prompt("Warning text (sent as a notification):","");
-      if(body===null||body.trim().length<2)return;
-      r=await cli.rpc("admin_warn",{p_id:id,p_body:body.trim()});
-    }else if(act==="verify"||act==="unverify"){
-      if(!window.confirm(act==="verify"?"Verify this account?":"Remove verification?"))return;
-      r=await cli.rpc("set_verification",{target:id,v:(act==="verify")});
-    }else if(act==="delete"){
-      if(!window.confirm("Delete this company account? This cannot be undone."))return;
-      if(!window.confirm("Confirm delete."))return;
-      r=await cli.rpc("admin_delete_account",{p_id:id});
-    }
-    if(r&&r.error){console.warn("admin action",r.error);window.alert("Action failed.");return;}
+    var cli=client(),r=null,v;
+    if(act==="suspend"){r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"owner console"});if(!r.error)rvToast("SUSPENDED",function(){cli.rpc("admin_set_suspended",{p_id:id,p_flag:false,p_reason:null});});}
+    else if(act==="unsuspend"){r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:false,p_reason:null});if(!r.error)rvToast("UNSUSPENDED",function(){cli.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"owner console"});});}
+    else if(act==="warn"){r=await cli.rpc("admin_warn",{p_id:id,p_body:"يرجى الالتزام بقواعد المنصة."});if(!r.error)rvToast("WARNING SENT",null);}
+    else if(act==="verify"||act==="unverify"){v=(act==="verify");r=await cli.rpc("set_verification",{target:id,v:v});if(!r.error)rvToast(v?"VERIFIED":"UNVERIFIED",function(){cli.rpc("set_verification",{target:id,v:!v});});}
+    else if(act==="delete"){r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"archived"});if(!r.error)rvToast("ARCHIVED",function(){cli.rpc("admin_set_suspended",{p_id:id,p_flag:false,p_reason:null});});}
+    if(r&&r.error){console.warn("admin action",r.error);rvToast("ACTION FAILED",null,true);return;}
     UAC.at=0;
     await renderAccount(id,false);
   }
