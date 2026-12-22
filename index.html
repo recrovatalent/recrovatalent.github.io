@@ -139,9 +139,9 @@ function frame(){
   // card flip
   var e=eio(cl((t-150)/900)),sx=Math.cos(Math.PI*(1-e)),sc=.82+.18*e;
   var ga=1-Math.abs(sx);
-  if(ga>.02&&t<1300){ctx.save();ctx.translate(CX,CY);ctx.scale(.45,1);var ag=ctx.createRadialGradient(0,0,0,0,0,R0+42);ag.addColorStop(0,'rgba('+G.axis+','+(.5*ga)+')');ag.addColorStop(1,'rgba('+G.axis+',0)');ctx.fillStyle=ag;ctx.beginPath();ctx.arc(0,0,R0+42,0,7);ctx.fill();ctx.restore()}
+  if(ga>.02&&t<1300){ctx.save();ctx.translate(CX,CY);ctx.scale(1,1);var ag=ctx.createRadialGradient(0,0,0,0,0,R0+42);ag.addColorStop(0,'rgba('+G.axis+','+(.5*ga)+')');ag.addColorStop(1,'rgba('+G.axis+',0)');ctx.fillStyle=ag;ctx.beginPath();ctx.arc(0,0,R0+42,0,7);ctx.fill();ctx.restore()}
   ctx.save();ctx.translate(CX,CY);ctx.scale(sc*(Math.abs(sx)<.02?.02:sx),sc);
-  ctx.shadowColor=G.sh;ctx.shadowBlur=26*e;ctx.shadowOffsetY=13*e;
+  ctx.shadowColor="rgba(0,0,0,0)";ctx.shadowBlur=0;ctx.shadowOffsetY=0;
   ctx.beginPath();ctx.arc(0,0,R0-2,0,7);ctx.fillStyle='#fff';ctx.fill();
   ctx.shadowColor='rgba(0,0,0,0)';ctx.lineWidth=2;ctx.strokeStyle=G.rim;ctx.stroke();
   var ls=D*.76;ctx.drawImage(img,-ls/2,-ls/2,ls,ls);
@@ -159,7 +159,7 @@ function frame(){
   var lsp=7,ws=[],tot=0,i,wc;
   for(i=0;i<WORD.length;i++){wc=ctx.measureText(WORD[i]).width;ws.push(wc);tot+=wc+(i<WORD.length-1?lsp:0)}
   var x=CX-tot/2;ctx.globalAlpha=eio(wp);ctx.fillStyle=G.wc;
-  if(G.wsh){ctx.shadowColor='rgba(0,0,0,'+G.wsh+')';ctx.shadowBlur=5}
+  ctx.shadowColor='rgba(0,0,0,0)';ctx.shadowBlur=0
   for(i=0;i<WORD.length;i++){ctx.fillText(WORD[i],x,CY+R0+56+(1-eio(wp))*10);x+=ws[i]+lsp}
   ctx.restore()}
  if(!exitAt&&((window.__rvReady&&t>=MIN)||t>=6000)){exitAt=t;s.classList.add('bye')}
