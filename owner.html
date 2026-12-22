@@ -519,9 +519,12 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       ctx.save(); ctx.beginPath(); ctx.arc(vt.x,vt.y,3.6+1.2*blip,0,7);
       ctx.fillStyle="#fff"; ctx.globalAlpha=.55+.35*blip; ctx.shadowColor=glow(); ctx.shadowBlur=14+10*blip; ctx.fill();
       ctx.globalAlpha=1; ctx.restore();
+      var fs2=VW<220?8:9.5, txt2=radarName(i)+" "+vt.val, w2=txt2.length*fs2*0.58, ca2=Math.cos(vt.ang);
       var lx=cx+Math.cos(vt.ang)*(R+16), ly=cy+Math.sin(vt.ang)*(R+16);
-      lx=Math.max(46,Math.min(VW-46,lx)); ly=Math.max(12,Math.min(VH-12,ly));
-      label(radarName(i)+" "+vt.val, lx, ly, VW<220?8:9.5, "#8b93b8");
+      if(ca2<-0.35) lx=Math.min(lx, vt.x-8-w2/2);
+      else if(ca2>0.35) lx=Math.max(lx, vt.x+8+w2/2);
+      lx=Math.max(w2/2+6,Math.min(VW-w2/2-6,lx)); ly=Math.max(12,Math.min(VH-12,ly));
+      label(txt2, lx, ly, fs2, "#8b93b8");
     });
   }
 
