@@ -524,6 +524,16 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
   }
 
   
+  var LEG="";
+  function esc2(v){ return String(v==null?"":v).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];}); }
+  function updateLegend(){
+    var el=document.getElementById("rvlegend"); if(!el) return;
+    var m=VDATA.metrics||[], ml=VDATA.mlabels||[], AR=(document.documentElement.lang||"").toLowerCase().indexOf("ar")===0, out=[];
+    var names=AR?["بوستات","وظايف","تقديمات","توثيق"]:["POSTS","JOBS","APPS","VERIFIED"];
+    for(var i=0;i<m.length;i++){ out.push('<span class="lg"><b>'+esc2(m[i])+'</b> '+esc2(String(ml[i]||names[i]||"").toUpperCase())+'</span>'); }
+    var h=out.join("");
+    if(h!==LEG){ LEG=h; el.innerHTML=h; }
+  }
 function frame(ts){
     if(!size()){ VRAF=requestAnimationFrame(frame); return; }
     var p=Math.min(1,(ts-VT0)/1100);
