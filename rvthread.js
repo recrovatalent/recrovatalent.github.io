@@ -99,3 +99,26 @@ window.dmThreadSheet=function(peerId,name){
     }).observe(document.documentElement,{childList:true,subtree:true});
   }catch(e){}
 })();
+
+/* page conversation: opening it as the owner also marks the user's messages as read for the page */
+(function(){
+  if(window.__rvPageRead)return;window.__rvPageRead=1;
+  var PAGE='a0000000-0000-4000-8000-00000000ec01',OWNER='95ab8503-f329-4731-ade5-73e034d6b6a0';
+  var KEY='sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD',lastRun=0;
+  function tok(){try{var k=Object.keys(localStorage).filter(function(x){return /auth-token/.test(x)})[0];var o=JSON.parse(localStorage.getItem(k));return o&&o.access_token}catch(e){return null}}
+  function uid(){var t=tok();if(!t)return null;try{return JSON.parse(atob(t.split('.')[1])).sub}catch(e){return null}}
+  async function mark(){
+    try{
+      if(Date.now()-lastRun<4000)return;
+      var cw=(typeof chatWith!=='undefined'?chatWith:window.chatWith);
+      if(String(cw||'')!==PAGE)return;
+      if(uid()!==OWNER)return;
+      var t=tok();if(!t)return;
+      lastRun=Date.now();
+      var u='https://wfznzvctfxddafsiycwv.supabase.co/rest/v1/messages?recipient_id=eq.'+PAGE+'&sender_id=eq.'+OWNER+'&read_at=is.null';
+      await fetch(u,{method:'PATCH',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({read_at:new Date().toISOString()})});
+    }catch(e){}
+  }
+  setInterval(mark,5000);
+  try{document.addEventListener('click',function(){setTimeout(mark,600)},true)}catch(e){}
+})();
