@@ -476,7 +476,7 @@ var VSTYLE="rings", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
   function drawRadar(p){
     var a=accent(), m=VDATA.metrics, n=m.length;
     if(!n){ label("No data yet",VW/2,VH/2,13,"#7f88ad"); return; }
-    var PADX=68, PADT=26, PADB=22;
+    var PADX=68, PADT=38, PADB=22;
     var cx=VW/2, cy=VH/2, R=Math.max(34,Math.min(cx-PADX,cy-PADT,VW-cx-PADX,VH-cy-PADB));
     ctx.save(); ctx.strokeStyle="rgba(255,255,255,.10)"; ctx.lineWidth=1;
     for(var ring=1;ring<=4;ring++){
@@ -521,7 +521,7 @@ var VSTYLE="rings", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       ctx.fillStyle="#fff"; ctx.globalAlpha=.55+.35*blip; ctx.shadowColor=glow(); ctx.shadowBlur=14+10*blip; ctx.fill();
       ctx.globalAlpha=1; ctx.restore();
       var lx=cx+Math.cos(vt.ang)*(R+22), ly=cy+Math.sin(vt.ang)*(R+22);
-      lx=Math.max(34,Math.min(VW-34,lx)); ly=Math.max(22,Math.min(VH-20,ly));
+      lx=Math.max(34,Math.min(VW-34,lx)); ly=Math.max(24,Math.min(VH-20,ly));
       label(radarName(i), lx, ly-7, 9.5, "#8b93b8");
       label(String(vt.val), lx, ly+8, 11, a);
     });
@@ -562,8 +562,8 @@ function frame(ts){
     VPHASE=ts/1000;
         var AR=RV_AR();
     grid();
-    if(VSTYLE==="radar"){ label(AR?"صحة المنصة":"PLATFORM HEALTH", VW/2, 10, 9.5, "#8b93b8"); drawRadar(p); }
-    else { label(AR?"استهلاك الموارد":"RESOURCE USAGE", VW/2, 10, 9.5, "#8b93b8"); drawRings(p); }
+    if(VSTYLE==="radar"){ label(AR?"صحة المنصة":"PLATFORM HEALTH", 10, 12, 9.5, "#8b93b8", "left"); drawRadar(p); }
+    else { label(AR?"استهلاك الموارد":"RESOURCE USAGE", 10, 12, 9.5, "#8b93b8", "left"); drawRings(p); }
     VRAF=requestAnimationFrame(frame);
   }
   window.vstart=function(){ VT0=performance.now(); size(true); if(!VRAF) VRAF=requestAnimationFrame(frame); };
