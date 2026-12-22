@@ -387,44 +387,7 @@ window.SFX=SFX;
     if(ub)ub.onclick=function(){if(w._iv)clearInterval(w._iv);w.className="";try{undo();}catch(e){}};
     w._iv=setInterval(function(){var p=1-(Date.now()-t0)/10000;if(p<=0){clearInterval(w._iv);w.className="";return;}bar.style.width=(p*100)+"%";},80);
   }
-    function hl(txt,q){
-    var t=String(txt==null?"":txt);
-    if(!q)return esc(t);
-    var i=t.toLowerCase().indexOf(q.toLowerCase());
-    if(i<0)return esc(t);
-    return esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length));
-  }
-  function matches(p,q){
-    var s=((p.name||"")+" "+(p.headline||"")+" "+(p.kind==="company"?"company":"" )).toLowerCase();
-    return s.indexOf(q)>=0;
-  }
-  function filterHtml(all,q){
-    var list=all.slice();
-    q=(q||"").trim();
-    if(q){ list=list.filter(function(p){return matches(p,q);}); }
-    list.sort(function(a,b){return String(a.name||"").toLowerCase().localeCompare(String(b.name||"").toLowerCase());});
-    if(!list.length){ return '<div class="snote" style="margin:14px 0">No account matches that name.</div>'; }
-    return list.map(function(p){
-      var role=roleOf(p),marks=(p.verified?" "+rvB(true):"")+(p.suspended?" ⛔":"");
-      var bdg=(role==="OWNER")?'<span class="bdg own">OWNER</span>':((role==="BRAND PAGE")?'<span class="bdg own">BRAND PAGE</span>':"");
-      return '<div class="rowi acct" data-acct="'+esc(p.id)+'"><b>'+hl(p.name||"—",q)+marks+bdg+'</b><div class="m">'+role+' · joined '+fmt(p.created_at)+'</div></div>';
-    }).join("");
-  }
-  function bindSearch(all){
-    var el=document.getElementById("rvuq");
-    if(!el||el._rvb)return;
-    el._rvb=1;
-    var tmr=null;
-    el.addEventListener("input",function(){
-      if(tmr)clearTimeout(tmr);
-      tmr=setTimeout(function(){
-        UST.q=el.value||"";
-        var box=document.getElementById("rvacctlist");
-        if(box)box.innerHTML=filterHtml(all,UST.q);
-      },150);
-    });
-  }
-  function rvUndo(label,fn,args,acct){
+    function rvUndo(label,fn,args,acct){
     rvToast(label,function(){
       try{
         var c=client(); if(!c){return;}
@@ -1421,6 +1384,43 @@ document.addEventListener("click",async function(e){
       }
     }catch(e){}
     if(!UST.timer)UST.timer=setInterval(tickSoon,10000);
+  }
+  function hl(txt,q){
+    var t=String(txt==null?"":txt);
+    if(!q)return esc(t);
+    var i=t.toLowerCase().indexOf(q.toLowerCase());
+    if(i<0)return esc(t);
+    return esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length));
+  }
+  function matches(p,q){
+    var s=((p.name||"")+" "+(p.headline||"")+" "+(p.kind==="company"?"company":"" )).toLowerCase();
+    return s.indexOf(q)>=0;
+  }
+  function filterHtml(all,q){
+    var list=all.slice();
+    q=(q||"").trim();
+    if(q){ list=list.filter(function(p){return matches(p,q);}); }
+    list.sort(function(a,b){return String(a.name||"").toLowerCase().localeCompare(String(b.name||"").toLowerCase());});
+    if(!list.length){ return '<div class="snote" style="margin:14px 0">No account matches that name.</div>'; }
+    return list.map(function(p){
+      var role=roleOf(p),marks=(p.verified?" "+rvB(true):"")+(p.suspended?" ⛔":"");
+      var bdg=(role==="OWNER")?'<span class="bdg own">OWNER</span>':((role==="BRAND PAGE")?'<span class="bdg own">BRAND PAGE</span>':"");
+      return '<div class="rowi acct" data-acct="'+esc(p.id)+'"><b>'+hl(p.name||"—",q)+marks+bdg+'</b><div class="m">'+role+' · joined '+fmt(p.created_at)+'</div></div>';
+    }).join("");
+  }
+  function bindSearch(all){
+    var el=document.getElementById("rvuq");
+    if(!el||el._rvb)return;
+    el._rvb=1;
+    var tmr=null;
+    el.addEventListener("input",function(){
+      if(tmr)clearTimeout(tmr);
+      tmr=setTimeout(function(){
+        UST.q=el.value||"";
+        var box=document.getElementById("rvacctlist");
+        if(box)box.innerHTML=filterHtml(all,UST.q);
+      },150);
+    });
   }
   function panelUsers(){usCss();UST.open=true;renderList(true);}
   function addCard(){
