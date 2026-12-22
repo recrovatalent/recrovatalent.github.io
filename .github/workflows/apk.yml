@@ -22,15 +22,36 @@ jobs:
       - name: Build debug APK
         working-directory: app-android
         run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Read version
+        id: v
+        run: |
+          V=$(grep -oP 'versionName "\K[^"]+' app-android/app/build.gradle)
+          C=$(grep -oP 'versionCode \K[0-9]+' app-android/app/build.gradle)
+          echo "name=$V" >> $GITHUB_OUTPUT
+          echo "code=$C" >> $GITHUB_OUTPUT
       - name: Copy APK
-        run: cp app-android/app/build/outputs/apk/debug/app-debug.apk Recrova-1.0.5.apk
+        run: cp app-android/app/build/outputs/apk/debug/app-debug.apk Recrova-${{ steps.v.outputs.name }}.apk
+      - name: Write version.json
+        run: |
+          SIZE=$(stat -c%s Recrova-${{ steps.v.outputs.name }}.apk)
+          TAG="app-v${{ steps.v.outputs.code }}"
+          printf '{"version":"%s","versionCode":%s,"apk":"https://github.com/recrovatalent/recrovatalent.github.io/releases/download/%s/Recrova-%s.apk","size":%s,"released":"%s"}\n' \
+            "${{ steps.v.outputs.name }}" "${{ steps.v.outputs.code }}" "$TAG" "${{ steps.v.outputs.name }}" "$SIZE" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > version.json
+          cat version.json
       - uses: actions/upload-artifact@v4
         with:
-          name: Recrova-1.0.5-apk
-          path: Recrova-1.0.5.apk
+          name: Recrova-${{ steps.v.outputs.name }}-apk
+          path: Recrova-${{ steps.v.outputs.name }}.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: app-v5
-          name: Recrova Talent 1.0.5
+          tag_name: app-v${{ steps.v.outputs.code }}
+          name: Recrova Talent ${{ steps.v.outputs.name }}
           body: Standalone WebView build with its own storage, separate from Chrome.
-          files: Recrova-1.0.5.apk
+          files: Recrova-${{ steps.v.outputs.name }}.apk
+      - name: Publish version.json
+        run: |
+          git config user.name "recrova-bot"
+          git config user.email "bot@recrovatalent.github.io"
+          git add version.json
+          git diff --staged --quiet || git commit -m "android: version.json ${{ steps.v.outputs.name }}"
+          git push
