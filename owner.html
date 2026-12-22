@@ -443,14 +443,15 @@ var VSTYLE="rings", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
   }
 
   /* ---------- 2: capacity rings ---------- */
-  function drawRings(p){
+  function capPct(c){var u=(c.u!=null?Number(c.u):null), t=Number(c.total); if(u!=null&&isFinite(u)&&t>0) return Math.max(0,Math.min(100,u/t*100)); return Math.max(0,Math.min(100,c.pct||0)); }
+ function drawRings(p){
     var a=accent(), caps=VDATA.cap.length?VDATA.cap:[{pct:0,l:"—",used:0,total:1,unit:""}];
     var n=caps.length, cw=VW/n, r=Math.min(cw*0.40,90);
     caps.forEach(function(c,i){
       var cx=cw*(i+0.5), cy=VH*0.5-14;
       var cyc=((VPHASE+i*1.3)%7)/7;
       var recount=cyc<0.24?ease(cyc/0.24):1;
-      var val=Math.max(0,Math.min(100,c.pct))*ease(p)*recount;
+      var pct=capPct(c), val=pct*ease(p);
       ctx.save(); ctx.lineWidth=10; ctx.strokeStyle="rgba(255,255,255,.07)";
       ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
       var st=-Math.PI/2, en=st+(Math.PI*2)*(val/100);
@@ -464,7 +465,7 @@ var VSTYLE="rings", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       var hx=cx+Math.cos(en)*r, hy=cy+Math.sin(en)*r;
       ctx.beginPath(); ctx.arc(hx,hy,3.2+2.2*pulse,0,7); ctx.fillStyle="#fff"; ctx.shadowBlur=16; ctx.fill();
       ctx.restore();
-      var shown=recount<1?val.toFixed(1):(c.pct<10?c.pct.toFixed(1):Math.round(c.pct));
+      var shown=pct<10?pct.toFixed(1):Math.round(pct);
       label(shown+"%",cx,cy,16,a);
       label(ringName(c.l),cx,cy+r+16,VW<220?8:9.5,"#8b93b8");
       if(VW>=300) label(c.used+" / "+c.total+" "+c.unit,cx,cy+r+32,9,"#6d7599");
@@ -632,7 +633,7 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
   else if(!s){loginBox("Owner sign-in");return;}
   if(!window.__DEMO&&(!s.user||s.user.id!==OWNER)){notOwnerBox();return;}
 $("app").style.display="block";SFX.load();
-  if(window.__DEMO){VDATA.days=[2,5,3,7,4,6,5];VDATA.labels=["S","S","M","T","W","T","F"];VDATA.metrics=[3,2,1,2];VDATA.mlabels=["POSTS","JOBS","APPS","VERIF"];VDATA.cap=[{l:"DATABASE",used:"31.2",total:500,unit:"MB",pct:6.2},{l:"STORAGE",used:"5.2",total:1024,unit:"MB",pct:0.5},{l:"EGRESS",used:"0.93",total:5,unit:"GB",pct:19}];}setTimeout(()=>SFX.beep(),450);
+  if(window.__DEMO){VDATA.days=[2,5,3,7,4,6,5];VDATA.labels=["S","S","M","T","W","T","F"];VDATA.metrics=[3,2,1,2];VDATA.mlabels=["POSTS","JOBS","APPS","VERIF"];VDATA.cap=[{l:"DATABASE",used:"31.2",u:31.2,total:500,unit:"MB"},{l:"STORAGE",used:"5.2",u:5.2,total:1024,unit:"MB"},{l:"EGRESS",used:"0.93",u:0.93,total:5,unit:"GB"}];}setTimeout(()=>SFX.beep(),450);
   typeLine("> owner verified · live");
   const PANEL_MAP={profiles:"accounts",posts:"posts",jobs:"jobs",applications:"applications",messages:"messages",verification_requests:"verifications"};
   const tables=[["messages","MESSAGES"]].slice(0,0).concat([["posts","ACCOUNTS"]].slice(0,0)).concat([["posts","POSTS"],["jobs","JOBS"],["applications","APPLICATIONS"],["verification_requests","VERIF REQUESTS"]]);
@@ -668,7 +669,7 @@ $("app").style.display="block";SFX.load();
   let stats=null;try{if(window.__DEMO)throw 0;const r=await sb.rpc("owner_storage_stats");if(!r.error&&r.data)stats=r.data;}catch(e){}
   const MB=1048576;
   const dbMb=stats?stats.db_bytes/MB:31, stMb=stats?stats.storage_bytes/MB:5;
-  VDATA.cap=[{l:"DATABASE",used:dbMb.toFixed(1),total:500,unit:"MB",pct:dbMb/500*100},{l:"STORAGE",used:stMb.toFixed(1),total:1024,unit:"MB",pct:stMb/1024*100},{l:"EGRESS / MO",used:"0.93",total:5,unit:"GB",pct:19}];
+  VDATA.cap=[{l:"DATABASE",used:dbMb.toFixed(1),u:dbMb,total:500,unit:"MB"},{l:"STORAGE",used:stMb.toFixed(1),u:stMb,total:1024,unit:"MB"},{l:"EGRESS / MO",used:"0.93",u:0.93,total:5,unit:"GB"}];
   vstart();
 
   function secState(d){
@@ -720,7 +721,7 @@ $("app").style.display="block";SFX.load();
     try{const r=await sb.rpc("owner_storage_stats");if(!r.error&&r.data){
       const d=r.data; renderStore(d,"");
       const db=d.db_bytes/MB, st=d.storage_bytes/MB;
-      VDATA.cap=[{l:"DATABASE",used:db.toFixed(1),total:500,unit:"MB",pct:db/500*100},{l:"STORAGE",used:st.toFixed(1),total:1024,unit:"MB",pct:st/1024*100},{l:"EGRESS",used:"0.93",total:5,unit:"GB",pct:19}];
+      VDATA.cap=[{l:"DATABASE",used:db.toFixed(1),u:db,total:500,unit:"MB"},{l:"STORAGE",used:st.toFixed(1),u:st,total:1024,unit:"MB"},{l:"EGRESS",used:"0.93",u:0.93,total:5,unit:"GB"}];
     }}catch(e){}
     try{const sr=await sb.rpc("owner_security_stats");if(!sr.error&&sr.data)renderSec(sr.data);}catch(e){}
     const s2=(typeof SFX!=="undefined")?SFX:null;if(s2&&s2.beep)s2.beep();document.querySelectorAll(".section.hero").forEach(x=>{x.classList.remove("pulse");void x.offsetWidth;x.classList.add("pulse")});
