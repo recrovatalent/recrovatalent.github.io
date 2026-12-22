@@ -1,0 +1,36 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'app-android/**'
+      - '.github/workflows/apk.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build debug APK
+        working-directory: app-android
+        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Copy APK
+        run: cp app-android/app/build/outputs/apk/debug/app-debug.apk Recrova-1.0.3.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Recrova-1.0.3-apk
+          path: Recrova-1.0.3.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-v3
+          name: Recrova Talent 1.0.3
+          body: Standalone WebView build with its own storage, separate from Chrome.
+          files: Recrova-1.0.3.apk
