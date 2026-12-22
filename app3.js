@@ -2112,3 +2112,15 @@ try{
  setInterval(poll,300000);
 }catch(e){}
 })();
+/* v277: keep the version box in sync with the APK release check */
+;(function(){try{
+ if(!window.__RVAPPV)return;
+ setInterval(function(){
+  var b=document.getElementById('rvapknew');if(!b)return;
+  var st=document.getElementById('rvvst');if(!st)return;
+  var m=b.textContent.match(/(\d+\.\d+\.\d+)/);if(!m)return;
+  var v=m[1];
+  var want=(typeof lang!=='undefined'&&lang==='ar')?'نسخة جديدة '+v+' متاحة':'New version '+v+' is available';
+  if(st.textContent!==want){st.textContent=want;st.style.color='#b45309'}
+ },3000);
+}catch(e){}})();
