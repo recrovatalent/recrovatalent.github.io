@@ -1552,5 +1552,23 @@ document.addEventListener("click",async function(e){
   window.addEventListener('resize',function(){ setTimeout(kick,150); });
   window.addEventListener('orientationchange',function(){ setTimeout(kick,300); });
 })();
+</script>
+<script>
+/* owner: a section or a card can never stay invisible, whatever the animations do */
+(function(){
+  function show(){
+    try{
+      var els=document.querySelectorAll('.section,.card');
+      for(var i=0;i<els.length;i++){
+        var el=els[i], cs=getComputedStyle(el);
+        if(parseFloat(cs.opacity)<0.9){ el.style.opacity='1'; el.style.transform='none'; el.style.animation='none'; }
+      }
+    }catch(e){}
+  }
+  setTimeout(show,1000);
+  setInterval(show,2000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(show,200); });
+  window.addEventListener('pageshow',function(){ setTimeout(show,200); });
+})();
 </script></body>
 </html>
