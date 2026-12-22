@@ -1128,7 +1128,7 @@ document.addEventListener("click",async function(e){
      await c.auth.signOut({scope:'local'});
    }catch(e){}
    try{
-     for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&(k.indexOf('sb-')===0||k.indexOf('-auth-token')>-1))localStorage.removeItem(k);}
+     for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&(k.indexOf('rvapp')<0)&&(k.indexOf('sb-')===0||k.indexOf('-auth-token')>-1))localStorage.removeItem(k);}
      sessionStorage.clear();
    }catch(e){}
    location.replace("owner.html?out="+Date.now());
