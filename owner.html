@@ -571,13 +571,16 @@ var VSTYLE="rings", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
     if(h!==LEG){ LEG=h; el.innerHTML=h; }
   }
 function frame(ts){
-    if(!size()){ VRAF=requestAnimationFrame(frame); return; }
-    var p=Math.min(1,(ts-VT0)/1100);
-    VPHASE=ts/1000;
-    grid();
-    if(VSTYLE==="radar"){ label("ACTIVITY TOTALS", 10, 12, 9.5, "#8b93b8", "left"); drawRadar(p); }
-    else { label("STORAGE AND TRAFFIC", 10, 12, 9.5, "#8b93b8", "left"); drawRings(p); }
-    VRAF=requestAnimationFrame(frame);
+    try{
+      if(!size()){ return; }
+      var p=Math.min(1,(ts-VT0)/1100);
+      VPHASE=ts/1000;
+      grid();
+      if(VSTYLE==="radar"){ label("ACTIVITY TOTALS", 10, 12, 9.5, "#8b93b8", "left"); drawRadar(p); }
+      else { label("STORAGE AND TRAFFIC", 10, 12, 9.5, "#8b93b8", "left"); drawRings(p); }
+      window.__rvChartOk=Date.now();
+    }catch(e){ if(window.console&&console.warn)console.warn("chart",e); }
+    finally{ VRAF=requestAnimationFrame(frame); }
   }
   window.vstart=function(){ VT0=performance.now(); size(true); if(!VRAF) VRAF=requestAnimationFrame(frame); };
   window.vLabels=function(){ var bs=document.querySelectorAll(".sw button"); for(var i=0;i<bs.length;i++){ var st=bs[i].getAttribute("data-st"); bs[i].textContent=(st==="radar")?"ACTIVITY TOTALS":"STORAGE AND TRAFFIC"; } var h=document.getElementById("vhint"); if(h){ h.textContent=(VSTYLE==="radar")?"How many posts, jobs, applications and verified accounts there are":"How much of the database, file storage and monthly data transfer is used"; } };
