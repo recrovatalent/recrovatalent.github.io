@@ -2124,3 +2124,32 @@ try{
   if(st.textContent!==want){st.textContent=want;st.style.color='#b45309'}
  },3000);
 }catch(e){}})();
+/* v324: "Delete for me" lives on the account, not the device */
+;(function(){
+try{
+ var loaded=false;
+ async function uid(){try{var s=await sb.auth.getSession();return s&&s.data&&s.data.session?s.data.session.user.id:null}catch(e){return null}}
+ async function pull(){
+  if(loaded)return;
+  var u=await uid();if(!u)return;
+  var r=await sb.from('message_hidden').select('message_id');
+  if(r.error)return;
+  var rows=r.data||[];
+  var set=window.__dmHidden?window.__dmHidden():null;
+  if(set)rows.forEach(function(x){set.add(String(x.message_id))});
+  var local=[];try{local=JSON.parse(localStorage.getItem('rvhidemsg')||'[]')||[]}catch(e){}
+  var have={};rows.forEach(function(x){have[String(x.message_id)]=1});
+  var miss=local.filter(function(id){return !have[String(id)]});
+  if(miss.length){try{await sb.from('message_hidden').upsert(miss.map(function(id){return {user_id:u,message_id:Number(id)}}),{onConflict:'user_id,message_id'})}catch(e){}}
+  loaded=true;
+  try{if(typeof page!=='undefined'&&page==='msgs'&&typeof msgs==='function')msgs()}catch(e){}
+ }
+ var orig=window.rvHideMsg;
+ window.rvHideMsg=async function(id){
+  try{var u=await uid();if(u)await sb.from('message_hidden').upsert({user_id:u,message_id:Number(id)},{onConflict:'user_id,message_id'})}catch(e){}
+  if(orig)return orig(id);
+ };
+ setTimeout(pull,1200);
+ setInterval(function(){if(!loaded&&window.sb&&typeof sb.from==='function')pull()},2500);
+}catch(e){}
+})();
