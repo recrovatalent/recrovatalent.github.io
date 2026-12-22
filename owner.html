@@ -1256,7 +1256,7 @@ document.addEventListener("click",async function(e){
     loadPostsNote();
     setNum("rvusersv",s.real+head.length);
     var sv=document.getElementById("rvusersv");if(sv)sv.classList.remove("skel");
-    var d=document.getElementById("dbody");if(d)d.scrollTop=UST.scroll;
+    
   }
   async function patchList(){
     var rows=await loadAll(true),s=sumRows(rows),tt=await topTotals();
@@ -1291,7 +1291,7 @@ document.addEventListener("click",async function(e){
     return arr[0]||null;
   }
   async function openAccount(id){
-    var d=document.getElementById("dbody");if(d)UST.scroll=d.scrollTop;
+    UST.scroll=window.pageYOffset||0;
     UST.mode="acct";UST.acct=id;
     openDrawer("ACCOUNT","<div class='m'>Loading…</div>");
     await renderAccount(id,false);
@@ -1335,7 +1335,7 @@ document.addEventListener("click",async function(e){
         +((p.kind==="company")?'<button class="danger" data-act="delete" data-id="'+esc(id)+'">DELETE</button>':"")
         +'</div>');
     openDrawer("ACCOUNT · "+role,h);
-    var db=document.getElementById("dbody");if(db)db.scrollTop=0;
+    window.scrollTo(0,0);
   }
   async function doAct(act,id){
     var cli=client(),r=null,reason,body;
@@ -1369,7 +1369,7 @@ document.addEventListener("click",async function(e){
     b.addEventListener("click",async function(ev){
       var t=ev.target;
       var back=(t&&t.closest)?t.closest("[data-back]"):null;
-      if(back){UST.mode="list";await renderList(false);return;}
+      if(back){UST.mode="list";await renderList(false);window.scrollTo(0,UST.scroll);return;}
       var ac=(t&&t.closest)?t.closest("[data-acct]"):null;
       if(ac){await openAccount(ac.getAttribute("data-acct"));return;}
       var ab=(t&&t.closest)?t.closest("[data-act]"):null;
