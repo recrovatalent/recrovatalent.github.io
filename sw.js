@@ -1,5 +1,5 @@
 /* Recrova Talent service worker - v6 (network-first + Web Push handlers) */
-const C='rv5';
+const C='rv6';
 const acked=new Set();
 self.addEventListener('message',e=>{try{if(e.data&&e.data.rvack&&e.source&&e.source.id)acked.add(e.source.id)}catch(_){}});
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['/index.html','/favicon.svg']).catch(()=>{})))});
@@ -16,7 +16,7 @@ self.addEventListener('fetch',e=>{
  if(e.request.mode==='navigate'){
   e.respondWith((async()=>{
    try{const r=await fetch(e.request.url,{cache:'reload',credentials:'include'});
-    if(r&&r.ok){const cp=r.clone();caches.open(C).then(c=>c.put('/index.html',cp)).catch(()=>{})}
+    if(r&&r.ok&&(u.pathname==='/'||u.pathname==='/index.html')){const cp=r.clone();caches.open(C).then(c=>c.put('/index.html',cp)).catch(()=>{})}
     return r}
    catch(_){const m=await caches.match('/index.html');return m||new Response('Offline',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
   })());return;
