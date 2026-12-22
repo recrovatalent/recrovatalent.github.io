@@ -260,6 +260,7 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
     <div class="term" id="term">&gt; initializing secure channel…</div>
     <div class="section hero">
       <div class="dhead" style="margin-bottom:6px"><h2 style="margin:0">&gt; LIVE_VISUALS</h2>
+        <div class="sw"><button data-st="rings" class="on" onclick="vset('rings')">RINGS</button><button data-st="radar" onclick="vset('radar')">RADAR</button></div>
         </div>
       <canvas id="cv"></canvas>
       <div class="rvlegend" id="rvlegend"></div>
@@ -409,7 +410,7 @@ window.SFX=SFX;
 function rvB(v){ return v?'<svg class="vbadge" viewBox="0 0 24 24" role="img" aria-label="Verified"><path fill="#0A66C2" d="M12.00 2.00Q15.18 0.12 17.00 3.34Q20.70 3.30 20.66 7.00Q23.88 8.82 22.00 12.00Q23.88 15.18 20.66 17.00Q20.70 20.70 17.00 20.66Q15.18 23.88 12.00 22.00Q8.82 23.88 7.00 20.66Q3.30 20.70 3.34 17.00Q0.12 15.18 2.00 12.00Q0.12 8.82 3.34 7.00Q3.30 3.30 7.00 3.34Q8.82 0.12 12.00 2.00Z"/><path fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7.4 12.3l3.1 3.1 6.1-6.8"/></svg>':''; }
 /* ===== animated canvas visuals: rings + radar side by side ===== */
 window.VDATA=window.VDATA||{days:[],labels:[],cap:[],metrics:[],mlabels:[]};var VDATA=window.VDATA;
-var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
+var VSTYLE="rings", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
 (function(){
   var cv=null, ctx=null, DPR=Math.min(2,window.devicePixelRatio||1);
   function el(){ if(!cv) cv=document.getElementById("cv"); return cv; }
@@ -519,13 +520,10 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       ctx.save(); ctx.beginPath(); ctx.arc(vt.x,vt.y,3.6+1.2*blip,0,7);
       ctx.fillStyle="#fff"; ctx.globalAlpha=.55+.35*blip; ctx.shadowColor=glow(); ctx.shadowBlur=14+10*blip; ctx.fill();
       ctx.globalAlpha=1; ctx.restore();
-      var fs2=VW<220?8:9.5, txt2=radarName(i)+" "+vt.val, w2=txt2.length*fs2*0.60, ca2=Math.cos(vt.ang);
-      var lx=cx+Math.cos(vt.ang)*(R+16), ly=cy+Math.sin(vt.ang)*(R+16);
-      if(ca2<-0.35) lx=Math.min(lx, vt.x-11-w2/2);
-      else if(ca2>0.35) lx=Math.max(lx, vt.x+11+w2/2);
-      lx=Math.max(w2/2+4,Math.min(VW-w2/2-4,lx));
-      ly=Math.max(12,Math.min(VH-12,ly));
-      label(txt2, lx, ly, fs2, "#8b93b8");
+      var lx=cx+Math.cos(vt.ang)*(R+22), ly=cy+Math.sin(vt.ang)*(R+22);
+      lx=Math.max(34,Math.min(VW-34,lx)); ly=Math.max(22,Math.min(VH-20,ly));
+      label(radarName(i), lx, ly-7, 9.5, "#8b93b8");
+      label(String(vt.val), lx, ly+8, 11, a);
     });
   }
 
@@ -562,31 +560,16 @@ function frame(ts){
     if(!size()){ VRAF=requestAnimationFrame(frame); return; }
     var p=Math.min(1,(ts-VT0)/1100);
     VPHASE=ts/1000;
-    var FW=VW, FH=VH, GAP=Math.max(10,Math.round(FW*0.03)), half=Math.round((FW-GAP)/2), TOP=18;
-    ctx.clearRect(0,0,FW,FH);
-    VW=half; VH=FH-TOP;
-    ctx.save(); ctx.beginPath(); ctx.rect(0,TOP,half,FH-TOP); ctx.clip(); ctx.translate(0,TOP); grid(); drawRings(p); ctx.restore();
-    var AR=(document.documentElement.lang||"").toLowerCase().indexOf("ar")===0;
-    label(AR?"استهلاك الموارد":"RESOURCE USAGE",half/2,9,9.5,"#8b93b8");
-    ctx.save(); ctx.beginPath(); ctx.rect(half+GAP,TOP,half,FH-TOP); ctx.clip(); ctx.translate(half+GAP,TOP); grid(); drawRadar(p); ctx.restore();
-    label(AR?"صحة المنصة":"PLATFORM HEALTH",half+GAP+half/2,9,9.5,"#8b93b8");
-    var caps=VDATA.cap||[], maxp=0, capName="";
-    caps.forEach(function(c){ if(c.pct>maxp){maxp=c.pct;capName=String(c.l||"");} });
-    var usageTxt = RV_AR() ? (capName?("أعلى استهلاك: "+capName+" "+Math.round(maxp)+"% — لسه قدامك مساحة"):"لا توجد بيانات استهلاك") : (capName?("Highest: "+ringName(capName)+" "+Math.round(maxp)+"% — plenty of headroom"):"No usage data yet");
-    var m=VDATA.metrics||[], ml=VDATA.mlabels||[], parts=[];
-    for(var q=0;q<m.length;q++){ parts.push(String(ml[q]||"").toUpperCase()+" "+m[q]); }
-    var healthTxt = "";
-    ctx.save(); ctx.globalAlpha=.85;
-    if(VW*2<440 && capName){ usageTxt = (RV_AR()?"أعلى استهلاك: ":"Highest: ")+ringName(capName)+" "+Math.round(maxp)+"%"; }
-    label(usageTxt, half/2, FH-10, VW*2<440?8.5:10, "#7f9a8e");
-    updateLegend();
-    ctx.restore();
-    VW=FW; VH=FH;
-    ctx.save(); ctx.globalAlpha=.16; ctx.strokeStyle=accent(); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(half+GAP/2,6); ctx.lineTo(half+GAP/2,FH-6); ctx.stroke(); ctx.restore();
+        var AR=RV_AR();
+    grid();
+    if(VSTYLE==="radar"){ label(AR?"صحة المنصة":"PLATFORM HEALTH", VW/2, 10, 9.5, "#8b93b8"); drawRadar(p); }
+    else { label(AR?"استهلاك الموارد":"RESOURCE USAGE", VW/2, 10, 9.5, "#8b93b8"); drawRings(p); }
     VRAF=requestAnimationFrame(frame);
   }
   window.vstart=function(){ VT0=performance.now(); size(true); if(!VRAF) VRAF=requestAnimationFrame(frame); };
-  window.vset=function(){};
+  window.vset=function(st){ VSTYLE=(st==="radar")?"radar":"rings"; var bs=document.querySelectorAll(".sw button"); for(var i=0;i<bs.length;i++){ bs[i].classList.toggle("on", bs[i].getAttribute("data-st")===VSTYLE); } try{ localStorage.setItem("rv_core_viz",VSTYLE); }catch(e){} VT0=performance.now(); };
+  try{ var __sv=localStorage.getItem("rv_core_viz"); if(__sv==="radar"||__sv==="rings") VSTYLE=__sv; }catch(e){}
+  document.addEventListener("DOMContentLoaded",function(){ try{ vset(VSTYLE); }catch(e){} });
   document.addEventListener("DOMContentLoaded",function(){ vstart(); });
   setTimeout(function(){ vstart(); },400);
 })();
