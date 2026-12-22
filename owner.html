@@ -237,6 +237,11 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
 @media (max-width:900px){#dbody::-webkit-scrollbar{width:7px}#dbody{padding-bottom:calc(40px + env(safe-area-inset-bottom))}}
 </style>
 <style id="rvsearchcss">.rvusearch{width:100%;box-sizing:border-box;margin:0 0 12px;padding:12px 14px;min-height:44px;border-radius:10px;border:1px solid rgba(120,255,160,.35);background:rgba(255,255,255,.03);color:#dfffe9;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;outline:none}.rvusearch::placeholder{color:#6f8a7c}.rvusearch:focus{border-color:rgba(120,255,160,.7);box-shadow:0 0 0 3px rgba(46,224,106,.12)}mark{background:rgba(46,224,106,.28);color:#eafff0;border-radius:3px;padding:0 2px}@media (max-width:900px){.rvusearch{min-height:48px;font-size:14px}}</style>
+<style id="rvlegendcss">.rvlegend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 6px 2px;font:600 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:#7f9a8e}
+.rvlegend .lg{white-space:nowrap}
+.rvlegend .lg b{color:#9dffb0;font-weight:800;margin-inline-end:4px}
+@media (max-width:560px){.rvlegend{font-size:10.5px;gap:10px 14px;padding:12px 4px 4px}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -257,6 +262,7 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
       <div class="dhead" style="margin-bottom:6px"><h2 style="margin:0">&gt; LIVE_VISUALS</h2>
         </div>
       <canvas id="cv"></canvas>
+      <div class="rvlegend" id="rvlegend"></div>
     </div><div class="grid" id="cards"></div>
     <div class="section store">
       <div class="dhead" style="margin-bottom:8px"><h2 style="margin:0">&gt; STORAGE</h2></div>
@@ -459,8 +465,8 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       ctx.restore();
       var shown=recount<1?val.toFixed(1):(c.pct<10?c.pct.toFixed(1):Math.round(c.pct));
       label(shown+"%",cx,cy,16,a);
-      label(String(c.l),cx,cy+r+20,10.5,"#8b93b8");
-      label(c.used+" / "+c.total+" "+c.unit,cx,cy+r+36,9.5,"#6d7599");
+      label(String(c.l),cx,cy+r+18,9.5,"#8b93b8");
+      if(VW>=320) label(c.used+" / "+c.total+" "+c.unit,cx,cy+r+34,9,"#6d7599");
     });
   }
 
@@ -513,11 +519,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       ctx.save(); ctx.beginPath(); ctx.arc(vt.x,vt.y,3.6+1.2*blip,0,7);
       ctx.fillStyle="#fff"; ctx.globalAlpha=.55+.35*blip; ctx.shadowColor=glow(); ctx.shadowBlur=14+10*blip; ctx.fill();
       ctx.globalAlpha=1; ctx.restore();
-      var lx=cx+Math.cos(vt.ang)*(R+20), ly=cy+Math.sin(vt.ang)*(R+20);
-      lx=Math.max(26,Math.min(VW-26,lx)); ly=Math.max(16,Math.min(VH-16,ly));
-      var nm=(VDATA.mlabels[i]||"").toUpperCase();
-      label(nm,lx,ly-7,9.5,"#8b93b8");
-      label(String(vt.val),lx,ly+7,11,a);
+      /* names and values live in the legend below the canvas */
     });
   }
 
@@ -539,10 +541,10 @@ function frame(ts){
     var usageTxt = AR ? (capName?("أعلى استهلاك: "+capName+" "+Math.round(maxp)+"% — لسه قدامك مساحة"):"لا توجد بيانات استهلاك") : (capName?("Highest: "+capName+" "+Math.round(maxp)+"% — plenty of headroom"):"No usage data yet");
     var m=VDATA.metrics||[], ml=VDATA.mlabels||[], parts=[];
     for(var q=0;q<m.length;q++){ parts.push(String(ml[q]||"").toUpperCase()+" "+m[q]); }
-    var healthTxt = AR ? ("نشاط المنصة: "+parts.join(" · ")) : ("Activity: "+parts.join(" · "));
+    var healthTxt = "";
     ctx.save(); ctx.globalAlpha=.85;
     label(usageTxt, half/2, FH-12, 10, "#7f9a8e");
-    label(healthTxt, half+GAP+half/2, FH-12, 10, "#7f9a8e");
+    updateLegend();
     ctx.restore();
     VW=FW; VH=FH;
     ctx.save(); ctx.globalAlpha=.16; ctx.strokeStyle=accent(); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(half+GAP/2,6); ctx.lineTo(half+GAP/2,FH-6); ctx.stroke(); ctx.restore();
