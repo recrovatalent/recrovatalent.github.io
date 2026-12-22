@@ -226,6 +226,7 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
 #rvtoast .tbar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,#7dffa8,#2ee06a);transition:width .08s linear}
 @media (prefers-reduced-motion: reduce){#rvtoast{transition:none}}
 </style>
+<style id="rvspacecss">.card .k{margin-bottom:12px}.grid{gap:14px}.srows+.srows{margin-top:12px}#cards .card .v{line-height:1.15}</style>
 </head>
 <body>
 <div class="wrap">
@@ -376,6 +377,19 @@ window.SFX=SFX;
     if(ub)ub.onclick=function(){if(w._iv)clearInterval(w._iv);w.className="";try{undo();}catch(e){}};
     w._iv=setInterval(function(){var p=1-(Date.now()-t0)/10000;if(p<=0){clearInterval(w._iv);w.className="";return;}bar.style.width=(p*100)+"%";},80);
   }
+  function rvUndo(label,fn,args,acct){
+    rvToast(label,function(){
+      try{
+        var c=client(); if(!c){return;}
+        c.rpc(fn,args).then(function(res){
+          if(res&&res.error){console.warn("undo",res.error);rvToast("UNDO FAILED",null,true);return;}
+          UAC.at=0;
+          if(acct){renderAccount(acct,false);}
+          rvToast("UNDONE",null);
+        }).catch(function(e){console.warn("undo",e);rvToast("UNDO FAILED",null,true);});
+      }catch(e){console.warn("undo",e);}
+    });
+  }
 function rvB(v){ return v?'<svg class="vbadge" viewBox="0 0 24 24" role="img" aria-label="Verified"><path fill="#0A66C2" d="M12.00 2.00Q15.18 0.12 17.00 3.34Q20.70 3.30 20.66 7.00Q23.88 8.82 22.00 12.00Q23.88 15.18 20.66 17.00Q20.70 20.70 17.00 20.66Q15.18 23.88 12.00 22.00Q8.82 23.88 7.00 20.66Q3.30 20.70 3.34 17.00Q0.12 15.18 2.00 12.00Q0.12 8.82 3.34 7.00Q3.30 3.30 7.00 3.34Q8.82 0.12 12.00 2.00Z"/><path fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7.4 12.3l3.1 3.1 6.1-6.8"/></svg>':''; }
 /* ===== animated canvas visuals: rings + radar side by side ===== */
 window.VDATA=window.VDATA||{days:[],labels:[],cap:[],metrics:[],mlabels:[]};var VDATA=window.VDATA;
@@ -388,7 +402,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
     var w=Math.round(c.clientWidth||(c.parentElement?c.parentElement.clientWidth:0)||0);
     if(w<80) return false;
     var h;
-    h=window.innerWidth<560?240:290;
+    h=window.innerWidth<560?262:312;
     if(!force && ctx && Math.abs(w-VW)<2 && h===VH) return true;
     VW=w; VH=h;
     c.width=Math.round(VW*DPR); c.height=Math.round(VH*DPR); c.style.height=VH+"px";
@@ -502,11 +516,13 @@ function frame(ts){
     if(!size()){ VRAF=requestAnimationFrame(frame); return; }
     var p=Math.min(1,(ts-VT0)/1100);
     VPHASE=ts/1000;
-    var FW=VW, FH=VH, GAP=Math.max(10,Math.round(FW*0.03)), half=Math.round((FW-GAP)/2);
+    var FW=VW, FH=VH, GAP=Math.max(10,Math.round(FW*0.03)), half=Math.round((FW-GAP)/2), TOP=18;
     ctx.clearRect(0,0,FW,FH);
-    VW=half; VH=FH;
-    ctx.save(); ctx.beginPath(); ctx.rect(0,0,half,FH); ctx.clip(); grid(); drawRings(p); label("RINGS",half/2,13,9.5,"#8b93b8"); ctx.restore();
-    ctx.save(); ctx.beginPath(); ctx.rect(half+GAP,0,half,FH); ctx.clip(); ctx.translate(half+GAP,0); grid(); drawRadar(p); label("RADAR",half/2,13,9.5,"#8b93b8"); ctx.restore();
+    VW=half; VH=FH-TOP;
+    ctx.save(); ctx.beginPath(); ctx.rect(0,TOP,half,FH-TOP); ctx.clip(); ctx.translate(0,TOP); grid(); drawRings(p); ctx.restore();
+    label("RINGS",half/2,9,9.5,"#8b93b8");
+    ctx.save(); ctx.beginPath(); ctx.rect(half+GAP,TOP,half,FH-TOP); ctx.clip(); ctx.translate(half+GAP,TOP); grid(); drawRadar(p); ctx.restore();
+    label("RADAR",half+GAP+half/2,9,9.5,"#8b93b8");
     VW=FW; VH=FH;
     ctx.save(); ctx.globalAlpha=.16; ctx.strokeStyle=accent(); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(half+GAP/2,6); ctx.lineTo(half+GAP/2,FH-6); ctx.stroke(); ctx.restore();
     VRAF=requestAnimationFrame(frame);
@@ -1273,11 +1289,11 @@ document.addEventListener("click",async function(e){
   }
   async function doAct(act,id){
     var cli=client(),r=null,v;
-    if(act==="suspend"){r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"owner console"});if(!r.error)rvToast("SUSPENDED",function(){cli.rpc("admin_set_suspended",{p_id:id,p_flag:false,p_reason:null});});}
-    else if(act==="unsuspend"){r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:false,p_reason:null});if(!r.error)rvToast("UNSUSPENDED",function(){cli.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"owner console"});});}
+    if(act==="suspend"){r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"owner console"});if(!r.error)rvUndo("SUSPENDED","admin_set_suspended",{p_id:id,p_flag:false,p_reason:null},id);}
+    else if(act==="unsuspend"){r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:false,p_reason:null});if(!r.error)rvUndo("UNSUSPENDED","admin_set_suspended",{p_id:id,p_flag:true,p_reason:"owner console"},id);}
     else if(act==="warn"){r=await cli.rpc("admin_warn",{p_id:id,p_body:"يرجى الالتزام بقواعد المنصة."});if(!r.error)rvToast("WARNING SENT",null);}
-    else if(act==="verify"||act==="unverify"){v=(act==="verify");r=await cli.rpc("set_verification",{target:id,v:v});if(!r.error)rvToast(v?"VERIFIED":"UNVERIFIED",function(){cli.rpc("set_verification",{target:id,v:!v});});}
-    else if(act==="delete"){r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"archived"});if(!r.error)rvToast("ARCHIVED",function(){cli.rpc("admin_set_suspended",{p_id:id,p_flag:false,p_reason:null});});}
+    else if(act==="verify"||act==="unverify"){v=(act==="verify");r=await cli.rpc("set_verification",{target:id,v:v});if(!r.error)rvUndo(v?"VERIFIED":"UNVERIFIED","set_verification",{target:id,v:!v},id);}
+    else if(act==="delete"){r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"archived"});if(!r.error)rvUndo("ARCHIVED","admin_set_suspended",{p_id:id,p_flag:false,p_reason:null},id);}
     if(r&&r.error){console.warn("admin action",r.error);rvToast("ACTION FAILED",null,true);return;}
     UAC.at=0;
     await renderAccount(id,false);
