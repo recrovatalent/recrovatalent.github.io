@@ -463,12 +463,5 @@ try{
  if(mobile&&small&&vp&&window.innerWidth>520){vp.setAttribute("content","width=390,initial-scale=1,maximum-scale=1,viewport-fit=cover");}
 }catch(e){}
 </script>
-<style id="rvchatcss">
-@media (max-width:900px){
- body:has(.dmactive) #app{height:100dvh!important;padding-bottom:0!important;overflow:hidden!important}
- body:has(.dmactive) .card.msgs.dmactive{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
- body:has(.dmactive) .dmroom{height:calc(100dvh - 64px)!important;min-height:0!important}
- .dmlog{min-height:0!important;padding-bottom:14px!important}
-}
-</style>
+<style id="rvchatcss">/* rvpagescroll */ @media (max-width:900px){ .dmlog{height:auto!important;max-height:none!important;overflow:visible!important;min-height:0!important;padding-bottom:calc(96px + env(safe-area-inset-bottom))!important} .dm.dmactive .dmlog{height:auto!important} body:has(.dmactive) #app{height:auto!important;overflow:visible!important;padding-bottom:0!important} body:has(.dmactive) .card.msgs.dmactive{height:auto!important;max-height:none!important;overflow:visible!important} body:has(.dmactive) .dmroom{height:auto!important;min-height:0!important} }</style>
 <script id="rvforcemobile">(function(){var sa=false;try{sa=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;}catch(e){}if(!sa)return;document.documentElement.classList.add("rvstandalone");document.documentElement.classList.add("rvmobile");if(document.body)document.body.classList.add("rvmobile");var vp=document.querySelector('meta[name="viewport"]');if(vp)vp.setAttribute("content","width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover");})();</script></body></html>
