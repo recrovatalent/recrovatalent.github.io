@@ -520,9 +520,20 @@ function frame(ts){
     ctx.clearRect(0,0,FW,FH);
     VW=half; VH=FH-TOP;
     ctx.save(); ctx.beginPath(); ctx.rect(0,TOP,half,FH-TOP); ctx.clip(); ctx.translate(0,TOP); grid(); drawRings(p); ctx.restore();
-    label("RINGS",half/2,9,9.5,"#8b93b8");
+    var AR=(document.documentElement.lang||"").toLowerCase().indexOf("ar")===0;
+    label(AR?"استهلاك الموارد":"RESOURCE USAGE",half/2,9,9.5,"#8b93b8");
     ctx.save(); ctx.beginPath(); ctx.rect(half+GAP,TOP,half,FH-TOP); ctx.clip(); ctx.translate(half+GAP,TOP); grid(); drawRadar(p); ctx.restore();
-    label("RADAR",half+GAP+half/2,9,9.5,"#8b93b8");
+    label(AR?"صحة المنصة":"PLATFORM HEALTH",half+GAP+half/2,9,9.5,"#8b93b8");
+    var caps=VDATA.cap||[], maxp=0, capName="";
+    caps.forEach(function(c){ if(c.pct>maxp){maxp=c.pct;capName=String(c.l||"");} });
+    var usageTxt = AR ? (capName?("أعلى استهلاك: "+capName+" "+Math.round(maxp)+"% — لسه قدامك مساحة"):"لا توجد بيانات استهلاك") : (capName?("Highest: "+capName+" "+Math.round(maxp)+"% — plenty of headroom"):"No usage data yet");
+    var m=VDATA.metrics||[], ml=VDATA.mlabels||[], parts=[];
+    for(var q=0;q<m.length;q++){ parts.push(String(ml[q]||"").toUpperCase()+" "+m[q]); }
+    var healthTxt = AR ? ("نشاط المنصة: "+parts.join(" · ")) : ("Activity: "+parts.join(" · "));
+    ctx.save(); ctx.globalAlpha=.85;
+    label(usageTxt, half/2, FH-12, 10, "#7f9a8e");
+    label(healthTxt, half+GAP+half/2, FH-12, 10, "#7f9a8e");
+    ctx.restore();
     VW=FW; VH=FH;
     ctx.save(); ctx.globalAlpha=.16; ctx.strokeStyle=accent(); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(half+GAP/2,6); ctx.lineTo(half+GAP/2,FH-6); ctx.stroke(); ctx.restore();
     VRAF=requestAnimationFrame(frame);
