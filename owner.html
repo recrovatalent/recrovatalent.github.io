@@ -802,7 +802,7 @@ async function panelAccount(id){
   const r=await SB.rpc("admin_account_review",{p_id:id});
   if(r.error){console.warn("review",r.error);return drawer(true,"ACCOUNT",'<div class="m">'+friendly(r.error,"review")+"</div>");}
   const d=r.data||{},p=d.profile||{},c=d.counts||{};
-  let h=row(esc(p.name||"—"),esc(p.headline||"")+" · "+(p.kind==="company"?"COMPANY":"PERSON")+" · joined "+fmt(p.created_at)+"<br>posts "+(c.posts||0)+" · "+(c.jobs||0)+" · "+(c.applications||0)+" · "+(c.reports||0),
+  let h=row(esc(p.name||"—"),esc(p.headline||"")+" · "+(p.kind==="company"?"COMPANY":"PERSON")+" · joined "+fmt(p.created_at)+"<br>posts "+(c.posts||0)+" · jobs "+(c.jobs||0)+" · applications "+(c.applications||0)+" · reports "+(c.reports||0),
     btn(p.verified?"UNVERIFY":"VERIFY","verify",id)+btn(p.suspended?"UNSUSPEND":"SUSPEND","suspend",id,{danger:true}));
   h+='<div class="rowi"><b>WARN</b><div class="acts"><input class="searchbox" id="wtext" placeholder="Warning text" style="margin:0"><button data-act="warn" data-id="'+esc(id)+'"></button></div></div>';
   (d.posts||[]).slice(0,10).forEach(x=>{h+=row(esc((x.body||"(no text)").slice(0,120)),fmt(x.created_at),btn("REMOVE POST","delpost",x.id,{danger:true}))});
