@@ -1534,5 +1534,23 @@ document.addEventListener("click",async function(e){
   window.addEventListener("resize",upd);
   window.addEventListener("scroll",upd,{passive:true});
 })();
+</script>
+<script>
+/* owner: keep the chart alive on mobile (redraw after background, resize, or an OS canvas wipe) */
+(function(){
+  function kick(){
+    try{
+      var c=document.getElementById('cv'); if(!c) return;
+      var w=c.clientWidth||0; if(w<80) return;
+      var stale = !window.__rvChartOk || (Date.now()-window.__rvChartOk>3000);
+      if(c.width<Math.round(w*0.6) || stale){ if(typeof window.vstart==='function') window.vstart(); }
+    }catch(e){}
+  }
+  setInterval(kick,2500);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(kick,250); });
+  window.addEventListener('pageshow',function(){ setTimeout(kick,250); });
+  window.addEventListener('resize',function(){ setTimeout(kick,150); });
+  window.addEventListener('orientationchange',function(){ setTimeout(kick,300); });
+})();
 </script></body>
 </html>
