@@ -1,5 +1,5 @@
-/* Recrova Talent service worker - v5 (network-first + Web Push handlers) */
-const C='rv4';
+/* Recrova Talent service worker - v6 (network-first + Web Push handlers) */
+const C='rv5';
 const acked=new Set();
 self.addEventListener('message',e=>{try{if(e.data&&e.data.rvack&&e.source&&e.source.id)acked.add(e.source.id)}catch(_){}});
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['/index.html','/favicon.svg']).catch(()=>{})))});
