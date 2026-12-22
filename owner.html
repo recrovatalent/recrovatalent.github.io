@@ -488,7 +488,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a2)*R,cy+Math.sin(a2)*R); ctx.stroke(); }
     ctx.restore();
     var sweep=(VPHASE*0.85)%(Math.PI*2);
-    ctx.save();
+    ctx.save(); ctx.globalCompositeOperation="lighter";
     try{
       var cg=ctx.createConicGradient(sweep,cx,cy);
       cg.addColorStop(0,"rgba(80,255,160,.30)");
@@ -519,10 +519,10 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       ctx.save(); ctx.beginPath(); ctx.arc(vt.x,vt.y,3.6+1.2*blip,0,7);
       ctx.fillStyle="#fff"; ctx.globalAlpha=.55+.35*blip; ctx.shadowColor=glow(); ctx.shadowBlur=14+10*blip; ctx.fill();
       ctx.globalAlpha=1; ctx.restore();
-      var fs2=VW<220?8:9.5, txt2=radarName(i)+" "+vt.val, w2=txt2.length*fs2*0.58, ca2=Math.cos(vt.ang);
+      var fs2=VW<220?8:9.5, txt2=radarName(i)+" "+vt.val, w2=txt2.length*fs2*0.60, ca2=Math.cos(vt.ang);
       var lx=cx+Math.cos(vt.ang)*(R+16), ly=cy+Math.sin(vt.ang)*(R+16);
-      if(ca2<-0.35) lx=Math.min(lx, vt.x-8-w2/2);
-      else if(ca2>0.35) lx=Math.max(lx, vt.x+8+w2/2);
+      if(ca2<-0.35) lx=Math.min(lx, vt.x-13-w2/2);
+      else if(ca2>0.35) lx=Math.max(lx, vt.x+13+w2/2);
       lx=Math.max(w2/2+6,Math.min(VW-w2/2-6,lx)); ly=Math.max(12,Math.min(VH-12,ly));
       label(txt2, lx, ly, fs2, "#8b93b8");
     });
@@ -570,7 +570,7 @@ function frame(ts){
     label(AR?"صحة المنصة":"PLATFORM HEALTH",half+GAP+half/2,9,9.5,"#8b93b8");
     var caps=VDATA.cap||[], maxp=0, capName="";
     caps.forEach(function(c){ if(c.pct>maxp){maxp=c.pct;capName=String(c.l||"");} });
-    var usageTxt = AR ? (capName?("أعلى استهلاك: "+capName+" "+Math.round(maxp)+"% — لسه قدامك مساحة"):"لا توجد بيانات استهلاك") : (capName?("Highest: "+capName+" "+Math.round(maxp)+"% — plenty of headroom"):"No usage data yet");
+    var usageTxt = AR ? (capName?("أعلى استهلاك: "+capName+" "+Math.round(maxp)+"% — لسه قدامك مساحة"):"لا توجد بيانات استهلاك") : (capName?("Highest: "+ringName(capName)+" "+Math.round(maxp)+"% — plenty of headroom"):"No usage data yet");
     var m=VDATA.metrics||[], ml=VDATA.mlabels||[], parts=[];
     for(var q=0;q<m.length;q++){ parts.push(String(ml[q]||"").toUpperCase()+" "+m[q]); }
     var healthTxt = "";
@@ -650,7 +650,7 @@ $("app").style.display="block";SFX.load();
   if(window.__DEMO){VDATA.days=[2,5,3,7,4,6,5];VDATA.labels=["S","S","M","T","W","T","F"];VDATA.metrics=[3,2,1,2];VDATA.mlabels=["POSTS","JOBS","APPS","VERIF"];VDATA.cap=[{l:"DATABASE",used:"31.2",total:500,unit:"MB",pct:6.2},{l:"STORAGE",used:"5.2",total:1024,unit:"MB",pct:0.5},{l:"EGRESS",used:"0.93",total:5,unit:"GB",pct:19}];}setTimeout(()=>SFX.beep(),450);
   typeLine("> owner verified · live");
   const PANEL_MAP={profiles:"accounts",posts:"posts",jobs:"jobs",applications:"applications",messages:"messages",verification_requests:"verifications"};
-  const tables=[["messages","MESSAGES"]].slice(0,0).concat([["posts","ACCOUNTS"]].slice(0,0)).concat([["posts","POSTS"],["jobs","JOBS"],["applications","APPLICATIONS"],["verification_requests","VERIFICATIONS"]]);
+  const tables=[["messages","MESSAGES"]].slice(0,0).concat([["posts","ACCOUNTS"]].slice(0,0)).concat([["posts","POSTS"],["jobs","JOBS"],["applications","APPLICATIONS"],["verification_requests","VERIF REQUESTS"]]);
   const els={};
   const countFor=t=>t==="verification_requests"?sb.from(t).select("*",{count:"exact",head:true}).eq("status","pending"):sb.from(t).select("*",{count:"exact",head:true});
   tables.forEach(([t,label],i)=>{const d=document.createElement("div");d.className="card"+(PANEL_MAP[t]?" click":"");if(PANEL_MAP[t])d.dataset.panel=PANEL_MAP[t];d.style.animationDelay=(i*55)+"ms";d.innerHTML='<div class="k">'+label+(PANEL_MAP[t]?' <span style="opacity:.55">›</span>':'')+'</div><div class="v skel"></div>';$("cards").appendChild(d);els[t]=d.querySelector(".v");});
