@@ -1667,6 +1667,7 @@ document.addEventListener("click",async function(e){
       ok=!!(res && !res.error && res.data && res.data.sent);
       if(!ok) try{console.warn('support-mail',res&&(res.error||res.data))}catch(e){}
     }catch(e){ try{console.warn('support-mail',e)}catch(_e){} }
+    try{ await c.rpc('owner_ticket_reply_mark',{p_id:d.reply_id,p_status:(ok?'sent':'failed')}) }catch(e){}
     btn.disabled=false;
     say(ok?('Sent to '+(d.email||'')):'Reply saved. The email could not be sent.');
     setTimeout(open,1200);
