@@ -218,6 +218,7 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Recrova Core">
 <link rel="apple-touch-icon" href="/owner-icon-180.png">
+<style id="rvbadgecss">.vbadge{width:15px;height:15px;vertical-align:middle;margin-inline-start:5px;shape-rendering:geometricPrecision}@media (max-width:900px){.vbadge{width:16px;height:16px}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -236,8 +237,7 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
     <div class="term" id="term">&gt; initializing secure channel…</div>
     <div class="section hero">
       <div class="dhead" style="margin-bottom:6px"><h2 style="margin:0">&gt; LIVE_VISUALS</h2>
-        <div class="sw"><button data-st="line" class="on">LINE</button><button data-st="rings">RINGS</button><button data-st="radar">RADAR</button></div>
-      </div>
+        </div>
       <canvas id="cv"></canvas>
     </div><div class="grid" id="cards"></div>
     <div class="section store">
@@ -359,7 +359,8 @@ window.SFX=SFX;
   <div class="drawer" id="drw"><div class="dpanel"><div class="dhead"><h3 id="dtitle">—</h3><button class="tg" id="dclose">Close ✕</button></div><div id="dbody"></div></div></div>
 </div>
 <script>
-/* ===== animated canvas visuals: 3 styles ===== */
+function rvB(v){ return v?'<svg class="vbadge" viewBox="0 0 24 24" role="img" aria-label="Verified"><path fill="#0A66C2" d="M12.00 2.00Q15.18 0.12 17.00 3.34Q20.70 3.30 20.66 7.00Q23.88 8.82 22.00 12.00Q23.88 15.18 20.66 17.00Q20.70 20.70 17.00 20.66Q15.18 23.88 12.00 22.00Q8.82 23.88 7.00 20.66Q3.30 20.70 3.34 17.00Q0.12 15.18 2.00 12.00Q0.12 8.82 3.34 7.00Q3.30 3.30 7.00 3.34Q8.82 0.12 12.00 2.00Z"/><path fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7.4 12.3l3.1 3.1 6.1-6.8"/></svg>':''; }
+/* ===== animated canvas visuals: rings + radar side by side ===== */
 window.VDATA=window.VDATA||{days:[],labels:[],cap:[],metrics:[],mlabels:[]};var VDATA=window.VDATA;
 var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
 (function(){
@@ -370,8 +371,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
     var w=Math.round(c.clientWidth||(c.parentElement?c.parentElement.clientWidth:0)||0);
     if(w<80) return false;
     var h;
-    if(VSTYLE==="rings"){var cw0=w/3, r0=Math.min(cw0*0.40,90); h=Math.round(2*r0+76);}
-    else h=window.innerWidth<560?250:300;
+    h=window.innerWidth<560?240:290;
     if(!force && ctx && Math.abs(w-VW)<2 && h===VH) return true;
     VW=w; VH=h;
     c.width=Math.round(VW*DPR); c.height=Math.round(VH*DPR); c.style.height=VH+"px";
@@ -394,79 +394,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
     ctx.textAlign=align||"center"; ctx.textBaseline="middle"; ctx.fillText(txt,x,y); ctx.restore();
   }
 
-  /* ---------- 1: neon line ---------- */
-  function drawLine(p){
-    var a=accent(), d=VDATA.days, n=d.length;
-    if(!n){ label("No data yet",VW/2,VH/2,13,"#7f88ad"); return; }
-    var noAct=!!(VDATA.cum&&VDATA.winN===0);
-    if(noAct){
-      var ePad=Math.max(26,VW*0.05), eBot=VH-46, eW=VW-ePad*2;
-      for(var e1=0;e1<n;e1++){ var ex=ePad+(n===1?eW/2:eW*e1/(n-1)); if(VDATA.labels[e1]) label(String(VDATA.labels[e1]),ex,eBot+22,10,"#7f88ad"); }
-      label("CUMULATIVE · 7 DAYS",ePad,22,10,"#7f88ad");
-      label("no activity in this period",VW/2,VH/2,13,"#9aa3c7");
-      return;
-    }
-    var padX=Math.max(26,VW*0.05), top=34, bottom=VH-46;
-    var w=VW-padX*2, h=bottom-top;
-    var max=Math.max.apply(null,d.concat([1]));
-    var pts=d.map(function(v,i){ return {x:padX+(n===1?w/2:w*i/(n-1)), y:bottom-(v/max)*h*0.9}; });
-    var loop=(VPHASE%7)/7;
-    var sweep=loop<0.62?ease(loop/0.62):1;
-    var prog=1;
-    var fp=Math.max(0,(pts.length-1)*prog);
-    var cut=Math.floor(fp), frac=fp-cut;
-    var path=pts.slice(0,Math.min(pts.length,cut+1));
-    if(cut<pts.length-1&&frac>0.002){var A=pts[cut],B=pts[cut+1];path.push({x:A.x+(B.x-A.x)*frac,y:A.y+(B.y-A.y)*frac});}
-    if(path.length<2)path.push({x:pts[0].x+0.1,y:pts[0].y});
-    ctx.save();
-    var g=ctx.createLinearGradient(0,top,0,bottom); g.addColorStop(0,glow()); g.addColorStop(1,"rgba(0,0,0,0)");
-    ctx.globalAlpha=.32; ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(path[0].x,bottom);
-    for(var k=0;k<path.length;k++) ctx.lineTo(path[k].x,path[k].y);
-    ctx.lineTo(path[path.length-1].x,bottom); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
-    ctx.strokeStyle=a; ctx.lineWidth=2.6; ctx.lineJoin="round"; ctx.lineCap="round";
-    ctx.shadowColor=glow(); ctx.shadowBlur=16;
-    ctx.beginPath(); ctx.moveTo(path[0].x,path[0].y);
-    for(var i2=1;i2<path.length;i2++) ctx.lineTo(path[i2].x,path[i2].y);
-    ctx.stroke(); ctx.shadowBlur=0; ctx.restore();
-    for(var j=0;j<pts.length;j++){
-      var pt=pts[j];
-      ctx.save(); ctx.beginPath(); ctx.arc(pt.x,pt.y,2.1,0,7);
-      ctx.fillStyle=a; ctx.globalAlpha=.5; ctx.shadowColor=glow(); ctx.shadowBlur=8; ctx.fill(); ctx.restore();
-      label(String(d[j]),pt.x,pt.y-15,11.5,a);
-      if(VDATA.labels[j]) label(String(VDATA.labels[j]),pt.x,bottom+22,10,"#7f88ad");
-    }
-    if(VDATA.cum) label("CUMULATIVE · 7 DAYS",padX,top-12,10,"#7f88ad");
-    function ptOn(arr,u){var n2=arr.length; if(n2<2) return arr[0]; var segs=[],total=0;
-      for(var i3=1;i3<n2;i3++){var dx=arr[i3].x-arr[i3-1].x, dy=arr[i3].y-arr[i3-1].y; var L=Math.sqrt(dx*dx+dy*dy); segs.push(L); total+=L;}
-      var target=Math.max(0,Math.min(1,u))*total, acc=0;
-      for(var k2=0;k2<segs.length;k2++){ if(acc+segs[k2]>=target){ var f2=segs[k2]?(target-acc)/segs[k2]:0; return {x:arr[k2].x+(arr[k2+1].x-arr[k2].x)*f2, y:arr[k2].y+(arr[k2+1].y-arr[k2].y)*f2}; } acc+=segs[k2]; }
-      return arr[n2-1];
-    }
-    var us=0.02+0.88*((VPHASE%3.4)/3.4);
-    var hfade=Math.max(0,Math.min(1,Math.min(us-0.02,0.90-us)/0.06));
-    ctx.save(); ctx.lineCap="round"; ctx.lineJoin="round";
-    for(var g2=0;g2<3;g2++){
-      var a0=Math.max(0,us-0.055-g2*0.045), a1=us;
-      ctx.beginPath(); var s0=ptOn(path,a0); ctx.moveTo(s0.x,s0.y);
-      for(var q=1;q<=6;q++){var s1=ptOn(path,a0+(a1-a0)*q/6); ctx.lineTo(s1.x,s1.y);}
-      ctx.globalAlpha=(g2===0?0.95:(g2===1?0.38:0.18))*hfade;
-      ctx.lineWidth=g2===0?3.6:(g2===1?6:9);
-      ctx.strokeStyle=g2===0?"#ffffff":a; ctx.shadowColor=glow(); ctx.shadowBlur=g2===0?22:14;
-      ctx.stroke();
-    }
-    var hd=ptOn(path,us);
-    ctx.globalAlpha=.95*hfade; ctx.beginPath(); ctx.arc(hd.x,hd.y,4.2,0,7); ctx.fillStyle="#fff"; ctx.shadowColor=glow(); ctx.shadowBlur=20; ctx.fill();
-    ctx.restore();
-    var mp=path[path.length-1];
-    var pulse=0.55+0.45*Math.sin(VPHASE*4);
-    ctx.save();
-    ctx.beginPath(); ctx.arc(mp.x,mp.y,9+3*pulse,0,7); ctx.fillStyle=glow(); ctx.globalAlpha=.20; ctx.fill(); ctx.globalAlpha=1;
-    ctx.beginPath(); ctx.arc(mp.x,mp.y,4.2,0,7); ctx.fillStyle="#fff"; ctx.shadowColor=glow(); ctx.shadowBlur=22; ctx.fill();
-    ctx.restore();
-  }
-
-  
-/* ---------- 2: capacity rings ---------- */
+  /* ---------- 2: capacity rings ---------- */
   function drawRings(p){
     var a=accent(), caps=VDATA.cap.length?VDATA.cap:[{pct:0,l:"—",used:0,total:1,unit:""}];
     var n=caps.length, cw=VW/n, r=Math.min(cw*0.40,90);
@@ -557,29 +485,18 @@ function frame(ts){
     if(!size()){ VRAF=requestAnimationFrame(frame); return; }
     var p=Math.min(1,(ts-VT0)/1100);
     VPHASE=ts/1000;
-    grid();
-    if(VSTYLE==="rings") drawRings(p);
-    else if(VSTYLE==="radar") drawRadar(p);
-    else drawLine(p);
+    var FW=VW, FH=VH, GAP=Math.max(10,Math.round(FW*0.03)), half=Math.round((FW-GAP)/2);
+    ctx.clearRect(0,0,FW,FH);
+    VW=half; VH=FH;
+    ctx.save(); ctx.beginPath(); ctx.rect(0,0,half,FH); ctx.clip(); grid(); drawRings(p); label("RINGS",half/2,13,9.5,"#8b93b8"); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(half+GAP,0,half,FH); ctx.clip(); ctx.translate(half+GAP,0); grid(); drawRadar(p); label("RADAR",half/2,13,9.5,"#8b93b8"); ctx.restore();
+    VW=FW; VH=FH;
+    ctx.save(); ctx.globalAlpha=.16; ctx.strokeStyle=accent(); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(half+GAP/2,6); ctx.lineTo(half+GAP/2,FH-6); ctx.stroke(); ctx.restore();
     VRAF=requestAnimationFrame(frame);
   }
   window.vstart=function(){ VT0=performance.now(); size(true); if(!VRAF) VRAF=requestAnimationFrame(frame); };
-  window.vset=function(st){
-    VSTYLE=st;
-    document.querySelectorAll(".sw button").forEach(function(b){ b.classList.toggle("on", b.dataset.st===st); });
-    try{ localStorage.setItem("rv_core_viz",st) }catch(e){}
-    var s2=(typeof SFX!=="undefined")?SFX:null; if(s2&&s2.key)s2.key();
-    vstart();
-  };
-  document.addEventListener("click",function(e){
-    var b=e.target.closest&&e.target.closest(".sw button"); if(!b) return; e.preventDefault(); vset(b.dataset.st);
-  });
-  window.addEventListener("resize",function(){ if(size(true)) vstart(); });
-  try{ var saved=localStorage.getItem("rv_core_viz"); if(saved) VSTYLE=saved; }catch(e){}
-  document.addEventListener("DOMContentLoaded",function(){
-    document.querySelectorAll(".sw button").forEach(function(b){ b.classList.toggle("on", b.dataset.st===VSTYLE); });
-    vstart();
-  });
+  window.vset=function(){};
+  document.addEventListener("DOMContentLoaded",function(){ vstart(); });
   setTimeout(function(){ vstart(); },400);
 })();
 
@@ -778,7 +695,7 @@ async function panelAccounts(q){
   const r=await SB.rpc("admin_search_accounts",{q:(q||"")});
   if(r.error){console.warn("accounts",r.error);return drawer(true,"ACCOUNTS",'<div class="m">Accounts list unavailable. Search by name.</div>'+searchBox(q));}
   const rows=r.data||[];
-  drawer(true,"ACCOUNTS · "+rows.length,searchBox(q)+(rows.map(p=>row(esc(p.name||"—")+(p.verified?" ✔":"")+(p.suspended?" ⛔":""),
+  drawer(true,"ACCOUNTS · "+rows.length,searchBox(q)+(rows.map(p=>row(esc(p.name||"—")+rvB(p.verified)+(p.suspended?" ⛔":""),
       esc(p.headline||"")+" · "+(p.kind==="company"?"COMPANY":"PERSON")+" · "+fmt(p.created_at),
       btn("DETAILS","acc",p.id))).join("")||"<div class='m'>No results.</div>"));
   const qi=$("qacc"); if(qi){qi.addEventListener("keydown",e=>{if(e.key==="Enter")panelAccounts(qi.value.trim())});}
@@ -1219,7 +1136,7 @@ document.addEventListener("click",async function(e){
     return out;
   }
   function acctRow(p){
-    var role=roleOf(p),marks=(p.verified?" ✔":"")+(p.suspended?" ⛔":"");
+    var role=roleOf(p),marks=rvB(p.verified)+(p.suspended?" ⛔":"");
     var bdg=(role==="OWNER")?'<span class="bdg own">OWNER</span>':((role==="BRAND PAGE")?'<span class="bdg own">BRAND PAGE</span>':"");
     return '<div class="rowi acct" data-acct="'+esc(p.id)+'"><b>'+esc(p.name||"—")+marks+bdg+'</b><div class="m">'+role+' · joined '+fmt(p.created_at)+'</div></div>';
   }
@@ -1316,7 +1233,7 @@ document.addEventListener("click",async function(e){
       return;
     }
     var h='<button class="back" data-back="1">← Back</button>'
-      +'<div class="rowi"><b>'+esc(p.name||"—")+(p.verified?" ✔":"")+(p.suspended?" ⛔":"")+'</b><div class="m">'+role+'</div></div>'
+      +'<div class="rowi"><b>'+esc(p.name||"—")+rvB(p.verified)+(p.suspended?" ⛔":"")+'</b><div class="m">'+role+'</div></div>'
       +'<div class="srows" style="margin-top:12px">'
       +srow("Status",'<span class="st" id="rva_st">'+st+'</span>')
       +srow("Joined",fmt(p.created_at))
