@@ -471,5 +471,79 @@ function __rvSurf(el){try{var bg=getComputedStyle(el).backgroundColor;if(!bg||bg
 <style id="rvfootln">html body .privln{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:0 6px!important;margin:1px 0 0!important;font-size:9.5px!important;line-height:1.35!important;text-align:center!important;opacity:.95!important}html body .privln a{color:#5B2DE8!important;text-decoration:none!important;font-weight:600!important;white-space:nowrap!important}html body .privln a:hover{text-decoration:underline!important}html[data-theme=dark] body .privln a{color:#c9b8ff!important}html body .privln span{opacity:.35!important;margin:0 1px!important}@media (max-width:360px){html body .privln{gap:1px 7px!important;font-size:9.5px!important}}</style><script id="rvfootlnjs">(function(){function build(){try{var ar=(document.documentElement.lang||"").slice(0,2)==="ar";var p=document.querySelector(".privln");if(!p)return;p.setAttribute("data-rvclean","1");var L=[["about.html",ar?"من نحن":"About us"],["help.html",ar?"مركز المساعدة":"Help Center"],["help.html#contact",ar?"اتصل بنا":"Contact us"],["privacy.html"+(ar?"#ar":""),ar?"الخصوصية":"Privacy"],["terms.html"+(ar?"#ar":""),ar?"الشروط":"Terms"]];var h=[];for(var i=0;i<L.length;i++){h.push('<a href="'+L[i][0]+'">'+L[i][1]+'</a>');}p.innerHTML=h.join('<span aria-hidden="true" style="opacity:.45">·</span>');}catch(e){}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();[200,600,1200,2200,3500,5000].forEach(function(t){setTimeout(build,t)});})();</script>
 <style id="rvauthtight4">@media (max-width:430px){html body .card.auth{padding:2px 10px!important}html body .authshell .brandintro{margin:0 0 2px!important}html body .authshell .brandintro p{font-size:10px!important}}</style>
 <style id="rvauthtight5">@media (max-width:430px){html body .card.auth{padding:2px 10px 14px!important}html body .card.auth .privln{margin:9px 0 0!important}html body .authshell .brandintro img,html body .authshell .brandmark img{height:30px!important;width:30px!important}html body .authshell .brandintro h1{font-size:14px!important;line-height:1.18!important}html body .authshell .brandintro p{font-size:9px!important;line-height:1.18!important}html body .authshell .brandintro{gap:0!important;margin:0 0 2px!important}html body .card.auth input{padding:6px 10px!important}html body .card.auth .btn.authbtn{padding:7px!important}html body .card.auth .tabs{margin:0 0 1px!important}html body .card.auth .forgotrow{margin:0!important}}</style>
-<script id="rvchatback">(function(){var armed=false,saved=0;function isOpen(){return !!document.querySelector(".card.msgs.dmactive");}function listEl(){return document.querySelector(".card.msgs .dmthreads")||document.querySelector(".card.msgs .l");}function closeToList(){try{chatWith=null}catch(e){}try{if(typeof msgs==="function")msgs()}catch(e){}setTimeout(function(){var el=listEl();if(el)el.scrollTop=saved;},90);setTimeout(function(){var el=listEl();if(el)el.scrollTop=saved;},320);}function arm(){if(armed||!isOpen())return;var el=listEl();saved=el?el.scrollTop:0;try{history.pushState({rvChat:1},"",location.href);}catch(e){}armed=true;}window.addEventListener("popstate",function(){if(isOpen()){armed=false;closeToList();}else{armed=false;}});document.addEventListener("click",function(ev){var t=ev.target;var b=t&&t.closest?t.closest(".dmback"):null;if(b&&armed){ev.preventDefault();ev.stopPropagation();try{history.back();}catch(e){armed=false;closeToList();}}},true);setInterval(function(){if(!armed&&isOpen())arm();else if(armed&&!isOpen())armed=false;},350);})();</script>
+<script id="rvchatback">(function(){var armed=false,saved=0;function isOpen(){return !!document.querySelector(".card.msgs.dmactive");}function listEl(){return document.querySelector(".card.msgs .dmthreads")||document.querySelector(".card.msgs .l");}function closeToList(){try{history.replaceState({},"","?screen=msgs")}catch(e){}try{chatWith=null}catch(e){}try{if(typeof msgs==="function")msgs()}catch(e){}setTimeout(function(){var el=listEl();if(el)el.scrollTop=saved;},90);setTimeout(function(){var el=listEl();if(el)el.scrollTop=saved;},320);}function arm(){if(armed||!isOpen())return;var el=listEl();saved=el?el.scrollTop:0;try{history.pushState({rvChat:1},"",location.href);}catch(e){}armed=true;}window.addEventListener("popstate",function(){if(isOpen()){armed=false;closeToList();}else{armed=false;}});document.addEventListener("click",function(ev){var t=ev.target;var b=t&&t.closest?t.closest(".dmback"):null;if(b&&armed){ev.preventDefault();ev.stopPropagation();try{history.back();}catch(e){armed=false;closeToList();}}},true);setInterval(function(){if(!armed&&isOpen())arm();else if(armed&&!isOpen())armed=false;},350);})();</script>
+<style id="rvhelp">#rvhelpbtn{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1 1 0;max-width:none;font:inherit;font-size:10px;padding:9px 4px;background:none;border:0;color:inherit;cursor:pointer}#rvhelpbtn svg{width:24px;height:24px}@media(max-width:380px){nav#nav button span,#rvhelpbtn span{font-size:9px!important}nav#nav button svg,#rvhelpbtn svg{width:21px!important;height:21px!important}nav#nav button,#rvhelpbtn{padding:8px 2px!important;gap:3px!important}}#rvhelpsheet{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;background:#0f0c20;color:#efeaff;overflow:hidden}#rvhelpsheet[hidden]{display:none}#rvhelphead{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;border-bottom:1px solid rgba(255,255,255,.08);flex:none;padding-top:calc(14px + env(safe-area-inset-top))}#rvhelphead h2{margin:0;font-size:17px}#rvhelpback{background:none;border:0;color:#c9b8ff;font-size:15px;padding:6px 8px;cursor:pointer}#rvhelpbody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 14px calc(24px + env(safe-area-inset-bottom))}#rvhelpbody details{background:#171334;border:1px solid rgba(255,255,255,.07);border-radius:12px;margin:0 0 8px;padding:0}#rvhelpbody summary{list-style:none;cursor:pointer;padding:13px 14px;font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}#rvhelpbody summary::-webkit-details-marker{display:none}#rvhelpbody summary:after{content:"+";color:#a48bff;font-weight:700}#rvhelpbody details[open] summary:after{content:"–"}#rvhelpbody details p{margin:0;padding:0 14px 14px;font-size:13px;line-height:1.6;color:#cfc6ee}#rvhelpbody .rvhelpfoot{margin:14px 2px 0;font-size:12px;color:#a99dd0}</style><script id="rvhelpjs">(function(){
+var AR={title:"المساعدة",back:"رجوع",items:[
+["إزاي تنشر وظيفة","اضغط \"انشر وظيفة\" في الشريط السفلي، اكتب المسمى والشركة والمكان والوصف، وبعدها انشر. تقدر تعدّل الوظيفة أو تقفلها في أي وقت من صفحتك ← الوظائف."],
+["إزاي تقدم على وظيفة","افتح تبويب الوظائف، اختار الوظيفة، واضغط \"تقديم\". بنبعت بروفايلك للشركة اللي نشرت الوظيفة، وتقدر تتابع حالة التقديم من صفحتك ← التقديمات."],
+["التوثيق والبادج","اطلب التوثيق من صفحتك ← الإعدادات ← التوثيق. البادج الأزرق بيظهر جنب اسمك بعد المراجعة، وبيفضل ظاهر مع اسمك في كل مكان في السايت."],
+["الإشعارات وإعداداتها","الجرس فوق بيعرض إشعاراتك داخل الموقع. لو عايز إشعارات على الموبايل، فعّلها من الإعدادات ← الإشعارات، وتقدر توقفها في أي وقت من نفس المكان."],
+["الخصوصية والأمان","من الإعدادات ← الخصوصية تقدر تتحكم مين يشوف بروفايلك. وغيّر كلمة السر من الإعدادات ← الأمان. فريق ريكروفا مش بيطلب منك كلمة السر أبداً."],
+["الحظر والإبلاغ","في أي بروفايل أو رسالة، افتح قائمة ••• واختار حظر أو إبلاغ. المحظور مش هيقدر يبعتلك رسايل ولا يشوف منشوراتك، وتقدر تلغي الحظر في أي وقت."],
+["إعدادات الحساب","من صفحتك ← تعديل، تقدر تغيّر الاسم والعنوان المهني والصورة ولغة الموقع، وتتنقل بين حساب شخصي وحساب شركة."],
+["التواصل مع فريق ريكروفا","لو محتاج مساعدة أسرع، افتح مركز المساعدة أو ابعتلنا على فريق الدعم من صفحة \"اتصل بنا\". بنرد عادةً خلال يوم عمل واحد."]
+]};
+var EN={title:"Help",back:"Back",items:[
+["How to post a job","Tap \"Post a Job\" in the bottom bar, fill in the title, company, location and description, then publish. You can edit or close the job any time from your profile → Jobs."],
+["How to apply to a job","Open the Jobs tab, pick the job and tap Apply. Your profile is shared with the company that posted it, and you can follow the status under your profile → Applications."],
+["Verification and the badge","Request verification from your profile → Settings → Verification. The blue badge appears next to your name once it is reviewed, and it stays with your name everywhere on the site."],
+["Notifications and settings","The bell at the top shows your in-app alerts. For phone notifications, turn them on in Settings → Notifications, and you can switch them off there at any time."],
+["Privacy and security","Under Settings → Privacy you control who can see your profile. Change your password in Settings → Security. The Recrova team never asks for your password."],
+["Blocking and reporting","On any profile or message open the ••• menu and choose Block or Report. A blocked person cannot message you or see your posts, and you can unblock them any time."],
+["Account settings","From your profile → Edit you can change your name, headline, photo and site language, and switch between a personal and a company account."],
+["Contact the Recrova team","For faster help, open the Help Center or send us a message from the Contact us page. We usually reply within one business day."]
+]};
+function lang(){return (document.documentElement.lang||document.documentElement.getAttribute("lang")||"en").slice(0,2)==="ar"?"ar":"en";}
+function L(){return lang()==="ar"?AR:EN;}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function build(){
+  var d=document.getElementById("rvhelpsheet"); if(!d) return;
+  var l=L();
+  d.querySelector("#rvhelptitle").textContent=l.title;
+  d.querySelector("#rvhelpback").textContent="← "+l.back;
+  var body=d.querySelector("#rvhelpbody");
+  var html="";
+  for(var i=0;i<l.items.length;i++){html+='<details><summary>'+esc(l.items[i][0])+'</summary><p>'+esc(l.items[i][1])+'</p></details>';}
+  html+='<div class="rvhelpfoot">'+esc(lang()==="ar"?"ريكروفا تالنت · نساعدك تكمل.":"Recrova Talent · here to help you move forward.")+'</div>';
+  body.innerHTML=html;
+}
+function openHelp(){
+  var d=document.getElementById("rvhelpsheet"); if(!d) return;
+  build(); d.hidden=false;
+  if(!d.dataset.armed){ try{history.pushState({rvHelp:1},"",location.href);}catch(e){} d.dataset.armed="1"; }
+}
+function closeHelp(pop){
+  var d=document.getElementById("rvhelpsheet"); if(!d) return;
+  d.hidden=true; d.dataset.armed="";
+  if(pop){ try{history.back();}catch(e){} }
+}
+function ensure(){
+  var nav=document.querySelector("nav#nav"); if(!nav) return;
+  if(!document.getElementById("rvhelpsheet")){
+    var d=document.createElement("div"); d.id="rvhelpsheet"; d.hidden=true;
+    d.innerHTML='<div id="rvhelphead"><button id="rvhelpback" type="button">← Back</button><h2 id="rvhelptitle">Help</h2></div><div id="rvhelpbody"></div>';
+    document.body.appendChild(d);
+    d.querySelector("#rvhelpback").onclick=function(){closeHelp(true)};
+  }
+  if(!document.getElementById("rvhelpbtn")){
+    var b=document.createElement("button");
+    b.id="rvhelpbtn"; b.type="button"; b.setAttribute("aria-label","Help");
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.4"></path><path d="M12 17h.01"></path></svg><span></span>';
+    b.onclick=function(){openHelp()};
+    var prof=nav.querySelector('[data-p="profile"]');
+    if(prof&&prof.parentNode===nav){nav.insertBefore(b,prof);}else{nav.appendChild(b);}
+  }
+  var btn=document.getElementById("rvhelpbtn");
+  if(btn){ var lbl=btn.querySelector("span"); var want=lang()==="ar"?"مساعدة":"Help"; if(lbl&&lbl.textContent!==want) lbl.textContent=want; }
+  var sheet=document.getElementById("rvhelpsheet");
+  if(sheet && !sheet.hidden) build();
+}
+window.addEventListener("popstate",function(){
+  var d=document.getElementById("rvhelpsheet");
+  if(d && !d.hidden){ d.hidden=true; d.dataset.armed=""; }
+});
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",ensure);}else{ensure();}
+[200,600,1200,2200,3500].forEach(function(t){setTimeout(ensure,t)});
+setInterval(ensure,1500);
+})();</script>
 </body></html>
