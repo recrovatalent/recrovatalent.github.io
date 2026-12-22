@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient());
         setContentView(web);
         if (savedInstanceState == null) {
-            web.loadUrl("https://recrovatalent.github.io/");
+            web.loadUrl("https://recrovatalent.github.io/?appv=" + BuildConfig.VERSION_NAME);
         } else {
             web.restoreState(savedInstanceState);
         }
