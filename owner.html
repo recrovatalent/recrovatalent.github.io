@@ -530,8 +530,9 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
   }
 
   
+  function RV_AR(){ try{ return (localStorage.getItem("lang")==="ar") || ((document.documentElement.lang||"").toLowerCase().indexOf("ar")===0); }catch(e){ return false; } }
   function ringName(l){
-    var AR=(document.documentElement.lang||"").toLowerCase().indexOf("ar")===0;
+    var AR=RV_AR();
     var k=String(l||"").toUpperCase();
     if(k.indexOf("DATABASE")===0||k.indexOf("DB")===0) return AR?"داتابيز":"DB";
     if(k.indexOf("STORAGE")===0) return AR?"تخزين":"STORAGE";
@@ -539,7 +540,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
     return l||"—";
   }
   function radarName(i){
-    var AR=(document.documentElement.lang||"").toLowerCase().indexOf("ar")===0;
+    var AR=RV_AR();
     var raw=String((VDATA.mlabels||[])[i]||"").toUpperCase();
     if(raw.indexOf("POST")===0) return AR?"بوستات":"POSTS";
     if(raw.indexOf("JOB")===0) return AR?"وظايف":"JOBS";
@@ -571,7 +572,7 @@ function frame(ts){
     label(AR?"صحة المنصة":"PLATFORM HEALTH",half+GAP+half/2,9,9.5,"#8b93b8");
     var caps=VDATA.cap||[], maxp=0, capName="";
     caps.forEach(function(c){ if(c.pct>maxp){maxp=c.pct;capName=String(c.l||"");} });
-    var usageTxt = AR ? (capName?("أعلى استهلاك: "+capName+" "+Math.round(maxp)+"% — لسه قدامك مساحة"):"لا توجد بيانات استهلاك") : (capName?("Highest: "+ringName(capName)+" "+Math.round(maxp)+"% — plenty of headroom"):"No usage data yet");
+    var usageTxt = RV_AR() ? (capName?("أعلى استهلاك: "+capName+" "+Math.round(maxp)+"% — لسه قدامك مساحة"):"لا توجد بيانات استهلاك") : (capName?("Highest: "+ringName(capName)+" "+Math.round(maxp)+"% — plenty of headroom"):"No usage data yet");
     var m=VDATA.metrics||[], ml=VDATA.mlabels||[], parts=[];
     for(var q=0;q<m.length;q++){ parts.push(String(ml[q]||"").toUpperCase()+" "+m[q]); }
     var healthTxt = "";
