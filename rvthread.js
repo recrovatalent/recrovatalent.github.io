@@ -71,3 +71,31 @@ window.dmThreadSheet=function(peerId,name){
     window.dmThreadSheet(id,(el.innerText||'').split('\n')[0]);
   },true);
 })();
+
+/* v2 */
+
+/* keep the app-version row from flashing before the settings screen settles */
+(function(){
+  if(window.__rvVerNoFlash)return;window.__rvVerNoFlash=1;
+  function guard(el){
+    if(!el||el.dataset.rvVg)return;
+    el.dataset.rvVg='1';
+    try{el.style.visibility='hidden'}catch(e){}
+    setTimeout(function(){try{if(document.body.contains(el))el.style.visibility='visible'}catch(e){}},700);
+  }
+  function scan(root){
+    try{
+      if(root.matches&&root.matches('[onclick="rvVer()"]'))guard(root);
+      var list=root.querySelectorAll?root.querySelectorAll('[onclick="rvVer()"]'):[];
+      for(var i=0;i<list.length;i++)guard(list[i]);
+    }catch(e){}
+  }
+  try{
+    new MutationObserver(function(muts){
+      for(var i=0;i<muts.length;i++){
+        var a=muts[i].addedNodes||[];
+        for(var j=0;j<a.length;j++){if(a[j].nodeType===1)scan(a[j])}
+      }
+    }).observe(document.documentElement,{childList:true,subtree:true});
+  }catch(e){}
+})();
