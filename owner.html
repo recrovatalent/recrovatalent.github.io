@@ -797,9 +797,13 @@ async function panelAccount(id){
   const r=await SB.rpc("admin_account_review",{p_id:id});
   if(r.error){console.warn("review",r.error);return drawer(true,"ACCOUNT",'<div class="m">'+friendly(r.error,"review")+"</div>");}
   const d=r.data||{},p=d.profile||{},c=d.counts||{};
+  const _acts=d.actions||[]; const _warns=_acts.filter(function(a){return a.action==="warned";}); const _la=(_acts.length?{t:_acts[0].created_at,k:_acts[0].action}:null);
   let h=row(esc(p.name||"—"),esc(p.headline||"")+" · "+(p.kind==="company"?"COMPANY":"PERSON")+" · joined "+fmt(p.created_at)+"<br>posts "+(c.posts||0)+" · jobs "+(c.jobs||0)+" · applications "+(c.applications||0)+" · reports "+(c.reports||0),
     btn(p.verified?"UNVERIFY":"VERIFY","verify",id)+btn(p.suspended?"UNSUSPEND":"SUSPEND","suspend",id,{danger:true}));
-  h+='<div class="rowi"><b>WARN</b><div class="acts"><input class="searchbox" id="wtext" placeholder="Warning text" style="margin:0"><button data-act="warn" data-id="'+esc(id)+'"></button></div></div>';
+  h+='<div class="rowi"><b>STATUS</b><div class="m">'+(p.suspended?"SUSPENDED":"ACTIVE")+(p.verified?" · VERIFIED":"")+'</div></div>';
+  h+='<div class="rowi"><b>LAST ACTIVITY</b><div class="m">'+(_la?fmt(_la.t)+" · "+_la.k:"—")+'</div></div>';
+  h+='<div class="rowi"><b>WARNINGS</b><div class="m">'+_warns.length+(_warns.length?" · last: "+esc(String(_warns[0].detail||"").slice(0,90)):"")+'</div></div>';
+  h+='<div class="rowi"><b>WARN</b><div class="acts"><input class="searchbox" id="wtext" placeholder="Warning text" style="margin:0"><button data-act="warn" data-id="'+esc(id)+'">SEND</button></div></div>';
   (d.posts||[]).slice(0,10).forEach(x=>{h+=row(esc((x.body||"(no text)").slice(0,120)),fmt(x.created_at),btn("REMOVE POST","delpost",x.id,{danger:true}))});
   (d.reports||[]).slice(0,10).forEach(x=>{h+=row("REPORT: "+esc(x.reason||""),esc(x.item_type||"")+" · "+fmt(x.created_at)+" · "+esc(x.status||""),"")});
   drawer(true,"ACCOUNT",h);
