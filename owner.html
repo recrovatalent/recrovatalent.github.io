@@ -1130,51 +1130,69 @@ document.addEventListener("click",async function(e){
 </script>
 <script id="rvusers">
 (function(){
-  function isTest(p){var n=((p.name||"")+" "+(p.headline||"")).toLowerCase();return /(^|[^a-z])(qa|test|example|dummy)([^a-z]|$)/.test(n);}
-  async function panelUsers(){
-    drawer(true,"USERS","<div class='m'>Loading…</div>");
-    try{ await ready(); }catch(e){}
-    var r=await SB.rpc("admin_search_accounts",{q:""});
-    if(r.error){console.warn("users",r.error);return drawer(true,"USERS","<div class='m'>"+friendly(r.error,"users")+"</div>");}
-    var rows=r.data||[];
-    var test=rows.filter(isTest), real=rows.filter(function(p){return !isTest(p);});
-    var persons=real.filter(function(p){return p.kind!=="company";}).length;
-    var companies=real.filter(function(p){return p.kind==="company";}).length;
-    var now=new Date(), dayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
-    var wk=now.getTime()-7*864e5, mo=now.getTime()-30*864e5, cDay=0,cWk=0,cMo=0;
-    real.forEach(function(p){var t=p.created_at?new Date(p.created_at).getTime():0;if(t>=dayStart)cDay++;if(t>=wk)cWk++;if(t>=mo)cMo++;});
-    var last=real.slice().sort(function(a,b){return new Date(b.created_at||0)-new Date(a.created_at||0);}).slice(0,10);
-    var h='<div class="srows">'
-      +'<div class="srow"><span>People</span><b>'+persons+'</b></div>'
-      +'<div class="srow"><span>Companies</span><b>'+companies+'</b></div>'
-      +'<div class="srow"><span>Total real accounts</span><b>'+real.length+'</b></div>'
-      +'</div>'
-      +'<div class="srows" style="margin-top:10px">'
-      +'<div class="srow"><span>New today</span><b>'+cDay+'</b></div>'
-      +'<div class="srow"><span>New this week</span><b>'+cWk+'</b></div>'
-      +'<div class="srow"><span>New this month</span><b>'+cMo+'</b></div>'
-      +'</div>'
-      +'<div class="snote" style="margin:8px 0 12px">Excluded: '+test.length+' test account'+(test.length===1?'':'s')+'</div>'
-      +last.map(function(p){return row(esc(p.name||"—")+(p.verified?" ✔":"")+(p.suspended?" ⛔":""),(p.kind==="company"?"COMPANY":"PERSON")+" · joined "+fmt(p.created_at),btn("DETAILS","acc",p.id));}).join("")
-      +'<div class="snote" id="rvpostnote" style="margin-top:10px">POSTS: checking…</div>';
-    drawer(true,"USERS · "+real.length,h);
-    try{
-      var tot=await SB.from("posts").select("*",{count:"exact",head:true});
-      var arc=await SB.from("posts").select("*",{count:"exact",head:true}).not("archived_at","is",null);
-      var el=document.getElementById("rvpostnote");
-      if(el&&!tot.error){var T=tot.count||0,A=(arc&&!arc.error)?(arc.count||0):0;el.textContent="POSTS: "+(T-A)+" visible · "+A+" archived/hidden · "+T+" rows total";}
-    }catch(e){}
+  function client(){
+    if(window.__rvCli) return window.__rvCli;
+    var h=document.documentElement.innerHTML;
+    var u=(h.match(/https:\/\/[a-z0-9]+\.supabase\.co/)||[])[0];
+    var k=(h.match(/sb_publishable_[A-Za-z0-9_-]+/)||[])[0];
+    if(!u||!k||!window.supabase) return null;
+    window.__rvCli=window.supabase.createClient(u,k);
+    return window.__rvCli;
   }
-  window.__panelUsers=panelUsers;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch];});}
+  function fmt(d){try{return new Date(d).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});}catch(e){return "—";}}
+  function openDrawer(title,html){
+    var d=document.getElementById("drw");
+    if(!d) return;
+    document.getElementById("dtitle").textContent=title;
+    document.getElementById("dbody").innerHTML=html;
+    d.classList.add("on");
+  }
+  function isTest(p){var n=((p.name||"")+" "+(p.headline||"")).toLowerCase();return /(^|[^a-z])(qa|test|example|dummy)([^a-z]|$)/.test(n);}
+  function srow(l,v){return '<div class="srow"><span>'+l+'</span><b>'+v+'</b></div>';}
+  async function fetchAccounts(){
+    var cli=client();
+    if(!cli) throw new Error("no client");
+    var r=await cli.rpc("admin_search_accounts",{q:""});
+    if(r.error) throw r.error;
+    return r.data||[];
+  }
+  async function panelUsers(){
+    openDrawer("USERS","<div class='m'>Loading…</div>");
+    try{
+      var rows=await fetchAccounts();
+      var test=rows.filter(isTest), real=rows.filter(function(p){return !isTest(p);});
+      var persons=real.filter(function(p){return p.kind!=="company";}).length;
+      var companies=real.filter(function(p){return p.kind==="company";}).length;
+      var now=new Date(), dayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+      var wk=now.getTime()-7*864e5, mo=now.getTime()-30*864e5, cDay=0,cWk=0,cMo=0;
+      real.forEach(function(p){var t=p.created_at?new Date(p.created_at).getTime():0;if(t>=dayStart)cDay++;if(t>=wk)cWk++;if(t>=mo)cMo++;});
+      var last=real.slice().sort(function(a,b){return new Date(b.created_at||0)-new Date(a.created_at||0);}).slice(0,10);
+      var h='<div class="srows">'+srow("People",persons)+srow("Companies",companies)+srow("Total real accounts",real.length)+'</div>'
+        +'<div class="srows" style="margin-top:10px">'+srow("New today",cDay)+srow("New this week",cWk)+srow("New this month",cMo)+'</div>'
+        +'<div class="snote" style="margin:8px 0 12px">Excluded: '+test.length+' test account'+(test.length===1?'':'s')+'</div>'
+        +last.map(function(p){return '<div class="rowi"><b>'+esc(p.name||"—")+(p.verified?" ✔":"")+(p.suspended?" ⛔":"")+'</b><div class="m">'+(p.kind==="company"?"COMPANY":"PERSON")+' · joined '+fmt(p.created_at)+'</div></div>';}).join("")
+        +'<div class="snote" id="rvpostnote" style="margin-top:10px">POSTS: checking…</div>';
+      openDrawer("USERS · "+real.length,h);
+      try{
+        var cli=client();
+        var tot=await cli.from("posts").select("*",{count:"exact",head:true});
+        var arc=await cli.from("posts").select("*",{count:"exact",head:true}).not("archived_at","is",null);
+        var el=document.getElementById("rvpostnote");
+        if(el&&!tot.error){var T=tot.count||0,A=(arc&&!arc.error)?(arc.count||0):0;el.textContent="POSTS: "+(T-A)+" visible · "+A+" archived/hidden · "+T+" rows total";}
+      }catch(e){}
+    }catch(e){
+      openDrawer("USERS","<div class='m'>Could not load accounts. Try again.</div>");
+      console.warn("users",e);
+    }
+  }
   async function refreshCount(){
     try{
-      await ready();
-      var r=await SB.rpc("admin_search_accounts",{q:""});
-      if(r.error) return;
-      var real=(r.data||[]).filter(function(p){return !isTest(p);});
+      var rows=await fetchAccounts();
+      var real=rows.filter(function(p){return !isTest(p);});
       var el=document.getElementById("rvusersv");
-      if(el) el.textContent=String(real.length);
-    }catch(e){}
+      if(el){el.textContent=String(real.length);el.classList.remove("skel");}
+    }catch(e){console.warn("users count",e);}
   }
   function addCard(){
     var cards=document.getElementById("cards");
@@ -1183,7 +1201,7 @@ document.addEventListener("click",async function(e){
     d.className="card click"; d.id="rvuserscard";
     d.innerHTML='<div class="k">USERS <span style="opacity:.55">›</span></div><div class="v" id="rvusersv">—</div>';
     cards.appendChild(d);
-    d.addEventListener("click",function(){panelUsers();});
+    d.addEventListener("click",panelUsers);
     refreshCount();
   }
   setInterval(function(){ if(!document.getElementById("rvuserscard")) addCard(); },1200);
