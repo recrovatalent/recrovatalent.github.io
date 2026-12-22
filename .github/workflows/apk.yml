@@ -52,6 +52,7 @@ jobs:
         run: |
           git config user.name "recrova-bot"
           git config user.email "bot@recrovatalent.github.io"
+          git checkout -B main
           git add version.json
           git diff --staged --quiet || git commit -m "android: version.json ${{ steps.v.outputs.name }}"
-          git push
+          git push origin main
