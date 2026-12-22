@@ -302,7 +302,7 @@ LIVE DATA · RECROVA TALENT · OWNER ONLY</footer>
 
 <script>
 /* layered synth engine */
-const SFX=(()=>{
+/* rvnoaudio: sound engine disabled */ const SFX=(()=>{ if(1) return new Proxy({},{get:function(){return function(){};}});
   let ctx=null, master=null, on=true, armed=false;
   try{localStorage.removeItem("rv_core_sound")}catch(e){} on=true;
   function ac(){
