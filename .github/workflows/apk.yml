@@ -23,14 +23,14 @@ jobs:
         working-directory: app-android
         run: gradle assembleDebug --no-daemon --stacktrace
       - name: Copy APK
-        run: cp app-android/app/build/outputs/apk/debug/app-debug.apk Recrova-1.0.4.apk
+        run: cp app-android/app/build/outputs/apk/debug/app-debug.apk Recrova-1.0.5.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Recrova-1.0.4-apk
-          path: Recrova-1.0.4.apk
+          name: Recrova-1.0.5-apk
+          path: Recrova-1.0.5.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: app-v4
-          name: Recrova Talent 1.0.4
+          tag_name: app-v5
+          name: Recrova Talent 1.0.5
           body: Standalone WebView build with its own storage, separate from Chrome.
-          files: Recrova-1.0.4.apk
+          files: Recrova-1.0.5.apk
