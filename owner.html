@@ -1448,7 +1448,7 @@ document.addEventListener("click",async function(e){
       var bdg=(role==="OWNER")?'<span class="bdg own">OWNER</span>':((role==="BRAND PAGE")?'<span class="bdg own">BRAND PAGE</span>':"");
       var und="";
       if(p.suspended) und+='<button class="und" data-act="undo_suspend" data-id="'+esc(p.id)+'">UNDO SUSPEND</button>';
-      if(p.verified) und+='<button class="und" data-act="undo_verify" data-id="'+esc(p.id)+'">UNDO VERIFY</button>';
+      if(p.verified && role!=="OWNER") und+='<button class="und" data-act="undo_verify" data-id="'+esc(p.id)+'">UNDO VERIFY</button>';
       return '<div class="acctwrap"><div class="rowi acct" data-acct="'+esc(p.id)+'"><b>'+hl(p.name||"—",q)+marks+bdg+'</b><div class="m">'+role+' · joined '+fmt(p.created_at)+'</div></div>'+(und?'<div class="undrow">'+und+'</div>':'')+'</div>';
     }).join("");
   }
