@@ -106,6 +106,10 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
 .sw button{cursor:pointer;font-family:inherit;font-size:10.5px;padding:5px 9px;border-radius:7px;background:transparent;color:var(--mut);border:1px solid var(--line)}
 .sw button.on{color:#04060c;background:var(--a);border-color:var(--a);box-shadow:0 0 14px var(--glow);font-weight:800}
 .vhint{font-size:10.5px;color:#6d7599;line-height:1.55;margin:4px 0 0;letter-spacing:.2px}
+.acctwrap{display:block}
+.undrow{display:flex;gap:6px;margin:2px 0 8px}
+.und{cursor:pointer;font-family:inherit;font-size:10px;letter-spacing:.3px;padding:5px 9px;border-radius:6px;background:transparent;color:#8b93b8;border:1px solid var(--line)}
+.und:hover,.und:active{color:#04060c;background:var(--a);border-color:var(--a)}
 @media (max-width:420px){.sw button{font-size:9.5px;padding:5px 7px}.vhint{font-size:10px}}
 #cv{display:block;width:100%;height:auto;margin-top:6px}
 
@@ -901,6 +905,8 @@ document.addEventListener("click",async function(e){
     if(act==="verify"){r=await SB.rpc("set_verification",{target:id,v:true});if(!r.error)rvToast("VERIFIED",function(){SB.rpc("set_verification",{target:id,v:false});});}
     if(act==="unverify"){r=await SB.rpc("set_verification",{target:id,v:false});if(!r.error)rvToast("UNVERIFIED",function(){SB.rpc("set_verification",{target:id,v:true});});}
     if(act==="suspend"){r=await SB.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"owner console"});if(!r.error)rvToast("SUSPENDED",function(){SB.rpc("admin_set_suspended",{p_id:id,p_flag:false,p_reason:null});});}
+    if(act==="undo_suspend"){r=await SB.rpc("admin_set_suspended",{p_id:id,p_flag:false,p_reason:null});if(!r.error){rvToast("SUSPEND LIFTED",function(){SB.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"owner console"});});setTimeout(function(){try{P.accounts();}catch(e){}},500);}}
+    if(act==="undo_verify"){r=await SB.rpc("set_verification",{target:id,v:false});if(!r.error){rvToast("VERIFY UNDONE",function(){SB.rpc("set_verification",{target:id,v:true});});setTimeout(function(){try{P.accounts();}catch(e){}},500);}}
     if(act==="warn"){const wt=($("wtext")&&$("wtext").value||"").trim();r=await SB.rpc("admin_warn",{p_id:id,p_body:wt.length>=2?wt:"يرجى الالتزام بقواعد المنصة."});if(!r.error)rvToast("WARNING SENT",null);}
     if(act==="delpost"){r=await SB.rpc("admin_remove_item",{p_type:"post",p_id:String(id)});if(!r.error)rvToast("POST REMOVED",null);}
     if(act==="deljob"){r=await SB.rpc("admin_remove_item",{p_type:"job",p_id:String(id)});if(!r.error)rvToast("JOB REMOVED",null);}
@@ -1218,7 +1224,10 @@ document.addEventListener("click",async function(e){
   function acctRow(p){
     var role=roleOf(p),marks=rvB(p.verified)+(p.suspended?" ⛔":"");
     var bdg=(role==="OWNER")?'<span class="bdg own">OWNER</span>':((role==="BRAND PAGE")?'<span class="bdg own">BRAND PAGE</span>':"");
-    return '<div class="rowi acct" data-acct="'+esc(p.id)+'"><b>'+esc(p.name||"—")+marks+bdg+'</b><div class="m">'+role+' · joined '+fmt(p.created_at)+'</div></div>';
+    var und="";
+    if(p.suspended) und+='<button class="und" data-act="undo_suspend" data-id="'+esc(p.id)+'">UNDO SUSPEND</button>';
+    if(p.verified) und+='<button class="und" data-act="undo_verify" data-id="'+esc(p.id)+'">UNDO VERIFY</button>';
+    return '<div class="acctwrap"><div class="rowi acct" data-acct="'+esc(p.id)+'"><b>'+esc(p.name||"—")+marks+bdg+'</b><div class="m">'+role+' · joined '+fmt(p.created_at)+'</div></div>'+(und?'<div class="undrow">'+und+'</div>':'')+'</div>';
   }
   function setNum(id,val){
     var el=document.getElementById(id);if(!el)return;
