@@ -1737,7 +1737,7 @@ async function load(kind,from,to){
 function row(kind,x){
  if(kind==='posts')return '<div style="border-top:1px solid rgba(124,58,237,.2);padding:8px 0"><div>'+E((x.body||'').slice(0,100)||'🖼')+'</div><div class="muted" style="font-size:12px">'+FM(x.created_at)+'</div></div>';
  if(kind==='jobs')return '<div style="border-top:1px solid rgba(124,58,237,.2);padding:8px 0"><b>'+E(x.title)+'</b><div class="muted" style="font-size:12px">'+E(x.company_name||'')+' · '+FM(x.created_at)+'</div></div>';
- return '<div style="border-top:1px solid rgba(124,58,237,.2);padding:8px 0;cursor:pointer" onclick="openUser(\''+E(x.id)+'\')"><b>'+E(x.name||'')+'</b>'+(x.verified?' ✔':'')+'<div class="muted" style="font-size:12px">'+E(x.headline||(x.kind==='company'?(AR()?'شركة':'Company'):''))+' · '+FM(x.created_at)+'</div></div>'}
+ return '<div style="border-top:1px solid rgba(124,58,237,.2);padding:8px 0;cursor:pointer" onclick="openUser(\''+E(x.id)+'\')"><b>'+E(x.name||'')+'</b>'+badge(x.verified,x.id)+'<div class="muted" style="font-size:12px">'+E(x.headline||(x.kind==='company'?(AR()?'شركة':'Company'):''))+' · '+FM(x.created_at)+'</div></div>'}
 async function show(kind,title,from,to){
  var b=box();if(!b)return;var ar=AR();b.innerHTML='<h3 style="margin:0 0 6px">'+E(title)+'</h3><p class="muted">...</p>';
  var r=await load(kind,from,to);
