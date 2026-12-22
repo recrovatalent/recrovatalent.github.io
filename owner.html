@@ -437,7 +437,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
     ctx.restore();
   }
   function label(txt,x,y,size,col,align){
-    ctx.save(); try{ctx.direction="ltr";}catch(e){} ctx.fillStyle=col||"#8b93b8"; ctx.font=(size||10)+"px ui-monospace,SFMono-Regular,Menlo,monospace";
+    ctx.save(); try{ctx.direction="ltr";} if(RV_AR()&&size) size=Math.round(size*1.18);catch(e){} ctx.fillStyle=col||"#8b93b8"; ctx.font=(size||10)+"px ui-monospace,SFMono-Regular,Menlo,monospace";
     ctx.textAlign=align||"center"; ctx.textBaseline="middle"; ctx.fillText(txt,x,y); ctx.restore();
   }
 
@@ -577,7 +577,7 @@ function frame(ts){
     for(var q=0;q<m.length;q++){ parts.push(String(ml[q]||"").toUpperCase()+" "+m[q]); }
     var healthTxt = "";
     ctx.save(); ctx.globalAlpha=.85;
-    if(VW*2<440 && capName){ usageTxt = (AR?"أعلى استهلاك: ":"Highest: ")+ringName(capName)+" "+Math.round(maxp)+"%"; }
+    if(VW*2<440 && capName){ usageTxt = (RV_AR()?"أعلى استهلاك: ":"Highest: ")+ringName(capName)+" "+Math.round(maxp)+"%"; }
     label(usageTxt, half/2, FH-10, VW*2<440?8.5:10, "#7f9a8e");
     updateLegend();
     ctx.restore();
