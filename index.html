@@ -450,6 +450,7 @@ header .logo span{display:inline!important}
 html.rvmobile header .bar{gap:6px!important}
 @media (display-mode: standalone){footer,.sitefoot,[class*="appbadge"],[href*="download"]{display:none!important}html,body{overscroll-behavior:none}}
 </style>
+<style id="rvshell">html.rvstandalone .appbadges,html.rvstandalone [href*="download"]{display:none!important}@media (display-mode: standalone){.appbadges,[href*="download"]{display:none!important}}</style>
 <script id="rvapp">
 try{
  var d=document.documentElement;
@@ -457,6 +458,7 @@ try{
  var mobile=(navigator.userAgentData&&navigator.userAgentData.mobile)||/Android|iPhone|iPad|iPod|Mobile|Opera Mini/i.test(ua);
  var small=(screen.width&&screen.width<=520);
  if(mobile&&small){d.classList.add("rvmobile");}
+ try{if((window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||navigator.standalone){d.classList.add("rvstandalone");}}catch(e){}
  var vp=document.querySelector('meta[name=viewport]');
  if(mobile&&small&&vp&&window.innerWidth>520){vp.setAttribute("content","width=390,initial-scale=1,maximum-scale=1,viewport-fit=cover");}
 }catch(e){}
