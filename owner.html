@@ -437,7 +437,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
     ctx.restore();
   }
   function label(txt,x,y,size,col,align){
-    ctx.save(); try{ctx.direction="ltr";} if(RV_AR()&&size) size=Math.round(size*1.18);catch(e){} ctx.fillStyle=col||"#8b93b8"; ctx.font=(size||10)+"px ui-monospace,SFMono-Regular,Menlo,monospace";
+    ctx.save(); try{ctx.direction="ltr"; if(RV_AR()&&size) size=Math.round(size*1.18);}catch(e){} ctx.fillStyle=col||"#8b93b8"; ctx.font=(size||10)+"px ui-monospace,SFMono-Regular,Menlo,monospace";
     ctx.textAlign=align||"center"; ctx.textBaseline="middle"; ctx.fillText(txt,x,y); ctx.restore();
   }
 
