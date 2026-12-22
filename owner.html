@@ -32,8 +32,8 @@ h1 b{color:var(--a);text-shadow:0 0 14px var(--glow)}
 .term{font-size:11.5px;color:var(--a);opacity:.9;min-height:18px;letter-spacing:.5px;margin-bottom:12px;line-height:1.7}
 .term::after{content:"▊";animation:blink 1s steps(1) infinite}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin:16px 0}
-.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 15px;overflow:hidden;opacity:0;transform:translateY(10px);animation:in .5s cubic-bezier(.2,.8,.2,1) forwards}
-@keyframes in{to{opacity:1;transform:none}}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 15px;overflow:hidden;opacity:1;animation:in .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .card::before{content:"";position:absolute;inset:0 auto auto 0;width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--a),transparent);animation:sweep 4s linear infinite;opacity:.7}
 @keyframes sweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 .k{color:var(--mut);font-size:11px;letter-spacing:1.4px;margin-bottom:9px}
@@ -41,7 +41,7 @@ h1 b{color:var(--a);text-shadow:0 0 14px var(--glow)}
 .v.bump{transform:scale(1.07)}
 .v small{font-size:12px;color:var(--mut);text-shadow:none;margin-inline-start:5px}
 .card.err .v{color:#ff5470;font-size:15px;text-shadow:0 0 12px rgba(255,84,112,.6)}
-.section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;opacity:0;animation:in .6s .15s forwards}
+.section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;opacity:1;animation:in .6s .15s}
 .section.hero{border-color:var(--a);box-shadow:0 0 26px rgba(0,0,0,.5),0 0 18px var(--glow);margin-bottom:22px}
 .section.hero h2{font-size:13px;margin-bottom:2px;margin:0 0 14px;color:var(--a);letter-spacing:1.6px;font-weight:700}
 .bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding:30px 0 26px}
@@ -203,7 +203,7 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
   @keyframes rvtab{0%,100%{box-shadow:0 0 0 rgba(0,0,0,0)}50%{box-shadow:0 0 16px var(--glow)}}
   #cv{transition:opacity .22s ease,transform .22s ease}
   #cv.rvswap{opacity:.25;transform:scale(.995)}
-  .rv-in{animation:rvin .7s cubic-bezier(.2,.8,.2,1) both!important}
+  .rv-in{animation:rvin .7s cubic-bezier(.2,.8,.2,1)!important}
   @keyframes rvin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 }
 </style>
