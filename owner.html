@@ -465,8 +465,8 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       ctx.restore();
       var shown=recount<1?val.toFixed(1):(c.pct<10?c.pct.toFixed(1):Math.round(c.pct));
       label(shown+"%",cx,cy,16,a);
-      label(String(c.l),cx,cy+r+18,9.5,"#8b93b8");
-      if(VW>=320) label(c.used+" / "+c.total+" "+c.unit,cx,cy+r+34,9,"#6d7599");
+      label(ringName(c.l),cx,cy+r+16,VW<220?8:9.5,"#8b93b8");
+      if(VW>=300) label(c.used+" / "+c.total+" "+c.unit,cx,cy+r+32,9,"#6d7599");
     });
   }
 
@@ -475,7 +475,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
   function drawRadar(p){
     var a=accent(), m=VDATA.metrics, n=m.length;
     if(!n){ label("No data yet",VW/2,VH/2,13,"#7f88ad"); return; }
-    var PADX=52, PADT=44, PADB=40;
+    var PADX=54, PADT=26, PADB=22;
     var cx=VW/2, cy=VH/2, R=Math.max(34,Math.min(cx-PADX,cy-PADT,VW-cx-PADX,VH-cy-PADB));
     ctx.save(); ctx.strokeStyle="rgba(255,255,255,.10)"; ctx.lineWidth=1;
     for(var ring=1;ring<=4;ring++){
@@ -519,11 +519,30 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       ctx.save(); ctx.beginPath(); ctx.arc(vt.x,vt.y,3.6+1.2*blip,0,7);
       ctx.fillStyle="#fff"; ctx.globalAlpha=.55+.35*blip; ctx.shadowColor=glow(); ctx.shadowBlur=14+10*blip; ctx.fill();
       ctx.globalAlpha=1; ctx.restore();
-      /* names and values live in the legend below the canvas */
+      var lx=cx+Math.cos(vt.ang)*(R+16), ly=cy+Math.sin(vt.ang)*(R+16);
+      lx=Math.max(34,Math.min(VW-34,lx)); ly=Math.max(11,Math.min(VH-11,ly));
+      label(radarName(i)+" "+vt.val, lx, ly, VW<220?8:9.5, "#8b93b8");
     });
   }
 
   
+  function ringName(l){
+    var AR=(document.documentElement.lang||"").toLowerCase().indexOf("ar")===0;
+    var k=String(l||"").toUpperCase();
+    if(k.indexOf("DATABASE")===0||k.indexOf("DB")===0) return AR?"داتابيز":"DB";
+    if(k.indexOf("STORAGE")===0) return AR?"تخزين":"STORAGE";
+    if(k.indexOf("EGRESS")===0||k.indexOf("TRAFFIC")===0) return AR?"ترافيك":"TRAFFIC";
+    return l||"—";
+  }
+  function radarName(i){
+    var AR=(document.documentElement.lang||"").toLowerCase().indexOf("ar")===0;
+    var raw=String((VDATA.mlabels||[])[i]||"").toUpperCase();
+    if(raw.indexOf("POST")===0) return AR?"بوستات":"POSTS";
+    if(raw.indexOf("JOB")===0) return AR?"وظايف":"JOBS";
+    if(raw.indexOf("APP")===0) return AR?"تقديمات":"APPS";
+    if(raw.indexOf("VERIF")===0) return AR?"توثيق":"VERIF";
+    return raw||"—";
+  }
   var LEG="";
   function esc2(v){ return String(v==null?"":v).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];}); }
   function updateLegend(){
@@ -553,7 +572,8 @@ function frame(ts){
     for(var q=0;q<m.length;q++){ parts.push(String(ml[q]||"").toUpperCase()+" "+m[q]); }
     var healthTxt = "";
     ctx.save(); ctx.globalAlpha=.85;
-    label(usageTxt, half/2, FH-12, 10, "#7f9a8e");
+    if(VW*2<440 && capName){ usageTxt = (AR?"أعلى استهلاك: ":"Highest: ")+ringName(capName)+" "+Math.round(maxp)+"%"; }
+    label(usageTxt, half/2, FH-10, VW*2<440?8.5:10, "#7f9a8e");
     updateLegend();
     ctx.restore();
     VW=FW; VH=FH;
