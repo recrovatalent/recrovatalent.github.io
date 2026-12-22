@@ -227,6 +227,15 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
 @media (prefers-reduced-motion: reduce){#rvtoast{transition:none}}
 </style>
 <style id="rvspacecss">.card .k{margin-bottom:12px}.grid{gap:14px}.srows+.srows{margin-top:12px}#cards .card .v{line-height:1.15}</style>
+<style id="rvscrollcss">
+#drw .dpanel{max-height:100vh;max-height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#dbody{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#2ee06a rgba(255,255,255,.07);padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+#dbody::-webkit-scrollbar{width:9px}
+#dbody::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:9px;margin:6px 0}
+#dbody::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#7dffa8,#2ee06a);border-radius:9px;border:2px solid rgba(0,0,0,0)}
+#dbody::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#a8ffc0,#4bf07f)}
+@media (max-width:900px){#dbody::-webkit-scrollbar{width:7px}#dbody{padding-bottom:calc(40px + env(safe-area-inset-bottom))}}
+</style>
 </head>
 <body>
 <div class="wrap">
