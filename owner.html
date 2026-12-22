@@ -1572,5 +1572,46 @@ document.addEventListener("click",async function(e){
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(show,200); });
   window.addEventListener('pageshow',function(){ setTimeout(show,200); });
 })();
-</script></body>
+</script><script>
+/* owner: support tickets from the help form */
+(function(){
+  function el(id){return document.getElementById(id)}
+  function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  async function cli(){ try{ if(typeof ready==='function') return await ready(); }catch(e){} return null }
+  async function count(){
+    try{ var c=await cli(); if(!c) return;
+      var r=await c.from('contact_messages').select('id',{count:'exact',head:true}).eq('handled',false);
+      var v=el('rvtixv'); if(v) v.textContent = (r.count==null? '—' : String(r.count));
+    }catch(e){}
+  }
+  async function open(){
+    var c=await cli(); if(!c) return;
+    var r=await c.from('contact_messages').select('id,ticket_no,name,email,topic,message,created_at,handled,lang').order('created_at',{ascending:false}).limit(100);
+    var rows=r.data||[];
+    var html = (typeof backBtn==='function'?backBtn():'');
+    if(!rows.length) html += '<div style="opacity:.7;padding:12px">No tickets yet</div>';
+    html += '<div style="display:flex;flex-direction:column;gap:10px">' + rows.map(function(t){
+      return '<div style="border:1px solid #2a2f4a;border-radius:10px;padding:10px">'
+        +'<div style="font-weight:700;color:#7dffa8">'+esc(t.ticket_no||'—')+' <span style="opacity:.6;font-weight:400">'+esc(String(t.created_at||'').slice(0,16).replace('T',' '))+'</span></div>'
+        +'<div style="margin-top:4px">'+esc(t.name||'—')+' · <a href="mailto:'+esc(t.email)+'" style="color:#9b7bff">'+esc(t.email)+'</a></div>'
+        +'<div style="margin-top:2px;opacity:.85">'+esc(t.topic||'—')+'</div>'
+        +'<div style="margin-top:6px;white-space:pre-wrap;opacity:.9">'+esc(t.message||'')+'</div>'
+        +'<div style="margin-top:6px;opacity:.7">'+(t.handled?'CLOSED':'OPEN')+' · '+esc(t.lang||'ar')+'</div>'
+      +'</div>'}).join('')+'</div>';
+    if(typeof drawer==='function') drawer(true,'SUPPORT TICKETS',html);
+  }
+  function card(){
+    var cards=document.getElementById('cards');
+    if(!cards||document.getElementById('rvtix'))return;
+    var d=document.createElement('div'); d.className='card click'; d.id='rvtix';
+    d.innerHTML='<div class="k">SUPPORT TICKETS <span style="opacity:.55">›</span></div><div class="v" id="rvtixv">—</div>';
+    d.addEventListener('click',open);
+    cards.appendChild(d);
+    count();
+  }
+  setInterval(card,1500);
+  setTimeout(card,800);
+})();
+</script>
+</body>
 </html>
