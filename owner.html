@@ -1148,68 +1148,300 @@ document.addEventListener("click",async function(e){
     document.getElementById("dbody").innerHTML=html;
     d.classList.add("on");
   }
-  function isTest(p){var n=((p.name||"")+" "+(p.headline||"")).toLowerCase();return /(^|[^a-z])(qa|test|example|dummy)([^a-z]|$)/.test(n);}
-  function srow(l,v){return '<div class="srow"><span>'+l+'</span><b>'+v+'</b></div>';}
-  async function fetchAccounts(){
-    var cli=client();
-    if(!cli) throw new Error("no client");
-    var r=await cli.rpc("admin_search_accounts",{q:""});
-    if(r.error) throw r.error;
-    return r.data||[];
+    var OWNER_ID="95ab8503-f329-4731-ade5-73e034d6b6a0";
+  var BRAND_ID="a0000000-0000-4000-8000-00000000ec01";
+  var UAC={at:0,rows:null};
+  var UST={open:false,mode:"",acct:null,sig:"",scroll:0,bound:false,ch:null,pend:null,timer:null};
+  function usCss(){
+    if(document.getElementById("rvusercss"))return;
+    var s=document.createElement("style");s.id="rvusercss";
+    s.textContent="@keyframes rvflash{0%{color:#a8ffbc;text-shadow:0 0 14px rgba(120,255,160,.6)}100%{color:inherit;text-shadow:none}}"
+    +".rvflash{animation:rvflash .9s ease-out}"
+    +".acct{cursor:pointer}.acct:hover{border-color:rgba(120,255,160,.45)}"
+    +".bdg{display:inline-block;font-size:9px;letter-spacing:.1em;padding:2px 6px;border:1px solid rgba(120,255,160,.35);border-radius:999px;margin-left:6px;vertical-align:middle;opacity:.9}"
+    +".bdg.own{border-color:rgba(255,205,110,.65);color:#ffd27a}"
+    +".sec{font-size:10px;letter-spacing:.14em;opacity:.5;margin:14px 0 6px}"
+    +".acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}"
+    +".back{background:none;border:1px solid rgba(120,255,160,.35);color:inherit;border-radius:8px;padding:5px 10px;font-size:12px;margin-bottom:10px;cursor:pointer}"
+    +".st{display:inline-block;padding:2px 8px;border-radius:6px;border:1px solid rgba(120,255,160,.35);font-size:11px;letter-spacing:.08em}";
+    document.head.appendChild(s);
   }
-  async function panelUsers(){
-    openDrawer("USERS","<div class='m'>Loading…</div>");
+  function srow(l,v,id){return '<div class="srow"><span>'+l+'</span><b'+(id?' id="'+id+'"':'')+'>'+v+'</b></div>';}
+  function isTest(p){if(p.id===OWNER_ID||p.id===BRAND_ID)return false;var n=((p.name||"")+" "+(p.headline||"")).toLowerCase();return /(^|[^a-z])(qa|test|example|dummy)([^a-z]|$)/.test(n);}
+  function roleOf(p){if(p.id===OWNER_ID)return "OWNER";if(p.id===BRAND_ID)return "BRAND PAGE";return p.kind==="company"?"COMPANY":"PERSON";}
+  async function fetchAll(force){
+    if(!force&&UAC.rows&&Date.now()-UAC.at<15000)return UAC.rows;
+    var cli=client();if(!cli)throw new Error("no client");
+    var r=await cli.rpc("admin_search_accounts",{q:""});
+    if(r.error)throw r.error;
+    var rows=r.data||[];
+    UAC.rows=rows;UAC.at=Date.now();
+    return rows;
+  }
+  async function fillRv(p){
+    if(p._rv)return p;
+    try{var rr=await client().rpc("admin_account_review",{p_id:p.id});
+      if(!rr.error&&rr.data){p._rv=rr.data;var pr=rr.data.profile||{};p.created_at=pr.created_at;p.kind=pr.kind||p.kind;p.verified=pr.verified;p.suspended=pr.suspended;}
+    }catch(e){}
+    return p;
+  }
+  async function loadAll(force){
+    var rows=await fetchAll(force);
+    if(force)rows.forEach(function(p){p._rv=null;});
+    await Promise.all(rows.map(fillRv));
+    return rows;
+  }
+  function splitRows(rows){
+    var own=null,brand=null,real=[],tests=[];
+    rows.forEach(function(p){
+      if(p.id===OWNER_ID){own=p;return;}
+      if(p.id===BRAND_ID){brand=p;return;}
+      if(isTest(p)){tests.push(p);return;}
+      real.push(p);
+    });
+    return {tests:tests,own:own,brand:brand,real:real};
+  }
+  function sumRows(rows){
+    var s=splitRows(rows),now=new Date();
+    var dayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),wk=now.getTime()-7*864e5,mo=now.getTime()-30*864e5;
+    var cD=0,cW=0,cM=0;
+    s.real.forEach(function(p){var t=p.created_at?new Date(p.created_at).getTime():0;if(t>=dayStart)cD++;if(t>=wk)cW++;if(t>=mo)cM++;});
+    return {tests:s.tests.length,real:s.real.length,
+      persons:s.real.filter(function(p){return p.kind!=="company";}).length,
+      companies:s.real.filter(function(p){return p.kind==="company";}).length,
+      cD:cD,cW:cW,cM:cM,own:s.own,brand:s.brand,list:s.real};
+  }
+  async function topTotals(){
+    var cli=client(),out={open:0,susp:0,warn:0};
+    try{var r=await cli.from("reports").select("id",{count:"exact",head:true}).eq("status","open");out.open=r.count||0;}catch(e){}
+    try{var a=await cli.rpc("admin_list_accounts",{p_mode:"suspended"});out.susp=Array.isArray(a.data)?a.data.length:0;}catch(e){}
+    try{var w=await cli.rpc("admin_list_accounts",{p_mode:"warned"});out.warn=Array.isArray(w.data)?w.data.length:0;}catch(e){}
+    return out;
+  }
+  function acctRow(p){
+    var role=roleOf(p),marks=(p.verified?" ✔":"")+(p.suspended?" ⛔":"");
+    var bdg=(role==="OWNER")?'<span class="bdg own">OWNER</span>':((role==="BRAND PAGE")?'<span class="bdg own">BRAND PAGE</span>':"");
+    return '<div class="rowi acct" data-acct="'+esc(p.id)+'"><b>'+esc(p.name||"—")+marks+bdg+'</b><div class="m">'+role+' · joined '+fmt(p.created_at)+'</div></div>';
+  }
+  function setNum(id,val){
+    var el=document.getElementById(id);if(!el)return;
+    var s=String(val);
+    if(el.textContent===s)return;
+    el.textContent=s;el.classList.remove("rvflash");void el.offsetWidth;el.classList.add("rvflash");
+  }
+  async function loadPostsNote(){
     try{
-      var rows=await fetchAccounts();
-      rows=await Promise.all(rows.map(async function(p){
-        try{var rr=await client().rpc("admin_account_review",{p_id:p.id});if(!rr.error&&rr.data&&rr.data.profile){p.created_at=rr.data.profile.created_at;p.kind=rr.data.profile.kind||p.kind;}}catch(e){}
-        return p;
-      }));
-      var test=rows.filter(isTest), real=rows.filter(function(p){return !isTest(p);});
-      var persons=real.filter(function(p){return p.kind!=="company";}).length;
-      var companies=real.filter(function(p){return p.kind==="company";}).length;
-      var now=new Date(), dayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
-      var wk=now.getTime()-7*864e5, mo=now.getTime()-30*864e5, cDay=0,cWk=0,cMo=0;
-      real.forEach(function(p){var t=p.created_at?new Date(p.created_at).getTime():0;if(t>=dayStart)cDay++;if(t>=wk)cWk++;if(t>=mo)cMo++;});
-      var last=real.slice().sort(function(a,b){return new Date(b.created_at||0)-new Date(a.created_at||0);}).slice(0,10);
-      var h='<div class="srows">'+srow("People",persons)+srow("Companies",companies)+srow("Total real accounts",real.length)+'</div>'
-        +'<div class="srows" style="margin-top:10px">'+srow("New today",cDay)+srow("New this week",cWk)+srow("New this month",cMo)+'</div>'
-        +'<div class="snote" style="margin:8px 0 12px">Excluded: '+test.length+' test account'+(test.length===1?'':'s')+'</div>'
-        +last.map(function(p){return '<div class="rowi"><b>'+esc(p.name||"—")+(p.verified?" ✔":"")+(p.suspended?" ⛔":"")+'</b><div class="m">'+(p.kind==="company"?"COMPANY":"PERSON")+' · joined '+fmt(p.created_at)+'</div></div>';}).join("")
-        +'<div class="snote" id="rvpostnote" style="margin-top:10px">POSTS: checking…</div>';
-      openDrawer("USERS · "+real.length,h);
-      try{
-        var cli=client();
-        var pl=await cli.rpc("owner_lists",{p_kind:"posts"});
-        var el=document.getElementById("rvpostnote");
-        if(el&&!pl.error){var pr=pl.data||[];var T=pr.length;var A=pr.filter(function(x){return x&&x.archived_at;}).length;el.textContent="POSTS: "+(T-A)+" visible · "+A+" archived/hidden · "+T+" rows total";}
-        else if(el){var tot=await cli.from("posts").select("*",{count:"exact",head:true});el.textContent="POSTS: "+(tot.count||0)+" rows (client view)";}
-      }catch(e){}
-    }catch(e){
-      openDrawer("USERS","<div class='m'>Could not load accounts. Try again.</div>");
-      console.warn("users",e);
+      var pl=await client().rpc("owner_lists",{p_kind:"posts"});
+      var el=document.getElementById("rvpostnote");if(!el)return;
+      if(!pl.error){var pr=pl.data||[],T=pr.length,A=pr.filter(function(x){return x&&x.archived_at;}).length;
+        el.textContent="POSTS: "+(T-A)+" visible · "+A+" archived/hidden · "+T+" rows total";}
+    }catch(e){}
+  }
+  async function renderList(force){
+    usCss();UST.mode="list";UST.acct=null;UST.open=true;
+    var rows=await loadAll(force),s=sumRows(rows),tt=await topTotals();
+    var head=[];if(s.own)head.push(s.own);if(s.brand)head.push(s.brand);
+    var list=s.list.slice().sort(function(a,b){return new Date(b.created_at||0)-new Date(a.created_at||0);});
+    var all=head.concat(list);
+    UST.sig=JSON.stringify([s.persons,s.companies,s.real,s.tests,s.cD,s.cW,s.cM,tt.open,tt.susp,tt.warn,all.length]);
+    var h='<div class="srows">'+srow("People",s.persons,"rvu_p")+srow("Companies",s.companies,"rvu_c")+srow("Total real accounts",s.real,"rvu_r")+'</div>'
+      +'<div class="srows" style="margin-top:10px">'+srow("Owner",s.own?1:0,"rvu_o")+srow("Brand page",s.brand?1:0,"rvu_b")+srow("Total incl. owner & page",s.real+head.length,"rvu_tot")+'</div>'
+      +'<div class="srows" style="margin-top:10px">'+srow("New today",s.cD,"rvu_d")+srow("New this week",s.cW,"rvu_w")+srow("New this month",s.cM,"rvu_m")+'</div>'
+      +'<div class="srows" style="margin-top:10px">'+srow("Open reports",tt.open,"rvu_open")+srow("Suspended",tt.susp,"rvu_susp")+srow("Warned",tt.warn,"rvu_warn")+'</div>'
+      +'<div class="snote" style="margin:8px 0 12px">Excluded: '+s.tests+' test account'+(s.tests===1?'':'s')+'</div>'
+      +'<div id="rvacctlist">'+all.map(acctRow).join("")+'</div>'
+      +'<div class="snote" id="rvpostnote" style="margin-top:10px">POSTS: checking…</div>';
+    openDrawer("USERS · "+(s.real+head.length),h);
+    bindDrawer();
+    loadPostsNote();
+    setNum("rvusersv",s.real+head.length);
+    var sv=document.getElementById("rvusersv");if(sv)sv.classList.remove("skel");
+    var d=document.getElementById("dbody");if(d)d.scrollTop=UST.scroll;
+  }
+  async function patchList(){
+    var rows=await loadAll(true),s=sumRows(rows),tt=await topTotals();
+    var head=[];if(s.own)head.push(s.own);if(s.brand)head.push(s.brand);
+    var list=s.list.slice().sort(function(a,b){return new Date(b.created_at||0)-new Date(a.created_at||0);});
+    var all=head.concat(list);
+    var sig=JSON.stringify([s.persons,s.companies,s.real,s.tests,s.cD,s.cW,s.cM,tt.open,tt.susp,tt.warn,all.length]);
+    if(sig===UST.sig)return;
+    UST.sig=sig;
+    setNum("rvu_p",s.persons);setNum("rvu_c",s.companies);setNum("rvu_r",s.real);
+    setNum("rvu_o",s.own?1:0);setNum("rvu_b",s.brand?1:0);setNum("rvu_tot",s.real+head.length);
+    setNum("rvu_d",s.cD);setNum("rvu_w",s.cW);setNum("rvu_m",s.cM);
+    setNum("rvu_open",tt.open);setNum("rvu_susp",tt.susp);setNum("rvu_warn",tt.warn);
+    setNum("rvusersv",s.real+head.length);
+    var box=document.getElementById("rvacctlist");
+    if(box)box.innerHTML=all.map(acctRow).join("");
+    var dt=document.getElementById("dtitle");if(dt)dt.textContent="USERS · "+(s.real+head.length);
+  }
+  function statusOf(p,acts){
+    if(p.suspended)return "SUSPENDED";
+    if((acts||[]).some(function(a){return a.action==="warned";}))return "WARNED";
+    if(p.verified)return "VERIFIED";
+    return "ACTIVE";
+  }
+  function lastAct(d){
+    var arr=[];
+    (d.posts||[]).forEach(function(x){arr.push({t:x.created_at,k:"post"});});
+    (d.jobs||[]).forEach(function(x){arr.push({t:x.created_at,k:"job"});});
+    (d.reports||[]).forEach(function(x){arr.push({t:x.created_at,k:"report"});});
+    (d.actions||[]).forEach(function(x){arr.push({t:x.created_at,k:"admin action"});});
+    arr.sort(function(a,b){return new Date(b.t)-new Date(a.t);});
+    return arr[0]||null;
+  }
+  async function openAccount(id){
+    var d=document.getElementById("dbody");if(d)UST.scroll=d.scrollTop;
+    UST.mode="acct";UST.acct=id;
+    openDrawer("ACCOUNT","<div class='m'>Loading…</div>");
+    await renderAccount(id,false);
+  }
+  async function renderAccount(id,patchOnly){
+    var cli=client();
+    var r=await cli.rpc("admin_account_review",{p_id:id});
+    if(r.error||!r.data){if(!patchOnly)openDrawer("ACCOUNT","<div class='m'>Could not load account.</div>");return;}
+    var d=r.data,p=d.profile||{},c=d.counts||{},acts=d.actions||[],reps=d.reports||[];
+    var role=roleOf(p),st=statusOf(p,acts),la=lastAct(d),susp="";
+    acts.forEach(function(a){if(!susp&&a.action==="suspended"&&a.detail)susp=a.detail;});
+    var warns=acts.filter(function(a){return a.action==="warned";});
+    var self=(id===OWNER_ID||id===BRAND_ID);
+    var repHtml=reps.length?reps.slice(0,5).map(function(x){
+      return '<div class="rowi"><b>'+esc(String(x.item_type||"—").toUpperCase())+' · '+esc(x.status||"—")+'</b><div class="m">'+fmt(x.created_at)+' · '+esc((x.reason||"").slice(0,90))+'</div></div>';
+    }).join(""):'<div class="snote">No reports.</div>';
+    if(patchOnly){
+      var stEl=document.getElementById("rva_st");if(stEl)stEl.textContent=st;
+      setNum("rva_posts",c.posts||0);setNum("rva_jobs",c.jobs||0);setNum("rva_apps",c.applications||0);setNum("rva_com",c.comments||0);setNum("rva_reps",c.reports||0);
+      var lEl=document.getElementById("rva_last");if(lEl)lEl.textContent=la?fmt(la.t)+" · "+la.k:"—";
+      var rb=document.getElementById("rva_repbox");if(rb)rb.innerHTML=repHtml;
+      return;
     }
+    var h='<button class="back" data-back="1">← Back</button>'
+      +'<div class="rowi"><b>'+esc(p.name||"—")+(p.verified?" ✔":"")+(p.suspended?" ⛔":"")+'</b><div class="m">'+role+'</div></div>'
+      +'<div class="srows" style="margin-top:12px">'
+      +srow("Status",'<span class="st" id="rva_st">'+st+'</span>')
+      +srow("Joined",fmt(p.created_at))
+      +srow("Last activity",'<span id="rva_last">'+(la?fmt(la.t)+" · "+la.k:"—")+'</span>')
+      +'</div>'
+      +'<div class="sec">COUNTS</div><div class="srows">'
+      +srow("Posts",c.posts||0,"rva_posts")+srow("Jobs",c.jobs||0,"rva_jobs")+srow("Applications",c.applications||0,"rva_apps")+srow("Comments",c.comments||0,"rva_com")+srow("Reports against",c.reports||0,"rva_reps")
+      +'</div>'
+      +(susp?'<div class="snote" style="margin-top:8px">Suspend reason: '+esc(susp)+'</div>':"")
+      +(warns.length?'<div class="snote" style="margin-top:6px">Warnings: '+warns.length+' · last: '+esc(String(warns[0].detail||"").slice(0,120))+'</div>':"")
+      +'<div class="sec">REPORTS</div><div id="rva_repbox">'+repHtml+'</div>'
+      +(self?"":'<div class="acts">'
+        +(p.suspended?'<button data-act="unsuspend" data-id="'+esc(id)+'">UNSUSPEND</button>':'<button data-act="suspend" data-id="'+esc(id)+'">SUSPEND</button>')
+        +'<button data-act="warn" data-id="'+esc(id)+'">WARN</button>'
+        +(p.verified?'<button data-act="unverify" data-id="'+esc(id)+'">UNVERIFY</button>':'<button data-act="verify" data-id="'+esc(id)+'">VERIFY</button>')
+        +((p.kind==="company")?'<button class="danger" data-act="delete" data-id="'+esc(id)+'">DELETE</button>':"")
+        +'</div>');
+    openDrawer("ACCOUNT · "+role,h);
+    var db=document.getElementById("dbody");if(db)db.scrollTop=0;
+  }
+  async function doAct(act,id){
+    var cli=client(),r=null,reason,body;
+    if(act==="suspend"){
+      reason=window.prompt("Suspend reason (the account owner sees it):","");
+      if(reason===null||!reason.trim())return;
+      r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:reason.trim()});
+    }else if(act==="unsuspend"){
+      if(!window.confirm("Unsuspend this account?"))return;
+      r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:false,p_reason:null});
+    }else if(act==="warn"){
+      body=window.prompt("Warning text (sent as a notification):","");
+      if(body===null||body.trim().length<2)return;
+      r=await cli.rpc("admin_warn",{p_id:id,p_body:body.trim()});
+    }else if(act==="verify"||act==="unverify"){
+      if(!window.confirm(act==="verify"?"Verify this account?":"Remove verification?"))return;
+      r=await cli.rpc("set_verification",{target:id,v:(act==="verify")});
+    }else if(act==="delete"){
+      if(!window.confirm("Delete this company account? This cannot be undone."))return;
+      if(!window.confirm("Confirm delete."))return;
+      r=await cli.rpc("admin_delete_account",{p_id:id});
+    }
+    if(r&&r.error){console.warn("admin action",r.error);window.alert("Action failed.");return;}
+    UAC.at=0;
+    await renderAccount(id,false);
+  }
+  function bindDrawer(){
+    if(UST.bound)return;
+    var b=document.getElementById("dbody");if(!b)return;
+    UST.bound=true;
+    b.addEventListener("click",async function(ev){
+      var t=ev.target;
+      var back=(t&&t.closest)?t.closest("[data-back]"):null;
+      if(back){UST.mode="list";await renderList(false);return;}
+      var ac=(t&&t.closest)?t.closest("[data-acct]"):null;
+      if(ac){await openAccount(ac.getAttribute("data-acct"));return;}
+      var ab=(t&&t.closest)?t.closest("[data-act]"):null;
+      if(ab){await doAct(ab.getAttribute("data-act"),ab.getAttribute("data-id"));return;}
+    });
+  }
+  async function patchList(){
+    var rows=await loadAll(false),s=sumRows(rows),tt=await topTotals();
+    var head=[];if(s.own)head.push(s.own);if(s.brand)head.push(s.brand);
+    var list=s.list.slice().sort(function(a,b){return new Date(b.created_at||0)-new Date(a.created_at||0);});
+    var all=head.concat(list);
+    var sig=JSON.stringify([s.persons,s.companies,s.real,s.tests,s.cD,s.cW,s.cM,tt.open,tt.susp,tt.warn,all.map(function(p){return p.id+p.name+p.suspended+p.verified;}).join("|")]);
+    if(sig===UST.sig)return;
+    UST.sig=sig;
+    setNum("rvu_p",s.persons);setNum("rvu_c",s.companies);setNum("rvu_r",s.real);
+    setNum("rvu_o",s.own?1:0);setNum("rvu_b",s.brand?1:0);setNum("rvu_tot",s.real+head.length);
+    setNum("rvu_d",s.cD);setNum("rvu_w",s.cW);setNum("rvu_m",s.cM);
+    setNum("rvu_open",tt.open);setNum("rvu_susp",tt.susp);setNum("rvu_warn",tt.warn);
+    setNum("rvusersv",s.real+head.length);
+    var box=document.getElementById("rvacctlist");
+    if(box)box.innerHTML=all.map(acctRow).join("");
+    var dt=document.getElementById("dtitle");if(dt)dt.textContent="USERS · "+(s.real+head.length);
   }
   async function refreshCount(){
     try{
-      var rows=await fetchAccounts();
-      var real=rows.filter(function(p){return !isTest(p);});
+      var rows=await fetchAll(false),s=sumRows(rows);
+      var n=s.real+((s.own)?1:0)+((s.brand)?1:0);
       var el=document.getElementById("rvusersv");
-      if(el){el.textContent=String(real.length);el.classList.remove("skel");}
-    }catch(e){console.warn("users count",e);}
+      if(el){
+        if(el.textContent!==String(n)){el.textContent=String(n);el.classList.remove("rvflash");void el.offsetWidth;el.classList.add("rvflash");}
+        el.classList.remove("skel");
+      }
+    }catch(e){}
   }
+  async function liveTick(){
+    try{
+      var cli=client();if(!cli)return;
+      if(UST.open&&UST.mode==="acct"&&UST.acct){await renderAccount(UST.acct,true);return;}
+      if(UST.open&&UST.mode==="list"){await patchList();return;}
+      await refreshCount();
+    }catch(e){}
+  }
+  function tickSoon(){if(UST.pend)return;UST.pend=setTimeout(function(){UST.pend=null;liveTick();},1500);}
+  function liveStart(){
+    try{
+      var cli=client();if(!cli)return;
+      if(!UST.ch){
+        UST.ch=cli.channel("rv_owner_live");
+        ["profiles","reports","posts","jobs","applications"].forEach(function(t){
+          UST.ch.on("postgres_changes",{event:"*",schema:"public",table:t},tickSoon);
+        });
+        UST.ch.subscribe();
+      }
+    }catch(e){}
+    if(!UST.timer)UST.timer=setInterval(tickSoon,10000);
+  }
+  function panelUsers(){usCss();UST.open=true;renderList(true);}
   function addCard(){
     var cards=document.getElementById("cards");
-    if(!cards||document.getElementById("rvuserscard")) return;
+    if(!cards||document.getElementById("rvuserscard"))return;
     var d=document.createElement("div");
-    d.className="card click"; d.id="rvuserscard";
-    d.innerHTML='<div class="k">USERS <span style="opacity:.55">›</span></div><div class="v" id="rvusersv">—</div>';
+    d.className="card click";d.id="rvuserscard";
+    d.innerHTML='<div class="k">USERS <span style="opacity:.55">›</span></div><div class="v skel" id="rvusersv">—</div>';
     cards.appendChild(d);
     d.addEventListener("click",panelUsers);
     refreshCount();
+    liveStart();
   }
-  setInterval(function(){ if(!document.getElementById("rvuserscard")) addCard(); },1200);
-  setInterval(refreshCount,60000);
+  setInterval(function(){if(!document.getElementById("rvuserscard"))addCard();},1200);
+  setInterval(tickSoon,10000);
+  liveStart();
+
 })();
 </script></body>
 </html>
