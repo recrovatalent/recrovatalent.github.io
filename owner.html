@@ -1161,6 +1161,10 @@ document.addEventListener("click",async function(e){
     openDrawer("USERS","<div class='m'>Loading…</div>");
     try{
       var rows=await fetchAccounts();
+      rows=await Promise.all(rows.map(async function(p){
+        try{var rr=await client().rpc("admin_account_review",{p_id:p.id});if(!rr.error&&rr.data&&rr.data.profile){p.created_at=rr.data.profile.created_at;p.kind=rr.data.profile.kind||p.kind;}}catch(e){}
+        return p;
+      }));
       var test=rows.filter(isTest), real=rows.filter(function(p){return !isTest(p);});
       var persons=real.filter(function(p){return p.kind!=="company";}).length;
       var companies=real.filter(function(p){return p.kind==="company";}).length;
@@ -1176,10 +1180,10 @@ document.addEventListener("click",async function(e){
       openDrawer("USERS · "+real.length,h);
       try{
         var cli=client();
-        var tot=await cli.from("posts").select("*",{count:"exact",head:true});
-        var arc=await cli.from("posts").select("*",{count:"exact",head:true}).not("archived_at","is",null);
+        var pl=await cli.rpc("owner_lists",{p_kind:"posts"});
         var el=document.getElementById("rvpostnote");
-        if(el&&!tot.error){var T=tot.count||0,A=(arc&&!arc.error)?(arc.count||0):0;el.textContent="POSTS: "+(T-A)+" visible · "+A+" archived/hidden · "+T+" rows total";}
+        if(el&&!pl.error){var pr=pl.data||[];var T=pr.length;var A=pr.filter(function(x){return x&&x.archived_at;}).length;el.textContent="POSTS: "+(T-A)+" visible · "+A+" archived/hidden · "+T+" rows total";}
+        else if(el){var tot=await cli.from("posts").select("*",{count:"exact",head:true});el.textContent="POSTS: "+(tot.count||0)+" rows (client view)";}
       }catch(e){}
     }catch(e){
       openDrawer("USERS","<div class='m'>Could not load accounts. Try again.</div>");
