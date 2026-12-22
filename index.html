@@ -465,7 +465,7 @@ try{e.source&&e.source.postMessage({rvack:1})}catch(_){}}})}catch(e){}
   function place(box,anchor){
     if(!box||!anchor||!document.contains(anchor)) return;
     var r=anchor.getBoundingClientRect();
-    box.style.position="fixed"; box.style.right="auto"; box.style.bottom="auto"; box.style.margin="0";
+    box.style.setProperty("position","fixed","important"); box.style.setProperty("right","auto","important"); box.style.setProperty("bottom","auto","important"); box.style.setProperty("margin","0","important"); box.style.setProperty("inset","auto","important");
     var spaceBelow=innerHeight-r.bottom-12, spaceAbove=r.top-12;
     box.style.maxHeight=Math.round(Math.min(Math.max(160,Math.max(spaceBelow,spaceAbove)),innerHeight*0.7))+"px";
     box.style.overflowY="auto";
@@ -473,7 +473,7 @@ try{e.source&&e.source.postMessage({rvack:1})}catch(_){}}})}catch(e){}
     var top=(spaceBelow>=mh||spaceBelow>=spaceAbove)?(r.bottom+6):Math.max(10,r.top-6-mh);
     var left=rtl()? r.left : Math.min(r.right-mw, innerWidth-10-mw);
     left=Math.max(10,Math.min(left,innerWidth-10-mw));
-    box.style.top=Math.round(top)+"px"; box.style.left=Math.round(left)+"px";
+    box.style.setProperty("top",Math.round(top)+"px","important"); box.style.setProperty("left",Math.round(left)+"px","important");
   }
   new MutationObserver(function(){
     var m=document.getElementById("moremenu"), b=document.getElementById("morebtn");
