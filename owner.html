@@ -475,7 +475,7 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
   function drawRadar(p){
     var a=accent(), m=VDATA.metrics, n=m.length;
     if(!n){ label("No data yet",VW/2,VH/2,13,"#7f88ad"); return; }
-    var PADX=54, PADT=26, PADB=22;
+    var PADX=68, PADT=26, PADB=22;
     var cx=VW/2, cy=VH/2, R=Math.max(34,Math.min(cx-PADX,cy-PADT,VW-cx-PADX,VH-cy-PADB));
     ctx.save(); ctx.strokeStyle="rgba(255,255,255,.10)"; ctx.lineWidth=1;
     for(var ring=1;ring<=4;ring++){
@@ -521,12 +521,9 @@ var VSTYLE="line", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
       ctx.globalAlpha=1; ctx.restore();
       var fs2=VW<220?8:9.5, txt2=radarName(i)+" "+vt.val, w2=txt2.length*fs2*0.60, ca2=Math.cos(vt.ang);
       var lx=cx+Math.cos(vt.ang)*(R+16), ly=cy+Math.sin(vt.ang)*(R+16);
-      if(VW<260&&Math.abs(ca2)>0.35){ lx=vt.x; ly=vt.y-12; }
-      else{
-        if(ca2<-0.35) lx=Math.min(lx, vt.x-13-w2/2);
-        else if(ca2>0.35) lx=Math.max(lx, vt.x+13+w2/2);
-        lx=Math.max(w2/2+6,Math.min(VW-w2/2-6,lx));
-      }
+      if(ca2<-0.35) lx=Math.min(lx, vt.x-11-w2/2);
+      else if(ca2>0.35) lx=Math.max(lx, vt.x+11+w2/2);
+      lx=Math.max(w2/2+4,Math.min(VW-w2/2-4,lx));
       ly=Math.max(12,Math.min(VH-12,ly));
       label(txt2, lx, ly, fs2, "#8b93b8");
     });
