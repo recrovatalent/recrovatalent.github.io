@@ -105,6 +105,8 @@ footer{color:var(--mut);font-size:10.5px;text-align:center;margin-top:24px;lette
 .sw{display:flex;gap:6px}
 .sw button{cursor:pointer;font-family:inherit;font-size:10.5px;padding:5px 9px;border-radius:7px;background:transparent;color:var(--mut);border:1px solid var(--line)}
 .sw button.on{color:#04060c;background:var(--a);border-color:var(--a);box-shadow:0 0 14px var(--glow);font-weight:800}
+.vhint{font-size:10.5px;color:#6d7599;line-height:1.55;margin:4px 0 0;letter-spacing:.2px}
+@media (max-width:420px){.sw button{font-size:9.5px;padding:5px 7px}.vhint{font-size:10px}}
 #cv{display:block;width:100%;height:auto;margin-top:6px}
 
     .store{padding:14px 14px 16px}
@@ -234,7 +236,8 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
 #dbody::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:9px;margin:6px 0}
 #dbody::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#7dffa8,#2ee06a);border-radius:9px;border:2px solid rgba(0,0,0,0)}
 #dbody::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#a8ffc0,#4bf07f)}
-@media (max-width:900px){#dbody::-webkit-scrollbar{width:7px}#dbody{padding-bottom:calc(40px + env(safe-area-inset-bottom))}}
+#dbody{padding-right:13px}
+@media (max-width:900px){#dbody::-webkit-scrollbar{width:7px}#dbody{padding-bottom:calc(40px + env(safe-area-inset-bottom));padding-right:11px}}
 </style>
 <style id="rvsearchcss">.rvusearch{width:100%;box-sizing:border-box;margin:0 0 12px;padding:12px 14px;min-height:44px;border-radius:10px;border:1px solid rgba(120,255,160,.35);background:rgba(255,255,255,.03);color:#dfffe9;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;outline:none}.rvusearch::placeholder{color:#6f8a7c}.rvusearch:focus{border-color:rgba(120,255,160,.7);box-shadow:0 0 0 3px rgba(46,224,106,.12)}mark{background:rgba(46,224,106,.28);color:#eafff0;border-radius:3px;padding:0 2px}@media (max-width:900px){.rvusearch{min-height:48px;font-size:14px}}</style>
 <style id="rvlegendcss">.rvlegend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 6px 2px;font:600 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:#7f9a8e}
@@ -260,8 +263,9 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
     <div class="term" id="term">&gt; initializing secure channel…</div>
     <div class="section hero">
       <div class="dhead" style="margin-bottom:6px"><h2 style="margin:0">&gt; LIVE_VISUALS</h2>
-        <div class="sw"><button data-st="rings" class="on" onclick="vset('rings')">RINGS</button><button data-st="radar" onclick="vset('radar')">RADAR</button></div>
+        <div class="sw"><button data-st="rings" class="on" onclick="vset('rings')">RESOURCE USAGE</button><button data-st="radar" onclick="vset('radar')">PLATFORM HEALTH</button></div>
         </div>
+      <div class="vhint" id="vhint"></div>
       <canvas id="cv"></canvas>
       <div class="rvlegend" id="rvlegend"></div>
     </div><div class="grid" id="cards"></div>
@@ -568,7 +572,8 @@ function frame(ts){
     VRAF=requestAnimationFrame(frame);
   }
   window.vstart=function(){ VT0=performance.now(); size(true); if(!VRAF) VRAF=requestAnimationFrame(frame); };
-  window.vset=function(st){ VSTYLE=(st==="radar")?"radar":"rings"; var bs=document.querySelectorAll(".sw button"); for(var i=0;i<bs.length;i++){ bs[i].classList.toggle("on", bs[i].getAttribute("data-st")===VSTYLE); } try{ localStorage.setItem("rv_core_viz",VSTYLE); }catch(e){} VT0=performance.now(); };
+  window.vLabels=function(){ var ar=false; try{ ar=RV_AR(); }catch(e){} var bs=document.querySelectorAll(".sw button"); for(var i=0;i<bs.length;i++){ var st=bs[i].getAttribute("data-st"); bs[i].textContent=(st==="radar")?(ar?"صحة المنصة":"PLATFORM HEALTH"):(ar?"استهلاك الموارد":"RESOURCE USAGE"); } var h=document.getElementById("vhint"); if(h){ h.textContent=(VSTYLE==="radar")?(ar?"أعداد البوستات والوظايف والتقديمات وحسابات التوثيق":"Counts of posts, jobs, applications and verified accounts"):(ar?"نسبة استخدام الداتابيز والتخزين والترافيك من حدود الباقة":"Share of the database, storage and traffic limits used"); } };
+  window.vset=function(st){ VSTYLE=(st==="radar")?"radar":"rings"; var bs=document.querySelectorAll(".sw button"); for(var i=0;i<bs.length;i++){ bs[i].classList.toggle("on", bs[i].getAttribute("data-st")===VSTYLE); } try{ localStorage.setItem("rv_core_viz",VSTYLE); }catch(e){} try{ vLabels(); }catch(e){} VT0=performance.now(); };
   try{ var __sv=localStorage.getItem("rv_core_viz"); if(__sv==="radar"||__sv==="rings") VSTYLE=__sv; }catch(e){}
   document.addEventListener("DOMContentLoaded",function(){ try{ vset(VSTYLE); }catch(e){} });
   document.addEventListener("DOMContentLoaded",function(){ vstart(); });
