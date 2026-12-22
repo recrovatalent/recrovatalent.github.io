@@ -243,6 +243,13 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
 #dbody{padding-right:18px}
 @media (max-width:900px){#dbody::-webkit-scrollbar{width:7px}#dbody{padding-bottom:calc(40px + env(safe-area-inset-bottom));padding-right:16px}}
 </style>
+<style id="rvbackcss">
+.back{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#0b1412;border:1px solid rgba(120,255,160,.5);color:#c8ffd8;border-radius:10px;padding:10px 14px;font:800 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;cursor:pointer;position:sticky;top:0;z-index:6;box-shadow:0 10px 20px rgba(0,0,0,.5);margin:0 0 14px;transition:background .15s,border-color .15s,transform .08s}
+.back:hover{background:rgba(120,255,160,.22);border-color:rgba(120,255,160,.85)}
+.back:active{transform:translateY(1px)}
+.back:focus-visible{outline:2px solid #7dffa8;outline-offset:2px}
+@media (max-width:900px){.back{padding:11px 16px;font-size:13px}}
+</style>
 <style id="rvsearchcss">.rvusearch{width:100%;box-sizing:border-box;margin:0 0 12px;padding:12px 14px;min-height:44px;border-radius:10px;border:1px solid rgba(120,255,160,.35);background:rgba(255,255,255,.03);color:#dfffe9;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;outline:none}.rvusearch::placeholder{color:#6f8a7c}.rvusearch:focus{border-color:rgba(120,255,160,.7);box-shadow:0 0 0 3px rgba(46,224,106,.12)}mark{background:rgba(46,224,106,.28);color:#eafff0;border-radius:3px;padding:0 2px}@media (max-width:900px){.rvusearch{min-height:48px;font-size:14px}}</style>
 <style id="rvlegendcss">.rvlegend{display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 6px 2px;font:600 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:#7f9a8e}
 .rvlegend .lg{white-space:nowrap}
@@ -264,17 +271,17 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
   </header>
   <div id="alarmbar" role="alert" aria-live="assertive"><div class="abwrap"><span class="abtag" id="abtag">ALARM</span><span class="abtxt" id="abtxt"></span><button id="abtest" class="abt">TEST</button><button id="abdis" class="abd">DISMISS</button></div></div>
     
-    <div class="term" id="term">&gt; initializing secure channel…</div>
+    <div class="term" id="term">&gt; starting the owner console…</div>
     <div class="section hero">
-      <div class="dhead" style="margin-bottom:6px"><h2 style="margin:0">&gt; LIVE_VISUALS</h2>
-        <div class="sw"><button data-st="rings" class="on" onclick="vset('rings')">RESOURCE USAGE</button><button data-st="radar" onclick="vset('radar')">PLATFORM HEALTH</button></div>
+      <div class="dhead" style="margin-bottom:6px"><h2 style="margin:0">&gt; LIVE OVERVIEW</h2>
+        <div class="sw"><button data-st="rings" class="on" onclick="vset('rings')">STORAGE AND TRAFFIC</button><button data-st="radar" onclick="vset('radar')">ACTIVITY TOTALS</button></div>
         </div>
       <div class="vhint" id="vhint"></div>
       <canvas id="cv"></canvas>
       <div class="rvlegend" id="rvlegend"></div>
     </div><div class="grid" id="cards"></div>
     <div class="section store">
-      <div class="dhead" style="margin-bottom:8px"><h2 style="margin:0">&gt; STORAGE</h2></div>
+      <div class="dhead" style="margin-bottom:8px"><h2 style="margin:0">&gt; STORAGE USED</h2></div>
       <div class="srows" id="capnote"></div>
       <div class="bkbar" id="bkbar"></div>
     </div>
@@ -537,30 +544,28 @@ var VSTYLE="rings", VT0=0, VPHASE=0, VRAF=null, VW=0, VH=0;
   }
 
   
-  function RV_AR(){ try{ return (localStorage.getItem("lang")==="ar") || ((document.documentElement.lang||"").toLowerCase().indexOf("ar")===0); }catch(e){ return false; } }
+  function RV_AR(){ /* owner console is English only */ return false; }
   function ringName(l){
-    var AR=RV_AR();
     var k=String(l||"").toUpperCase();
-    if(k.indexOf("DATABASE")===0||k.indexOf("DB")===0) return AR?"داتابيز":"DB";
-    if(k.indexOf("STORAGE")===0) return AR?"تخزين":"STORAGE";
-    if(k.indexOf("EGRESS")===0||k.indexOf("TRAFFIC")===0) return AR?"ترافيك":"TRAFFIC";
+    if(k.indexOf("DATABASE")===0||k.indexOf("DB")===0) return "DATABASE";
+    if(k.indexOf("STORAGE")===0) return "STORAGE";
+    if(k.indexOf("EGRESS")===0||k.indexOf("TRAFFIC")===0) return "DATA OUT";
     return l||"—";
   }
   function radarName(i){
-    var AR=RV_AR();
     var raw=String((VDATA.mlabels||[])[i]||"").toUpperCase();
-    if(raw.indexOf("POST")===0) return AR?"بوستات":"POSTS";
-    if(raw.indexOf("JOB")===0) return AR?"وظايف":"JOBS";
-    if(raw.indexOf("APP")===0) return AR?"تقديمات":"APPS";
-    if(raw.indexOf("VERIF")===0) return AR?"توثيق":"VERIF";
+    if(raw.indexOf("POST")===0) return "POSTS";
+    if(raw.indexOf("JOB")===0) return "JOBS";
+    if(raw.indexOf("APP")===0) return "APPLICATIONS";
+    if(raw.indexOf("VERIF")===0) return "VERIFIED";
     return raw||"—";
   }
   var LEG="";
   function esc2(v){ return String(v==null?"":v).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];}); }
   function updateLegend(){
     var el=document.getElementById("rvlegend"); if(!el) return;
-    var m=VDATA.metrics||[], ml=VDATA.mlabels||[], AR=(document.documentElement.lang||"").toLowerCase().indexOf("ar")===0, out=[];
-    var names=AR?["بوستات","وظايف","تقديمات","توثيق"]:["POSTS","JOBS","APPS","VERIFIED"];
+    var m=VDATA.metrics||[], ml=VDATA.mlabels||[], out=[];
+    var names=["POSTS","JOBS","APPLICATIONS","VERIFIED"];
     /* axis labels now carry the names and numbers; keep the row empty to avoid duplication */
     var h=out.join("");
     if(h!==LEG){ LEG=h; el.innerHTML=h; }
@@ -569,14 +574,13 @@ function frame(ts){
     if(!size()){ VRAF=requestAnimationFrame(frame); return; }
     var p=Math.min(1,(ts-VT0)/1100);
     VPHASE=ts/1000;
-        var AR=RV_AR();
     grid();
-    if(VSTYLE==="radar"){ label(AR?"صحة المنصة":"PLATFORM HEALTH", 10, 12, 9.5, "#8b93b8", "left"); drawRadar(p); }
-    else { label(AR?"استهلاك الموارد":"RESOURCE USAGE", 10, 12, 9.5, "#8b93b8", "left"); drawRings(p); }
+    if(VSTYLE==="radar"){ label("ACTIVITY TOTALS", 10, 12, 9.5, "#8b93b8", "left"); drawRadar(p); }
+    else { label("STORAGE AND TRAFFIC", 10, 12, 9.5, "#8b93b8", "left"); drawRings(p); }
     VRAF=requestAnimationFrame(frame);
   }
   window.vstart=function(){ VT0=performance.now(); size(true); if(!VRAF) VRAF=requestAnimationFrame(frame); };
-  window.vLabels=function(){ var ar=false; try{ ar=RV_AR(); }catch(e){} var bs=document.querySelectorAll(".sw button"); for(var i=0;i<bs.length;i++){ var st=bs[i].getAttribute("data-st"); bs[i].textContent=(st==="radar")?(ar?"صحة المنصة":"PLATFORM HEALTH"):(ar?"استهلاك الموارد":"RESOURCE USAGE"); } var h=document.getElementById("vhint"); if(h){ h.textContent=(VSTYLE==="radar")?(ar?"أعداد البوستات والوظايف والتقديمات وحسابات التوثيق":"Counts of posts, jobs, applications and verified accounts"):(ar?"نسبة استخدام الداتابيز والتخزين والترافيك من حدود الباقة":"Share of the database, storage and traffic limits used"); } };
+  window.vLabels=function(){ var bs=document.querySelectorAll(".sw button"); for(var i=0;i<bs.length;i++){ var st=bs[i].getAttribute("data-st"); bs[i].textContent=(st==="radar")?"ACTIVITY TOTALS":"STORAGE AND TRAFFIC"; } var h=document.getElementById("vhint"); if(h){ h.textContent=(VSTYLE==="radar")?"How many posts, jobs, applications and verified accounts there are":"How much of the database, file storage and monthly data transfer is used"; } };
   window.vset=function(st){ VSTYLE=(st==="radar")?"radar":"rings"; var bs=document.querySelectorAll(".sw button"); for(var i=0;i<bs.length;i++){ bs[i].classList.toggle("on", bs[i].getAttribute("data-st")===VSTYLE); } try{ localStorage.setItem("rv_core_viz",VSTYLE); }catch(e){} try{ vLabels(); }catch(e){} VT0=performance.now(); };
   try{ var __sv=localStorage.getItem("rv_core_viz"); if(__sv==="radar"||__sv==="rings") VSTYLE=__sv; }catch(e){}
   document.addEventListener("DOMContentLoaded",function(){ try{ vset(VSTYLE); }catch(e){} });
@@ -642,10 +646,10 @@ function gate(msg,link){const g=$("gate");g.style.display="block";g.innerHTML='<
   else if(!s){loginBox("Owner sign-in");return;}
   if(!window.__DEMO&&(!s.user||s.user.id!==OWNER)){notOwnerBox();return;}
 $("app").style.display="block";SFX.load();
-  if(window.__DEMO){VDATA.days=[2,5,3,7,4,6,5];VDATA.labels=["S","S","M","T","W","T","F"];VDATA.metrics=[3,2,1,2];VDATA.mlabels=["POSTS","JOBS","APPS","VERIF"];VDATA.cap=[{l:"DATABASE",used:"31.2",u:31.2,total:500,unit:"MB"},{l:"STORAGE",used:"5.2",u:5.2,total:1024,unit:"MB"},{l:"EGRESS",used:"0.93",u:0.93,total:5,unit:"GB"}];}setTimeout(()=>SFX.beep(),450);
-  typeLine("> owner verified · live");
+  if(window.__DEMO){VDATA.days=[2,5,3,7,4,6,5];VDATA.labels=["S","S","M","T","W","T","F"];VDATA.metrics=[3,2,1,2];VDATA.mlabels=["POSTS","JOBS","APPS","VERIF"];VDATA.cap=[{l:"DATABASE",used:"31.2",u:31.2,total:500,unit:"MB"},{l:"STORAGE",used:"5.2",u:5.2,total:1024,unit:"MB"},{l:"DATA OUT",used:"0.93",u:0.93,total:5,unit:"GB"}];}setTimeout(()=>SFX.beep(),450);
+  typeLine("> signed in as owner · live");
   const PANEL_MAP={profiles:"accounts",posts:"posts",jobs:"jobs",applications:"applications",messages:"messages",verification_requests:"verifications"};
-  const tables=[["messages","MESSAGES"]].slice(0,0).concat([["posts","ACCOUNTS"]].slice(0,0)).concat([["posts","POSTS"],["jobs","JOBS"],["applications","APPLICATIONS"],["verification_requests","VERIF REQUESTS"]]);
+  const tables=[["messages","MESSAGES"]].slice(0,0).concat([["posts","ACCOUNTS"]].slice(0,0)).concat([["posts","POSTS"],["jobs","JOBS"],["applications","APPLICATIONS"],["verification_requests","VERIFICATION REQUESTS"]]);
   const els={};
   const countFor=t=>t==="verification_requests"?sb.from(t).select("*",{count:"exact",head:true}).eq("status","pending"):sb.from(t).select("*",{count:"exact",head:true});
   tables.forEach(([t,label],i)=>{const d=document.createElement("div");d.className="card"+(PANEL_MAP[t]?" click":"");if(PANEL_MAP[t])d.dataset.panel=PANEL_MAP[t];d.style.animationDelay=(i*55)+"ms";d.innerHTML='<div class="k">'+label+(PANEL_MAP[t]?' <span style="opacity:.55">›</span>':'')+'</div><div class="v skel"></div>';$("cards").appendChild(d);els[t]=d.querySelector(".v");});
@@ -678,7 +682,7 @@ $("app").style.display="block";SFX.load();
   let stats=null;try{if(window.__DEMO)throw 0;const r=await sb.rpc("owner_storage_stats");if(!r.error&&r.data)stats=r.data;}catch(e){}
   const MB=1048576;
   const dbMb=stats?stats.db_bytes/MB:31, stMb=stats?stats.storage_bytes/MB:5;
-  VDATA.cap=[{l:"DATABASE",used:dbMb.toFixed(1),u:dbMb,total:500,unit:"MB"},{l:"STORAGE",used:stMb.toFixed(1),u:stMb,total:1024,unit:"MB"},{l:"EGRESS / MO",used:"0.93",u:0.93,total:5,unit:"GB"}];
+  VDATA.cap=[{l:"DATABASE",used:dbMb.toFixed(1),u:dbMb,total:500,unit:"MB"},{l:"STORAGE",used:stMb.toFixed(1),u:stMb,total:1024,unit:"MB"},{l:"DATA OUT / MO",used:"0.93",u:0.93,total:5,unit:"GB"}];
   vstart();
 
   function secState(d){
@@ -703,9 +707,9 @@ $("app").style.display="block";SFX.load();
   function renderStore(stats,note){
     const cn=$("capnote"), bb=$("bkbar"); if(!cn) return;
     const dbMb=stats?stats.db_bytes/MB:31.2, stMb=stats?stats.storage_bytes/MB:5.2;
-    cn.innerHTML='<div class="srow"><span>DATABASE</span><b dir="ltr">'+dbMb.toFixed(1)+' / 500 MB</b></div>'
-      +'<div class="srow"><span>STORAGE</span><b dir="ltr">'+stMb.toFixed(1)+' / 1024 MB</b></div>'
-      +'<div class="srow"><span>EGRESS THIS MONTH</span><b dir="ltr">0.93 / 5 GB</b></div>'
+    cn.innerHTML='<div class="srow"><span>Database</span><b dir="ltr">'+dbMb.toFixed(1)+' / 500 MB</b></div>'
+      +'<div class="srow"><span>Storage</span><b dir="ltr">'+stMb.toFixed(1)+' / 1024 MB</b></div>'
+      +'<div class="srow"><span>Data sent out this month</span><b dir="ltr">0.93 / 5 GB</b></div>'
       +'<div class="snote">'+note+'</div>';
     const bks=(stats&&stats.buckets&&stats.buckets.length)?stats.buckets.map(b=>({n:b.name,mb:(b.bytes||0)/MB})):(window.__DEMO?[{n:"recrova-messages",mb:2.6},{n:"recrova-images",mb:2.0},{n:"recrova-cvs",mb:0.7},{n:"id-verification",mb:0.1}]:[]);
     if(!bks.length){ bb.innerHTML=""; return; }
@@ -730,7 +734,7 @@ $("app").style.display="block";SFX.load();
     try{const r=await sb.rpc("owner_storage_stats");if(!r.error&&r.data){
       const d=r.data; renderStore(d,"");
       const db=d.db_bytes/MB, st=d.storage_bytes/MB;
-      VDATA.cap=[{l:"DATABASE",used:db.toFixed(1),u:db,total:500,unit:"MB"},{l:"STORAGE",used:st.toFixed(1),u:st,total:1024,unit:"MB"},{l:"EGRESS",used:"0.93",u:0.93,total:5,unit:"GB"}];
+      VDATA.cap=[{l:"DATABASE",used:db.toFixed(1),u:db,total:500,unit:"MB"},{l:"STORAGE",used:st.toFixed(1),u:st,total:1024,unit:"MB"},{l:"DATA OUT",used:"0.93",u:0.93,total:5,unit:"GB"}];
     }}catch(e){}
     try{const sr=await sb.rpc("owner_security_stats");if(!sr.error&&sr.data)renderSec(sr.data);}catch(e){}
     const s2=(typeof SFX!=="undefined")?SFX:null;if(s2&&s2.beep)s2.beep();document.querySelectorAll(".section.hero").forEach(x=>{x.classList.remove("pulse");void x.offsetWidth;x.classList.add("pulse")});
@@ -754,6 +758,10 @@ function snd(){try{return window.SFX}catch(e){return null}}
 function click(){const s=snd();if(s&&s.key)s.key();}
 function okbeep(){const s=snd();if(s&&s.beep)s.beep();}
 function errbeep(){const s=snd();if(s&&s.err)s.err();}
+let BACK=null, ACCTQ="";
+function backBtn(){return '<button class="back" data-cback="1">← Back</button>';}
+function dscroll(){const b=$("dbody");return b?b.scrollTop:0;}
+function dset(v){const b=$("dbody");if(b)b.scrollTop=v||0;}
 
 function drawer(open,title,html){
   const d=$("drw"); if(!d) return;
@@ -776,10 +784,11 @@ function allowed(){return ME&&ME.id===OWNER;}
 
 async function panelAccounts(q){
   await ready();
+  ACCTQ=q||"";BACK=function(){drawer(false);};
   const r=await SB.rpc("admin_search_accounts",{q:(q||"")});
-  if(r.error){console.warn("accounts",r.error);return drawer(true,"ACCOUNTS",'<div class="m">Accounts list unavailable. Search by name.</div>'+searchBox(q));}
+  if(r.error){console.warn("accounts",r.error);return drawer(true,"ACCOUNTS",backBtn()+'<div class="m">Accounts list unavailable. Search by name.</div>'+searchBox(q));}
   const rows=r.data||[];
-  drawer(true,"ACCOUNTS · "+rows.length,searchBox(q)+(rows.map(p=>row(esc(p.name||"—")+rvB(p.verified)+(p.suspended?" ⛔":""),
+  drawer(true,"ACCOUNTS · "+rows.length,backBtn()+searchBox(q)+(rows.map(p=>row(esc(p.name||"—")+rvB(p.verified)+(p.suspended?" ⛔":""),
       esc(p.headline||"")+" · "+(p.kind==="company"?"COMPANY":"PERSON")+" · "+fmt(p.created_at),
       btn("DETAILS","acc",p.id))).join("")||"<div class='m'>No results.</div>"));
   const qi=$("qacc"); if(qi){qi.addEventListener("keydown",e=>{if(e.key==="Enter")panelAccounts(qi.value.trim())});}
@@ -794,8 +803,10 @@ function friendly(err,what){
 }
 async function panelAccount(id){
   await ready();
+  const _back=dscroll();
+  BACK=function(){Promise.resolve(panelAccounts(ACCTQ)).then(function(){dset(_back);});};
   const r=await SB.rpc("admin_account_review",{p_id:id});
-  if(r.error){console.warn("review",r.error);return drawer(true,"ACCOUNT",'<div class="m">'+friendly(r.error,"review")+"</div>");}
+  if(r.error){console.warn("review",r.error);return drawer(true,"ACCOUNT",backBtn()+'<div class="m">'+friendly(r.error,"review")+"</div>");}
   const d=r.data||{},p=d.profile||{},c=d.counts||{};
   const _acts=d.actions||[]; const _warns=_acts.filter(function(a){return a.action==="warned";}); const _la=(_acts.length?{t:_acts[0].created_at,k:_acts[0].action}:null);
   let h=row(esc(p.name||"—"),esc(p.headline||"")+" · "+(p.kind==="company"?"COMPANY":"PERSON")+" · joined "+fmt(p.created_at)+"<br>posts "+(c.posts||0)+" · jobs "+(c.jobs||0)+" · applications "+(c.applications||0)+" · reports "+(c.reports||0),
@@ -806,7 +817,7 @@ async function panelAccount(id){
   h+='<div class="rowi"><b>WARN</b><div class="acts"><input class="searchbox" id="wtext" placeholder="Warning text" style="margin:0"><button data-act="warn" data-id="'+esc(id)+'">SEND</button></div></div>';
   (d.posts||[]).slice(0,10).forEach(x=>{h+=row(esc((x.body||"(no text)").slice(0,120)),fmt(x.created_at),btn("REMOVE POST","delpost",x.id,{danger:true}))});
   (d.reports||[]).slice(0,10).forEach(x=>{h+=row("REPORT: "+esc(x.reason||""),esc(x.item_type||"")+" · "+fmt(x.created_at)+" · "+esc(x.status||""),"")});
-  drawer(true,"ACCOUNT",h);
+  drawer(true,"ACCOUNT",backBtn()+h);dset(0);
 }
 
 async function ownerList(kind){
@@ -819,32 +830,32 @@ async function ownerList(kind){
 async function panelPosts(){
   await ready();
   const r=await ownerList("posts");
-  if(r.err) return drawer(true,"POSTS",'<div class="m">'+friendly(r.err,"posts")+"</div>");
+  if(r.err) return drawer(true,"POSTS",backBtn()+'<div class="m">'+friendly(r.err,"posts")+"</div>");
   const rows=r.rows;
-  drawer(true,"POSTS · "+rows.length,rows.map(x=>row(esc((x.body||"(image only)").slice(0,140)),esc(x.author_name||"")+" · "+fmt(x.created_at)+(x.image_path?" · 🖼":""),btn("","delpost",x.id,{danger:true}))).join("")||"<div class='m'>None.</div>");
+  drawer(true,"POSTS · "+rows.length,backBtn()+rows.map(x=>row(esc((x.body||"(image only)").slice(0,140)),esc(x.author_name||"")+" · "+fmt(x.created_at)+(x.image_path?" · 🖼":""),btn("","delpost",x.id,{danger:true}))).join("")||"<div class='m'>None.</div>");
 }
 
 async function panelJobs(){
   await ready();
   const r=await ownerList("jobs");
-  if(r.err) return drawer(true,"JOBS",'<div class="m">'+friendly(r.err,"jobs")+"</div>");
+  if(r.err) return drawer(true,"JOBS",backBtn()+'<div class="m">'+friendly(r.err,"jobs")+"</div>");
   const rows=r.rows;
-  drawer(true,"JOBS · "+rows.length,rows.map(x=>row(esc(x.title||"—"),esc(x.location||"")+" · "+fmt(x.created_at)+(x.closed?" · CLOSED":""),btn("REMOVE","deljob",x.id,{danger:true}))).join("")||"<div class='m'>None.</div>");
+  drawer(true,"JOBS · "+rows.length,backBtn()+rows.map(x=>row(esc(x.title||"—"),esc(x.location||"")+" · "+fmt(x.created_at)+(x.closed?" · CLOSED":""),btn("REMOVE","deljob",x.id,{danger:true}))).join("")||"<div class='m'>None.</div>");
 }
 
 async function panelApplications(){
   await ready();
   const r=await ownerList("applications");
-  if(r.err) return drawer(true,"APPLICATIONS",'<div class="m">'+friendly(r.err,"applications")+"</div>");
+  if(r.err) return drawer(true,"APPLICATIONS",backBtn()+'<div class="m">'+friendly(r.err,"applications")+"</div>");
   const rows=r.rows;
-  drawer(true,"APPLICATIONS · "+rows.length,rows.map(x=>row(esc(x.job_title||"APPLICATION"),esc(x.applicant_name||"")+" · "+esc(x.status||"")+" · "+fmt(x.created_at),"")).join("")||"<div class='m'>None.</div>");
+  drawer(true,"APPLICATIONS · "+rows.length,backBtn()+rows.map(x=>row(esc(x.job_title||"APPLICATION"),esc(x.applicant_name||"")+" · "+esc(x.status||"")+" · "+fmt(x.created_at),"")).join("")||"<div class='m'>None.</div>");
 }
 
 async function panelVerifications(){
   await ready();
   if(!allowed()){errbeep();rvToast("OWNER ONLY",null,true);return;}
   const r=await SB.from("verification_requests").select("*").eq("status","pending").order("created_at");
-  if(r.error){console.warn("verif",r.error);return drawer(true,"VERIFICATIONS",'<div class="m">Could not load requests.</div>');}
+  if(r.error){console.warn("verif",r.error);return drawer(true,"VERIFICATIONS",backBtn()+'<div class="m">Could not load requests.</div>');}
   const rows=r.data||[];
   const ids=rows.map(x=>x.user_id);let pm={};
   if(ids.length){const pr=await SB.from("profiles").select("id,name,headline,avatar_path,verified").in("id",ids);(pr.data||[]).forEach(x=>pm[x.id]=x);}
@@ -863,7 +874,7 @@ async function panelVerifications(){
       +(u2?'<img src="'+u2+'" alt="ID back" onclick="window.open(this.src)">':'<span class="m">back image missing</span>')+'</div>'
       +'<div class="acts">'+btn("APPROVE","vapprove",x.id)+btn("REJECT","vreject",x.id,{danger:true})+'</div></div>');
   }
-  drawer(true,"VERIFICATIONS · "+rows.length,parts.join("")||"<div class='m'>No pending requests.</div>");
+  drawer(true,"VERIFICATIONS · "+rows.length,backBtn()+(parts.join("")||"<div class='m'>No pending requests.</div>"));
 }
 
 async function reviewVerif(id,approve){
@@ -879,22 +890,23 @@ async function reviewVerif(id,approve){
 async function panelReports(){
   await ready();
   const r=await ownerList("reports");
-  if(r.err) return drawer(true,"REPORTS",'<div class="m">'+friendly(r.err,"reports")+"</div>");
+  if(r.err) return drawer(true,"REPORTS",backBtn()+'<div class="m">'+friendly(r.err,"reports")+"</div>");
   const rows=r.rows;
-  drawer(true,"REPORTS · "+rows.length,rows.map(x=>row("REPORT: "+esc(x.reason||""),esc(x.job_title||"")+" · "+fmt(x.created_at)+" · "+(x.reviewed_at?"Reviewed":"OPEN"),
+  drawer(true,"REPORTS · "+rows.length,backBtn()+rows.map(x=>row("REPORT: "+esc(x.reason||""),esc(x.job_title||"")+" · "+fmt(x.created_at)+" · "+(x.reviewed_at?"Reviewed":"OPEN"),
     btn("REMOVE CONTENT","delreported",x.id,{danger:true}))).join("")||"<div class='m'>None.</div>");
 }
 
 function panelMessages(){
-  drawer(true,"MESSAGES","<div class='m'>Messages are shown as counts only. Private chats are not readable here.</div>");
+  drawer(true,"MESSAGES",backBtn()+"<div class='m'>Messages are shown as counts only. Private chats are not readable here.</div>");
 }
 
 const P={accounts:()=>panelAccounts(""),posts:panelPosts,jobs:panelJobs,applications:panelApplications,verifications:panelVerifications,reports:panelReports,messages:panelMessages};
 
 document.addEventListener("click",async function(e){
   const card=e.target.closest(".card[data-panel]");
-  if(card){click();const k=card.dataset.panel;if(P[k])P[k]();return;}
+  if(card){click();BACK=function(){drawer(false);};const k=card.dataset.panel;if(P[k])P[k]();return;}
   if(e.target.closest("#dclose")){click();drawer(false);return;}
+  if(e.target.closest("[data-cback]")){click();if(BACK)BACK();return;}
   if(e.target.id==="drw"){drawer(false);return;}
   const b=e.target.closest("[data-act]");
   if(!b)return;
@@ -911,7 +923,7 @@ document.addEventListener("click",async function(e){
     if(act==="suspend"){r=await SB.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"owner console"});if(!r.error)rvToast("SUSPENDED",function(){SB.rpc("admin_set_suspended",{p_id:id,p_flag:false,p_reason:null});});}
     if(act==="undo_suspend"){r=await SB.rpc("admin_set_suspended",{p_id:id,p_flag:false,p_reason:null});if(!r.error){rvToast("SUSPEND LIFTED",function(){SB.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"owner console"});});setTimeout(function(){try{P.accounts();}catch(e){}},500);}}
     if(act==="undo_verify"){r=await SB.rpc("set_verification",{target:id,v:false});if(!r.error){rvToast("VERIFY UNDONE",function(){SB.rpc("set_verification",{target:id,v:true});});setTimeout(function(){try{P.accounts();}catch(e){}},500);}}
-    if(act==="warn"){const wt=($("wtext")&&$("wtext").value||"").trim();r=await SB.rpc("admin_warn",{p_id:id,p_body:wt.length>=2?wt:"يرجى الالتزام بقواعد المنصة."});if(!r.error)rvToast("WARNING SENT",null);}
+    if(act==="warn"){const wt=($("wtext")&&$("wtext").value||"").trim();r=await SB.rpc("admin_warn",{p_id:id,p_body:wt.length>=2?wt:"Please follow the Recrova Talent community rules."});if(!r.error)rvToast("WARNING SENT",null);}
     if(act==="delpost"){r=await SB.rpc("admin_remove_item",{p_type:"post",p_id:String(id)});if(!r.error)rvToast("POST REMOVED",null);}
     if(act==="deljob"){r=await SB.rpc("admin_remove_item",{p_type:"job",p_id:String(id)});if(!r.error)rvToast("JOB REMOVED",null);}
     if(act==="delreported"){r=await SB.rpc("admin_remove_reported",{rid:id});if(!r.error)rvToast("CONTENT REMOVED",null);}
@@ -1066,19 +1078,7 @@ document.addEventListener("click",async function(e){
  var T={suspendedJump:3, reportsJump:5, signups24h:40, postsDrop:10, windowMin:30};
  var AC=null;
  function actx(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running'){AC.resume();}return AC}catch(e){return null}}
- function siren(bursts){
-   var c=actx();if(!c)return;var t0=c.currentTime;
-   for(var i=0;i<bursts;i++){
-     [880,1180].forEach(function(f,k){
-       var t=t0+i*0.44+k*0.19;
-       var o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();
-       o.type='sawtooth';lp.type='lowpass';lp.frequency.value=3000;
-       o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*0.7,t+0.17);
-       g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.16,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.17);
-       o.connect(lp).connect(g).connect(c.destination);o.start(t);o.stop(t+0.19);
-     });
-   }
- }
+  function siren(bursts){ /* rvnoaudio: alarm sound disabled */ return; }
  function show(msg,isTest){
    bar.classList.add('on');bar.classList.toggle('test',!!isTest);
    tag.textContent=isTest?'TEST ALARM':'ALARM';
@@ -1170,7 +1170,7 @@ document.addEventListener("click",async function(e){
     +".bdg.own{border-color:rgba(255,205,110,.65);color:#ffd27a}"
     +".sec{font-size:10px;letter-spacing:.14em;opacity:.5;margin:14px 0 6px}"
     +".acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}"
-    +".back{background:none;border:1px solid rgba(120,255,160,.35);color:inherit;border-radius:8px;padding:5px 10px;font-size:12px;margin-bottom:10px;cursor:pointer}"
+    +".back{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#0b1412;border:1px solid rgba(120,255,160,.5);color:#c8ffd8;border-radius:10px;padding:10px 14px;font-weight:800;letter-spacing:.06em;cursor:pointer;position:sticky;top:0;z-index:6;box-shadow:0 10px 20px rgba(0,0,0,.5);margin:0 0 14px}"
     +".st{display:inline-block;padding:2px 8px;border-radius:6px;border:1px solid rgba(120,255,160,.35);font-size:11px;letter-spacing:.08em}";
     document.head.appendChild(s);
   }
@@ -1245,7 +1245,7 @@ document.addEventListener("click",async function(e){
       var pl=await client().rpc("owner_lists",{p_kind:"posts"});
       var el=document.getElementById("rvpostnote");if(!el)return;
       if(!pl.error){var pr=pl.data||[],T=pr.length,A=pr.filter(function(x){return x&&x.archived_at;}).length;
-        el.textContent="POSTS: "+(T-A)+" visible · "+A+" archived/hidden · "+T+" rows total";}
+        el.textContent="Posts: "+(T-A)+" visible · "+A+" hidden · "+T+" in total";}
     }catch(e){}
   }
   async function renderList(force){
@@ -1264,10 +1264,11 @@ document.addEventListener("click",async function(e){
       +'<input id="rvuq" class="rvusearch" type="search" autocomplete="off" placeholder="Search name or company" value="'+esc(UST.q||"")+'">'
       +'<div id="rvacctlist">'+filterHtml(all,UST.q)+'</div>'
       +'<div class="snote" id="rvpostnote" style="margin-top:10px">POSTS: checking…</div>';
-    openDrawer("USERS · "+(s.real+head.length),h);
+    UST.title="USERS · "+(s.real+head.length);openDrawer(UST.title,h);
     bindDrawer();
     bindSearch(all);
     loadPostsNote();
+    UST.snap=document.getElementById("dbody").innerHTML;UST.all=all;
     setNum("rvusersv",s.real+head.length);
     var sv=document.getElementById("rvusersv");if(sv)sv.classList.remove("skel");
     
@@ -1287,7 +1288,7 @@ document.addEventListener("click",async function(e){
     setNum("rvusersv",s.real+head.length);
     var box=document.getElementById("rvacctlist");
     if(box){box.innerHTML=filterHtml(all,UST.q);bindSearch(all);}
-    var dt=document.getElementById("dtitle");if(dt)dt.textContent="USERS · "+(s.real+head.length);
+    UST.title="USERS · "+(s.real+head.length);var dt=document.getElementById("dtitle");if(dt)dt.textContent=UST.title;
   }
   function statusOf(p,acts){
     if(p.suspended)return "SUSPENDED";
@@ -1305,7 +1306,9 @@ document.addEventListener("click",async function(e){
     return arr[0]||null;
   }
   async function openAccount(id){
-    UST.scroll=window.pageYOffset||0;
+    var _db=document.getElementById("dbody");
+    UST.scroll=_db?_db.scrollTop:0;
+    UST.winScroll=window.pageYOffset||0;
     UST.mode="acct";UST.acct=id;
     openDrawer("ACCOUNT","<div class='m'>Loading…</div>");
     await renderAccount(id,false);
@@ -1329,14 +1332,14 @@ document.addEventListener("click",async function(e){
       var rb=document.getElementById("rva_repbox");if(rb)rb.innerHTML=repHtml;
       return;
     }
-    var h='<button class="back" data-back="1">← Back</button>'
+    var h='<button class="back" data-back="1">← Back to users</button>'
       +'<div class="rowi"><b>'+esc(p.name||"—")+rvB(p.verified)+(p.suspended?" ⛔":"")+'</b><div class="m">'+role+'</div></div>'
       +'<div class="srows" style="margin-top:12px">'
       +srow("Status",'<span class="st" id="rva_st">'+st+'</span>')
       +srow("Joined",fmt(p.created_at))
       +srow("Last activity",'<span id="rva_last">'+(la?fmt(la.t)+" · "+la.k:"—")+'</span>')
       +'</div>'
-      +'<div class="sec">COUNTS</div><div class="srows">'
+      +'<div class="sec">ACTIVITY</div><div class="srows">'
       +srow("Posts",c.posts||0,"rva_posts")+srow("Jobs",c.jobs||0,"rva_jobs")+srow("Applications",c.applications||0,"rva_apps")+srow("Comments",c.comments||0,"rva_com")+srow("Reports against",c.reports||0,"rva_reps")
       +'</div>'
       +(susp?'<div class="snote" style="margin-top:8px">Suspend reason: '+esc(susp)+'</div>':"")
@@ -1355,7 +1358,7 @@ document.addEventListener("click",async function(e){
     var cli=client(),r=null,v;
     if(act==="suspend"){r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"owner console"});if(!r.error)rvUndo("SUSPENDED","admin_set_suspended",{p_id:id,p_flag:false,p_reason:null},id);}
     else if(act==="unsuspend"){r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:false,p_reason:null});if(!r.error)rvUndo("UNSUSPENDED","admin_set_suspended",{p_id:id,p_flag:true,p_reason:"owner console"},id);}
-    else if(act==="warn"){r=await cli.rpc("admin_warn",{p_id:id,p_body:"يرجى الالتزام بقواعد المنصة."});if(!r.error)rvToast("WARNING SENT",null);}
+    else if(act==="warn"){r=await cli.rpc("admin_warn",{p_id:id,p_body:"Please follow the Recrova Talent community rules."});if(!r.error)rvToast("WARNING SENT",null);}
     else if(act==="verify"||act==="unverify"){v=(act==="verify");r=await cli.rpc("set_verification",{target:id,v:v});if(!r.error)rvUndo(v?"VERIFIED":"UNVERIFIED","set_verification",{target:id,v:!v},id);}
     else if(act==="delete"){r=await cli.rpc("admin_set_suspended",{p_id:id,p_flag:true,p_reason:"archived"});if(!r.error)rvUndo("ARCHIVED","admin_set_suspended",{p_id:id,p_flag:false,p_reason:null},id);}
     if(r&&r.error){console.warn("admin action",r.error);rvToast("ACTION FAILED",null,true);return;}
@@ -1369,7 +1372,21 @@ document.addEventListener("click",async function(e){
     b.addEventListener("click",async function(ev){
       var t=ev.target;
       var back=(t&&t.closest)?t.closest("[data-back]"):null;
-      if(back){UST.mode="list";await renderList(false);window.scrollTo(0,UST.scroll);return;}
+      if(back){
+        var _b=document.getElementById("dbody");
+        UST.mode="list";UST.acct=null;
+        if(UST.snap&&_b){
+          _b.innerHTML=UST.snap;
+          var _dt=document.getElementById("dtitle");if(_dt)_dt.textContent=UST.title||"USERS";
+          if(UST.all)bindSearch(UST.all);
+          _b.scrollTop=UST.scroll||0;
+        }else{
+          await renderList(false);
+          if(_b)_b.scrollTop=UST.scroll||0;
+        }
+        window.scrollTo(0,UST.winScroll||0);
+        return;
+      }
       var ac=(t&&t.closest)?t.closest("[data-acct]"):null;
       if(ac){await openAccount(ac.getAttribute("data-acct"));return;}
       var ab=(t&&t.closest)?t.closest("[data-act]"):null;
@@ -1391,7 +1408,7 @@ document.addEventListener("click",async function(e){
     setNum("rvusersv",s.real+head.length);
     var box=document.getElementById("rvacctlist");
     if(box){box.innerHTML=filterHtml(all,UST.q);bindSearch(all);}
-    var dt=document.getElementById("dtitle");if(dt)dt.textContent="USERS · "+(s.real+head.length);
+    UST.title="USERS · "+(s.real+head.length);var dt=document.getElementById("dtitle");if(dt)dt.textContent=UST.title;
   }
   async function refreshCount(){
     try{
