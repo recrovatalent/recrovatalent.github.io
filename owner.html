@@ -236,6 +236,7 @@ html,body{max-width:100%;overflow-x:hidden}*,*::before,*::after{box-sizing:borde
 #dbody::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#a8ffc0,#4bf07f)}
 @media (max-width:900px){#dbody::-webkit-scrollbar{width:7px}#dbody{padding-bottom:calc(40px + env(safe-area-inset-bottom))}}
 </style>
+<style id="rvsearchcss">.rvusearch{width:100%;box-sizing:border-box;margin:0 0 12px;padding:12px 14px;min-height:44px;border-radius:10px;border:1px solid rgba(120,255,160,.35);background:rgba(255,255,255,.03);color:#dfffe9;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;outline:none}.rvusearch::placeholder{color:#6f8a7c}.rvusearch:focus{border-color:rgba(120,255,160,.7);box-shadow:0 0 0 3px rgba(46,224,106,.12)}mark{background:rgba(46,224,106,.28);color:#eafff0;border-radius:3px;padding:0 2px}@media (max-width:900px){.rvusearch{min-height:48px;font-size:14px}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -385,6 +386,43 @@ window.SFX=SFX;
     if(w._iv)clearInterval(w._iv);
     if(ub)ub.onclick=function(){if(w._iv)clearInterval(w._iv);w.className="";try{undo();}catch(e){}};
     w._iv=setInterval(function(){var p=1-(Date.now()-t0)/10000;if(p<=0){clearInterval(w._iv);w.className="";return;}bar.style.width=(p*100)+"%";},80);
+  }
+    function hl(txt,q){
+    var t=String(txt==null?"":txt);
+    if(!q)return esc(t);
+    var i=t.toLowerCase().indexOf(q.toLowerCase());
+    if(i<0)return esc(t);
+    return esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length));
+  }
+  function matches(p,q){
+    var s=((p.name||"")+" "+(p.headline||"")+" "+(p.kind==="company"?"company":"" )).toLowerCase();
+    return s.indexOf(q)>=0;
+  }
+  function filterHtml(all,q){
+    var list=all.slice();
+    q=(q||"").trim();
+    if(q){ list=list.filter(function(p){return matches(p,q);}); }
+    list.sort(function(a,b){return String(a.name||"").toLowerCase().localeCompare(String(b.name||"").toLowerCase());});
+    if(!list.length){ return '<div class="snote" style="margin:14px 0">No account matches that name.</div>'; }
+    return list.map(function(p){
+      var role=roleOf(p),marks=(p.verified?" "+rvB(true):"")+(p.suspended?" ⛔":"");
+      var bdg=(role==="OWNER")?'<span class="bdg own">OWNER</span>':((role==="BRAND PAGE")?'<span class="bdg own">BRAND PAGE</span>':"");
+      return '<div class="rowi acct" data-acct="'+esc(p.id)+'"><b>'+hl(p.name||"—",q)+marks+bdg+'</b><div class="m">'+role+' · joined '+fmt(p.created_at)+'</div></div>';
+    }).join("");
+  }
+  function bindSearch(all){
+    var el=document.getElementById("rvuq");
+    if(!el||el._rvb)return;
+    el._rvb=1;
+    var tmr=null;
+    el.addEventListener("input",function(){
+      if(tmr)clearTimeout(tmr);
+      tmr=setTimeout(function(){
+        UST.q=el.value||"";
+        var box=document.getElementById("rvacctlist");
+        if(box)box.innerHTML=filterHtml(all,UST.q);
+      },150);
+    });
   }
   function rvUndo(label,fn,args,acct){
     rvToast(label,function(){
@@ -1121,7 +1159,7 @@ document.addEventListener("click",async function(e){
     var OWNER_ID="95ab8503-f329-4731-ade5-73e034d6b6a0";
   var BRAND_ID="a0000000-0000-4000-8000-00000000ec01";
   var UAC={at:0,rows:null};
-  var UST={open:false,mode:"",acct:null,sig:"",scroll:0,bound:false,ch:null,pend:null,timer:null};
+  var UST={open:false,mode:"",acct:null,sig:"",scroll:0,bound:false,ch:null,pend:null,timer:null,q:""};
   function usCss(){
     if(document.getElementById("rvusercss"))return;
     var s=document.createElement("style");s.id="rvusercss";
@@ -1218,11 +1256,13 @@ document.addEventListener("click",async function(e){
       +'<div class="srows" style="margin-top:10px">'+srow("Owner",s.own?1:0,"rvu_o")+srow("Brand page",s.brand?1:0,"rvu_b")+srow("Total incl. owner & page",s.real+head.length,"rvu_tot")+'</div>'
       +'<div class="srows" style="margin-top:10px">'+srow("New today",s.cD,"rvu_d")+srow("New this week",s.cW,"rvu_w")+srow("New this month",s.cM,"rvu_m")+'</div>'
       +'<div class="srows" style="margin-top:10px">'+srow("Open reports",tt.open,"rvu_open")+srow("Suspended",tt.susp,"rvu_susp")+srow("Warned",tt.warn,"rvu_warn")+'</div>'
-      +'<div class="snote" style="margin:8px 0 12px">Excluded: '+s.tests+' test account'+(s.tests===1?'':'s')+'</div>'
-      +'<div id="rvacctlist">'+all.map(acctRow).join("")+'</div>'
+      +'<div class="snote" style="margin:8px 0 10px">Excluded: '+s.tests+' test account'+(s.tests===1?'':'s')+'</div>'
+      +'<input id="rvuq" class="rvusearch" type="search" autocomplete="off" placeholder="Search name or company" value="'+esc(UST.q||"")+'">'
+      +'<div id="rvacctlist">'+filterHtml(all,UST.q)+'</div>'
       +'<div class="snote" id="rvpostnote" style="margin-top:10px">POSTS: checking…</div>';
     openDrawer("USERS · "+(s.real+head.length),h);
     bindDrawer();
+    bindSearch(all);
     loadPostsNote();
     setNum("rvusersv",s.real+head.length);
     var sv=document.getElementById("rvusersv");if(sv)sv.classList.remove("skel");
@@ -1242,7 +1282,7 @@ document.addEventListener("click",async function(e){
     setNum("rvu_open",tt.open);setNum("rvu_susp",tt.susp);setNum("rvu_warn",tt.warn);
     setNum("rvusersv",s.real+head.length);
     var box=document.getElementById("rvacctlist");
-    if(box)box.innerHTML=all.map(acctRow).join("");
+    if(box){box.innerHTML=filterHtml(all,UST.q);bindSearch(all);}
     var dt=document.getElementById("dtitle");if(dt)dt.textContent="USERS · "+(s.real+head.length);
   }
   function statusOf(p,acts){
@@ -1346,7 +1386,7 @@ document.addEventListener("click",async function(e){
     setNum("rvu_open",tt.open);setNum("rvu_susp",tt.susp);setNum("rvu_warn",tt.warn);
     setNum("rvusersv",s.real+head.length);
     var box=document.getElementById("rvacctlist");
-    if(box)box.innerHTML=all.map(acctRow).join("");
+    if(box){box.innerHTML=filterHtml(all,UST.q);bindSearch(all);}
     var dt=document.getElementById("dtitle");if(dt)dt.textContent="USERS · "+(s.real+head.length);
   }
   async function refreshCount(){
