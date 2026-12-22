@@ -67,8 +67,9 @@ document.getElementById('m').innerHTML=o;
 document.getElementById('ft').innerHTML='<a href="privacy.html">'+x.pv+'</a><a href="terms.html">'+(L==='ar'?'شروط الاستخدام':'Terms of Use')+'</a><a href="#">'+x.help+'</a><div>© 2026 Recrova Talent</div>';
 if(h==='contact')setTimeout(function(){var c=document.getElementById('contact');c&&c.scrollIntoView()},50)}
 async function sendc(e){e.preventDefault();var x=X[L],s=document.getElementById('cs2'),em=document.getElementById('ce').value.trim(),m=document.getElementById('cm').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)||m.length<5){s.className='er';s.textContent=x.bad;return false}
-var b=document.getElementById('cb');b.disabled=true;s.className='';s.textContent='...';var uid=null;try{var r=await sb.auth.getSession();uid=r.data.session&&r.data.session.user.id}catch(e2){}
-var r2=await sb.from('contact_messages').insert({name:document.getElementById('cn').value.trim()||null,email:em,topic:document.getElementById('ct').value,message:m,user_id:uid});b.disabled=false;
-if(r2.error){s.className='er';s.textContent=x.err;return false}s.className='ok';s.textContent=x.sent;document.getElementById('cf').reset();return false}
+var b=document.getElementById('cb');b.disabled=true;s.className='';s.textContent='...';
+var r2=await sb.rpc('submit_contact',{p_name:document.getElementById('cn').value.trim()||null,p_email:em,p_topic:document.getElementById('ct').value,p_message:m,p_lang:(L==='en'?'en':'ar')});b.disabled=false;
+if(r2.error){s.className='er';s.textContent=x.err;return false}
+var tno=r2.data||'';s.className='ok';s.textContent=x.sent+(tno?(L==='ar'?' رقم تذكرة طلبك: ':' Your ticket number: ')+tno:'');document.getElementById('cf').reset();return false}
 window.addEventListener('hashchange',draw);draw();
 </script></body></html>
