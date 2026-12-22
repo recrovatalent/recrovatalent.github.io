@@ -1404,9 +1404,15 @@ document.addEventListener("click",async function(e){
     if(i<0)return esc(t);
     return esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length));
   }
+  function norm(s){
+    s=String(s==null?"":s).toLowerCase().trim();
+    s=s.replace(/[\u064B-\u0652\u0670\u0640]/g,"");
+    s=s.replace(/[\u0623\u0625\u0622]/g,"\u0627").replace(/\u0629/g,"\u0647").replace(/\u0649/g,"\u064A");
+    return s;
+  }
   function matches(p,q){
-    var s=((p.name||"")+" "+(p.headline||"")+" "+(p.kind==="company"?"company":"" )).toLowerCase();
-    return s.indexOf(q)>=0;
+    var s=norm((p.name||"")+" "+(p.headline||"")+" "+(p.kind==="company"?"company":""));
+    return s.indexOf(norm(q))>=0;
   }
   function filterHtml(all,q){
     var list=all.slice();
