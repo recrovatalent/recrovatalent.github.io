@@ -2153,3 +2153,5 @@ try{
  setInterval(function(){if(!loaded&&window.sb&&typeof sb.from==='function')pull()},2500);
 }catch(e){}
 })();
+
+;(function(){try{var lastPeer=null,lastAt=0;function cur(){try{var m=location.search.match(/[?&]chat=([^&]+)/);return m?decodeURIComponent(m[1]):null}catch(e){return null}}function tick(){try{var peer=cur();if(!peer)return;if(typeof sb==="undefined"||typeof me==="undefined"||!me)return;if(peer===lastPeer&&Date.now()-lastAt<20000)return;lastPeer=peer;lastAt=Date.now();sb.from("messages").update({read_at:new Date().toISOString()}).eq("recipient_id",me.id).eq("sender_id",peer).is("read_at",null).then(function(){});}catch(e){}}setInterval(tick,4000);tick();window.addEventListener("popstate",function(){setTimeout(tick,300)},true);}catch(e){}})();
