@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.CookieManager;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
@@ -21,6 +22,10 @@ public class MainActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setSupportZoom(false);
+        s.setSupportMultipleWindows(false);
+        s.setUserAgentString(s.getUserAgentString().replace("; wv", "") + " RecrovaApp/1.0.5");
+        CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
         web.setWebViewClient(new WebViewClient());
         setContentView(web);
         if (savedInstanceState == null) {
