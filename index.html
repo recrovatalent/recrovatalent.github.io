@@ -444,4 +444,21 @@ try{
  document.body.insertAdjacentHTML("beforeend",'<style id="rvnoanim">#moremenu,#chatmenu,#chatmenu *,.moremenu,.anch,[class*=sheet]{animation:none!important;transition:none!important}</style>');
 }catch(e){}
 </script>
+<style id="rvappcss">
+header .logo span{display:inline!important}
+@media(max-width:400px){header .logo{font-size:12px!important;white-space:nowrap}header .logo img{width:30px!important;height:30px!important;margin-inline-end:5px!important}}
+html.rvmobile header .bar{gap:6px!important}
+@media (display-mode: standalone){footer,.sitefoot,[class*="appbadge"],[href*="download"]{display:none!important}html,body{overscroll-behavior:none}}
+</style>
+<script id="rvapp">
+try{
+ var d=document.documentElement;
+ var ua=navigator.userAgent||"";
+ var mobile=(navigator.userAgentData&&navigator.userAgentData.mobile)||/Android|iPhone|iPad|iPod|Mobile|Opera Mini/i.test(ua);
+ var small=(screen.width&&screen.width<=520);
+ if(mobile&&small){d.classList.add("rvmobile");}
+ var vp=document.querySelector('meta[name=viewport]');
+ if(mobile&&small&&vp&&window.innerWidth>520){vp.setAttribute("content","width=390,initial-scale=1,maximum-scale=1,viewport-fit=cover");}
+}catch(e){}
+</script>
 </body></html>
