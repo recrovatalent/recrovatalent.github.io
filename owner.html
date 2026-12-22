@@ -728,6 +728,7 @@ $("app").style.display="block";SFX.load();
   window.__rvSetTerm(ok);
   async function refreshLive(){
     if(window.__DEMO) return;
+    try{const _s=await sb.auth.getSession();if(!_s||!_s.data||!_s.data.session){return}}catch(e){return}
     for(const [t] of tables){
       try{const r=await countFor(t);if(r.error)continue;
         const el=els[t],cur=(el.textContent||"").replace(/[^0-9]/g,"");
