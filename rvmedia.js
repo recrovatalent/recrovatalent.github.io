@@ -464,3 +464,21 @@ document.addEventListener('click',function(e){
     }
   },{passive:true});
 })();
+
+/* layout: keep horizontal card rows inside the screen on phones */
+(function(){
+  try{
+    if(document.getElementById('rvlayout-css'))return;
+    var s=document.createElement('style');s.id='rvlayout-css';
+    s.textContent=[
+      '@media(max-width:900px){',
+      'html,body{overflow-x:hidden;max-width:100%}',
+      '.rvoj{max-width:100%!important;min-width:0!important;overflow-x:auto!important;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}',
+      '.rvoj>.ojrow{flex:0 0 100%!important;min-width:0!important;max-width:100%!important;scroll-snap-align:start}',
+      '.card,.card>*{min-width:0}',
+      '.ojrow b,.ojrow .muted{overflow-wrap:anywhere}',
+      '}'
+    ].join('');
+    (document.head||document.documentElement).appendChild(s);
+  }catch(e){}
+})();
