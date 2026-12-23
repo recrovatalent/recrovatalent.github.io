@@ -127,35 +127,41 @@ window.dmThreadSheet=function(peerId,name){
 (function(){
   if(window.__rvAttachOpt)return;window.__rvAttachOpt=1;
   var ar=function(){try{return lang==='ar'}catch(e){return false}};
-  document.addEventListener('click',function(e){
-    var btn=e.target&&e.target.closest&&e.target.closest('#dmsend');
-    if(!btn)return;
-    var fi=document.getElementById('dmfile');
-    var file=(fi&&fi.files&&fi.files[0])||(typeof dmVoice!=='undefined'?dmVoice:null);
-    if(!file)return;
-    var log=document.querySelector('.dmlog');
-    if(!log)return;
-    var before=log.querySelectorAll('.dmentry').length;
-    var url=null;
-    try{url=URL.createObjectURL(file)}catch(err){return}
-    var el=document.createElement('article');
-    el.className='dmentry own';el.setAttribute('data-rvopt','1');el.style.opacity='.65';
-    var inner=(file.type||'').indexOf('image/')===0
-      ? '<img class="dmimage" src="'+url+'" alt="">'
-      : '<audio controls preload="metadata" src="'+url+'" style="max-width:200px"></audio>';
-    el.innerHTML='<div class="dmbubble">'+inner+'<small class="dmtime">'+(ar()?'جارٍ الإرسال…':'Sending…')+'</small></div>';
-    log.appendChild(el);
-    try{log.scrollTop=log.scrollHeight}catch(err){}
-    try{window.__msigHold=0;window.__dmPin=Date.now()}catch(err){}
-    var done=false,t0=Date.now();
-    var iv=setInterval(function(){
-      var now=log.querySelectorAll('.dmentry').length;
-      var err=(document.getElementById('dmerr')||{}).textContent||'';
-      if(now>before+1){cleanup()}
-      else if(err&&Date.now()-t0>1500){fail(err)}
-      else if(Date.now()-t0>20000){cleanup()}
-    },250);
-    function cleanup(){if(done)return;done=true;clearInterval(iv);try{el.remove()}catch(e){}try{URL.revokeObjectURL(url)}catch(e){}}
-    function fail(msg){if(done)return;done=true;clearInterval(iv);try{el.style.opacity='1';var t=el.querySelector('.dmtime');if(t)t.textContent=(ar()?'فشل الإرسال':'Send failed');el.setAttribute('data-rvfail','1')}catch(e){}}
-  },true);
+  function pending(){var fi=document.getElementById('dmfile');var f=(fi&&fi.files&&fi.files[0])||null;if(f)return f;try{if(typeof dmVoice!=='undefined'&&dmVoice)return dmVoice}catch(e){}return null}
+  function wrap(){
+    if(typeof window.send!=='function'||window.send.__rvWrapped)return false;
+    var orig=window.send;
+    var w=function(){
+      var file=pending(),log=document.querySelector('.dmlog');
+      if(!file||!log)return orig.apply(this,arguments);
+      var before=log.querySelectorAll('.dmentry').length,url=null,el=null;
+      try{url=URL.createObjectURL(file)}catch(e){}
+      if(url){
+        el=document.createElement('article');
+        el.className='dmentry own';el.setAttribute('data-rvopt','1');el.style.opacity='.65';
+        var inner=(file.type||'').indexOf('image/')===0
+          ?'<img class="dmimage" src="'+url+'" alt="">'
+          :'<audio controls preload="metadata" src="'+url+'" style="max-width:200px"></audio>';
+        el.innerHTML='<div class="dmbubble">'+inner+'<small class="dmtime">'+(ar()?'جارٍ الإرسال…':'Sending…')+'</small></div>';
+        log.appendChild(el);
+        try{log.scrollTop=log.scrollHeight}catch(e){}
+        try{window.__msigHold=0}catch(e){}
+        var t0=Date.now();
+        var iv=setInterval(function(){
+          var now=log.querySelectorAll('.dmentry').length;
+          var err=(document.getElementById('dmerr')||{}).textContent||'';
+          if(now>before+1){done()}
+          else if(err&&Date.now()-t0>1500){fail()}
+          else if(Date.now()-t0>20000){done()}
+        },250);
+        function done(){clearInterval(iv);try{el.remove()}catch(e){}try{URL.revokeObjectURL(url)}catch(e){}}
+        function fail(){clearInterval(iv);try{el.style.opacity='1';var t=el.querySelector('.dmtime');if(t)t.textContent=(ar()?'فشل الإرسال':'Send failed');el.setAttribute('data-rvfail','1')}catch(e){}}
+      }
+      var r=orig.apply(this,arguments);
+      return r;
+    };
+    w.__rvWrapped=1;window.send=w;
+    return true;
+  }
+  if(!wrap()){var n=0,iv2=setInterval(function(){if(wrap()||++n>40)clearInterval(iv2)},250)}
 })();
