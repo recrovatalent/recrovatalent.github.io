@@ -326,8 +326,7 @@ window.rvSetHome=function(){
  +row('settings(22)',ar?'الخصوصية والظهور':'Privacy & visibility')
  +row('settings(5)',ar?'المظهر':'Appearance')
  +(owner?row('settings(25)',ar?'لوحة الإدارة':'Admin'):'')
- +row("location.href='help.html#contact'",ar?'تواصل معنا':'Contact us')
- +row("location.href='help.html'",ar?'مركز المساعدة':'Help Center')
+
  +'</div></div>';
  window.scrollTo(0,0);
 };
@@ -2086,4 +2085,25 @@ function boot(){
 }
 setTimeout(boot,4000);
 window.RVPUSH={enable:async function(){try{var p=await Notification.requestPermission();if(p==='granted')await sub();return p}catch(e){return 'err'}},sync:sub};
+})();
+/* support: Help Center and Contact us as the last two items of the Settings list */
+;(function(){
+function ar(){return typeof lang!=='undefined'&&lang==='ar'}
+function add(){
+ try{
+  var l=document.querySelector('.rvsetlist');if(!l)return;
+  if(!l.querySelector('button[onclick="settings(20)"]'))return;
+  if(!l.querySelector('.rvblk'))return;
+  if(l.querySelector('.rvcontact'))return;
+  var c=document.createElement('button');c.className='rvcontact';c.type='button';
+  c.innerHTML=(ar()?'تواصل معنا':'Contact us')+' <span>›</span>';
+  c.onclick=function(){location.href='help.html#contact'};
+  l.appendChild(c);
+  var h=document.createElement('button');h.className='rvhelp';h.type='button';
+  h.innerHTML=(ar()?'مركز المساعدة':'Help Center')+' <span>›</span>';
+  h.onclick=function(){location.href='help.html'};
+  l.appendChild(h);
+ }catch(e){}
+}
+setInterval(add,700);
 })();
