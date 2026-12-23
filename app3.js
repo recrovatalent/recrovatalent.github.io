@@ -326,6 +326,8 @@ window.rvSetHome=function(){
  +row('settings(22)',ar?'الخصوصية والظهور':'Privacy & visibility')
  +row('settings(5)',ar?'المظهر':'Appearance')
  +(owner?row('settings(25)',ar?'لوحة الإدارة':'Admin'):'')
+ +row("location.href='help.html#contact'",ar?'تواصل معنا':'Contact us')
+ +row("location.href='help.html'",ar?'مركز المساعدة':'Help Center')
  +'</div></div>';
  window.scrollTo(0,0);
 };
