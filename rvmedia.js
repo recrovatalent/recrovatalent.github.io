@@ -507,7 +507,8 @@ document.addEventListener('click',function(e){
       '#app img.postimage:not([style*="aspect-ratio"]){aspect-ratio:4/3;width:100%;height:auto;object-fit:cover;background:#e9e4f5}',
       '#app .pgrid img{aspect-ratio:1/1;width:100%;height:auto;object-fit:cover;background:#e9e4f5}',
       'html[data-theme=dark] #app img.postimage,html[data-theme=dark] #app .pgrid img{background:#211c3d}',
-      '#app .av img,#app .av{contain:layout paint}'
+      '#app .av img,#app .av{contain:layout paint}',
+      '#app{min-height:calc(100dvh - 120px)}'
     ].join('');
     (document.head||document.documentElement).appendChild(s);
   }catch(e){}
