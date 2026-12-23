@@ -140,7 +140,7 @@ window.dmThreadSheet=function(peerId,name){
         el=document.createElement('article');
         el.className='dmentry own';el.setAttribute('data-rvopt','1');el.style.opacity='.65';
         var inner=(file.type||'').indexOf('image/')===0
-          ?'<img class="dmimage" src="'+url+'" alt="">'
+          ?'<img class="dmimage" src="'+url+'" alt="" style="max-height:160px;width:auto">'
           :'<audio controls preload="metadata" src="'+url+'" style="max-width:200px"></audio>';
         el.innerHTML='<div class="dmbubble">'+inner+'<small class="dmtime">'+(ar()?'جارٍ الإرسال…':'Sending…')+'</small></div>';
         log.appendChild(el);
@@ -158,11 +158,35 @@ window.dmThreadSheet=function(peerId,name){
         function fail(){clearInterval(iv);try{el.style.opacity='1';var t=el.querySelector('.dmtime');if(t)t.textContent=(ar()?'فشل الإرسال':'Send failed');el.setAttribute('data-rvfail','1')}catch(e){}}
       }
       var r=orig.apply(this,arguments);
-      try{setTimeout(function(){window.__msigHold=0},1200)}catch(e){}
+      try{try{Promise.resolve(r).then(function(){},function(){}).finally(function(){try{var _fi=document.getElementById('dmfile');if(_fi)_fi.value='';var _lb=document.getElementById('dmfilelabel');if(_lb)_lb.textContent=''}catch(e){}window.__msigHold=0;setTimeout(function(){try{window.msgsPollRefresh&&window.msgsPollRefresh(true)}catch(e){}},150)})}catch(e){}}catch(e){}
       return r;
     };
     w.__rvWrapped=1;window.send=w;
     return true;
   }
   if(!wrap()){var n=0,iv2=setInterval(function(){if(wrap()||++n>40)clearInterval(iv2)},250)}
+})();
+
+/* keep the chat list steady: throttle the poll, skip hidden tabs, preserve scroll across refreshes */
+(function(){
+  if(window.__rvPollGuard)return;window.__rvPollGuard=1;
+  var orig=window.msgsPollRefresh,lastRun=0;
+  if(typeof orig!=='function')return;
+  window.msgsPollRefresh=async function(force){
+    try{
+      if(document.hidden&&!force)return;
+      if(!force&&!(window.__dmPin&&Date.now()-window.__dmPin<4000)&&Date.now()-lastRun<6000)return;
+      lastRun=Date.now();
+      var log=document.querySelector('.dmlog');
+      var st=log?log.scrollTop:0;
+      var atBottom=log?(log.scrollHeight-log.scrollTop-log.clientHeight)<60:false;
+      var r=await orig.apply(this,arguments);
+      var log2=document.querySelector('.dmlog');
+      if(log2){
+        if(atBottom)log2.scrollTop=log2.scrollHeight;
+        else if(st)log2.scrollTop=st;
+      }
+      return r;
+    }catch(e){}
+  };
 })();
