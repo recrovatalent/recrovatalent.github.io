@@ -24,6 +24,15 @@ p.sub{color:#b3a8d9;font-size:13.5px;line-height:1.7;margin:8px 0 0}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;background:#fff;color:#12104F;border-radius:999px;padding:13px 18px;font-weight:700;text-decoration:none;font-size:15px}
 .gi{width:18px;height:18px;border-radius:50%;background:conic-gradient(#EA4335 0 25%,#FBBC05 0 50%,#34A853 0 75%,#4285F4 0 100%);flex:none}
 a.alt{display:inline-block;margin-top:13px;color:#b69cff;text-decoration:none;font-size:13px}
+.ef{margin-top:16px;text-align:start}
+.ef label{display:block;font-size:12.5px;color:#b3a8d9;margin:0 0 6px}
+.ef input{width:100%;background:#141129;border:1px solid #3a3366;color:#ece9fb;border-radius:14px;padding:13px 14px;font:inherit;font-size:15px;margin:0 0 12px;outline:none}
+.ef input:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf633}
+.ef button{width:100%;background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:13px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.ef button[disabled]{opacity:.6}
+.ef .msg{font-size:13px;line-height:1.6;margin:10px 0 0;color:#ff9a9a}
+.ef .msg.ok{color:#7dffa8}
+.ef a.alt{margin-top:12px}
 .legal{margin-top:15px;font-size:12px;color:#8d87b3;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .legal a{color:#a99ee0;text-decoration:none}
 @media (max-height:700px){
@@ -54,7 +63,16 @@ a.alt{display:inline-block;margin-top:13px;color:#b69cff;text-decoration:none;fo
   <h1>نربط المواهب. نصنع المستقبل.</h1>
   <p class="sub">سجّل الدخول لمتابعة الأخبار والتقديم على الوظائف والمراسلة وإدارة ملفك.</p>
   <a class="gbtn" href="https://wfznzvctfxddafsiycwv.supabase.co/auth/v1/authorize?provider=google&redirect_to=https%3A%2F%2Frecrovatalent.github.io%2F" rel="nofollow"><span class="gi"></span>المتابعة باستخدام Google</a>
-  <a class="alt" href="/join.html">تسجيل الدخول بالبريد الإلكتروني</a>
+  <a class="alt" href="#" data-open="ar">تسجيل الدخول بالبريد الإلكتروني</a>
+  <form class="ef" data-form="ar" hidden>
+   <label for="em-ar">البريد الإلكتروني</label>
+   <input id="em-ar" type="email" inputmode="email" autocomplete="email" required>
+   <label for="pw-ar">كلمة المرور</label>
+   <input id="pw-ar" type="password" autocomplete="current-password" required>
+   <button type="submit">تسجيل الدخول</button>
+   <p class="msg" role="status"></p>
+   <a class="alt" href="#" data-close="ar">رجوع</a>
+  </form>
   <div class="legal"><a href="/terms.html">شروط الاستخدام</a><span>·</span><a href="/privacy.html">سياسة الخصوصية</a></div>
  </section>
  <section class="card" dir="ltr" lang="en" data-lang="en" style="display:none">
@@ -63,10 +81,20 @@ a.alt{display:inline-block;margin-top:13px;color:#b69cff;text-decoration:none;fo
   <h1>Connecting Talent. Creating Futures.</h1>
   <p class="sub">Sign in to see your feed, apply to jobs, message people and manage your profile.</p>
   <a class="gbtn" href="https://wfznzvctfxddafsiycwv.supabase.co/auth/v1/authorize?provider=google&redirect_to=https%3A%2F%2Frecrovatalent.github.io%2F" rel="nofollow"><span class="gi"></span>Continue with Google</a>
-  <a class="alt" href="/join.html">Sign in with email</a>
+  <a class="alt" href="#" data-open="en">Sign in with email</a>
+  <form class="ef" data-form="en" hidden>
+   <label for="em-en">Email</label>
+   <input id="em-en" type="email" inputmode="email" autocomplete="email" required>
+   <label for="pw-en">Password</label>
+   <input id="pw-en" type="password" autocomplete="current-password" required>
+   <button type="submit">Sign in</button>
+   <p class="msg" role="status"></p>
+   <a class="alt" href="#" data-close="en">Back</a>
+  </form>
   <div class="legal"><a href="/terms.html">Terms of Use</a><span>·</span><a href="/privacy.html">Privacy Policy</a></div>
  </section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
  var cards=[].slice.call(document.querySelectorAll(".card"));
@@ -79,8 +107,61 @@ a.alt{display:inline-block;margin-top:13px;color:#b69cff;text-decoration:none;fo
   try{localStorage.setItem("rvlang",l)}catch(e){}
  }
  var cur="ar";try{cur=localStorage.getItem("rvlang")||"ar"}catch(e){}
+ var formOpen=false;
+ function showForm(l,open){
+  formOpen=!!open;
+  var card=document.querySelector('.card[data-lang="'+l+'"]'); if(!card) return;
+  var f=card.querySelector(".ef"), g=card.querySelector(".gbtn"), a=card.querySelector('[data-open]');
+  if(f) f.hidden=!open;
+  if(g) g.style.display=open?"none":"";
+  if(a) a.style.display=open?"none":"";
+  if(open){var i=f&&f.querySelector("input"); if(i) setTimeout(function(){try{i.focus()}catch(e){}},60)}
+ }
  set(cur);
- if(b) b.onclick=function(){set(document.documentElement.lang==="ar"?"en":"ar")};
+ if(formOpen) showForm(cur,true);
+ if(b) b.onclick=function(){set(document.documentElement.lang==="ar"?"en":"ar"); showForm(document.documentElement.lang,formOpen)};
+
+ var sb=null;
+ try{ sb=supabase.createClient("https://wfznzvctfxddafsiycwv.supabase.co","sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD") }catch(e){}
+ var MSG={
+  ar:{need:"اكتب بريدك وكلمة المرور.",bad:"البريد أو كلمة المرور غير صحيحة.",unconf:"لازم تأكد بريدك الأول من الرسالة اللي وصلك.",err:"تعذر تسجيل الدخول. حاول تاني.",ok:"تم تسجيل الدخول، جاري التحويل…"},
+  en:{need:"Enter your email and password.",bad:"Wrong email or password.",unconf:"Confirm your email first from the message we sent you.",err:"Could not sign in. Please try again.",ok:"Signed in, redirecting…"}
+ };
+ function lang(){return document.documentElement.lang==="en"?"en":"ar"}
+
+ document.addEventListener("click",function(e){
+  var t=e.target; if(!t||!t.closest) return;
+  var o=t.closest("[data-open]"), c=t.closest("[data-close]");
+  if(o){e.preventDefault(); showForm(o.getAttribute("data-open"),true); return}
+  if(c){e.preventDefault(); showForm(c.getAttribute("data-close"),false); return}
+ });
+
+ document.addEventListener("submit",async function(e){
+  var f=e.target; if(!f||!f.classList||!f.classList.contains("ef")) return;
+  e.preventDefault();
+  var l=lang(), t=MSG[l];
+  var em=(f.querySelector("input[type=email]").value||"").trim();
+  var pw=f.querySelector("input[type=password]").value||"";
+  var msg=f.querySelector(".msg"), btn=f.querySelector("button");
+  if(!em||!pw){ msg.className="msg"; msg.textContent=t.need; return }
+  if(!sb){ msg.className="msg"; msg.textContent=t.err; return }
+  btn.disabled=true; msg.className="msg"; msg.textContent="";
+  try{
+   var r=await sb.auth.signInWithPassword({email:em,password:pw});
+   if(r.error){
+    var m=String((r.error&&r.error.message)||"");
+    msg.textContent=/confirm/i.test(m)?t.unconf:(/invalid|credentials/i.test(m)?t.bad:t.err);
+    try{console.warn("signin",r.error)}catch(_e){}
+    btn.disabled=false; return;
+   }
+   msg.className="msg ok"; msg.textContent=t.ok;
+   location.replace("/");
+  }catch(err){
+   msg.className="msg"; msg.textContent=t.err;
+   try{console.warn("signin",err)}catch(_e){}
+   btn.disabled=false;
+  }
+ });
 })();
 </script>
 </body></html>
