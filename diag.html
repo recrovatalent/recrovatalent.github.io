@@ -7,116 +7,110 @@
 <title>Recrova Diag</title>
 <style>
   html,body{margin:0;padding:0;background:#000;color:#fff}
-  body{font:20px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif;padding:14px 12px 60px}
-  h1{font-size:22px;margin:0 0 10px;color:#7cf}
-  h2{font-size:18px;margin:18px 0 6px;color:#ffd166}
-  .row{font-size:19px;padding:3px 0;word-break:break-word}
-  .k{color:#9ad}
+  body{font:16px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif;padding:150px 10px 20px}
+  #banner{position:fixed;top:0;left:0;right:0;z-index:99999;background:#000;border-bottom:3px solid #444;padding:8px 10px;text-align:center}
+  #res{font-size:26px;font-weight:900;line-height:1.2;margin:0 0 4px}
+  .ok{color:#6bff9e}.bad{color:#ff5f5f}.wait{color:#ffd166}
+  #nums{font-size:15px;color:#cfd6e4;margin:2px 0 6px}
+  .btns{display:flex;gap:8px;justify-content:center}
+  button{flex:1;font-size:15px;font-weight:800;padding:11px 8px;border-radius:12px;border:1px solid #555;background:#1e1e1e;color:#fff}
+  h2{font-size:15px;margin:12px 0 4px;color:#ffd166}
+  .row{font-size:15px;padding:1px 0;word-break:break-word}
+  .k{color:#8fb3d9}
   .v{color:#fff;font-weight:700}
-  .bad{color:#ff6b6b;font-weight:800}
-  .ok{color:#6bff9e;font-weight:800}
-  #tall{height:2600px;background:linear-gradient(#000,#111 40%,#000)}
-  button{font-size:20px;padding:12px 16px;border-radius:12px;border:1px solid #555;background:#1b1b1b;color:#fff;margin:6px 0}
-  .hint{color:#aaa;font-size:15px}
+  #spacer{height:40px}
 </style>
 </head>
 <body>
-<h1>Recrova — تشخيص السكرول</h1>
-<div class="hint">صوّر الشاشة دي كلها وابعتها (اسحب لتحت عشان تشوف الباقي).</div>
+<div id="banner">
+  <div id="res" class="wait">... جاري الاختبار</div>
+  <div id="nums">scrollY قبل/بعد: — / —</div>
+  <div class="btns">
+    <button id="b1" type="button">اختبر السكرول</button>
+    <button id="b2" type="button">اختبر scrollBy</button>
+  </div>
+</div>
+
 <div id="out"></div>
-<div id="tall"></div>
+<div id="spacer"></div>
 
 <script>
 (function(){
   var out=document.getElementById('out');
-  function esc(s){return String(s==null?'':s).replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})}
-  function sec(t){var h=document.createElement('h2');h.textContent=t;out.appendChild(h)}
-  function row(k,v,cls){
-    var d=document.createElement('div');d.className='row';
-    d.innerHTML='<span class="k">'+esc(k)+': </span><span class="v '+(cls||'')+'">'+esc(v)+'</span>';
-    out.appendChild(d);
-  }
-  function css(el,p){try{return getComputedStyle(el)[p]}catch(e){return '?'}}
-
-  sec('1) المستند');
+  var res=document.getElementById('res'), nums=document.getElementById('nums');
   var se=document.scrollingElement||document.documentElement;
-  row('scrollingElement', se?se.tagName:'null');
-  row('scrollHeight', se?se.scrollHeight:'-');
-  row('clientHeight', se?se.clientHeight:'-');
-  row('scrollY (الآن)', Math.round(window.scrollY||0));
-  row('body.scrollHeight', document.body.scrollHeight);
+  function esc(s){return String(s==null?'':s).replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})}
+  function css(el,p){try{return getComputedStyle(el)[p]}catch(e){return '?'}}
+  function sec(t){var h=document.createElement('h2');h.textContent=t;out.appendChild(h)}
+  function row(k,v){var d=document.createElement('div');d.className='row';d.innerHTML='<span class="k">'+esc(k)+': </span><span class="v">'+esc(v)+'</span>';out.appendChild(d)}
+
+  /* --- the verdict --- */
+  function verdict(){
+    var before=Math.round(window.scrollY||0);
+    var target=Math.min(300,(se.scrollHeight-se.clientHeight)||300);
+    window.scrollTo(0,target);
+    setTimeout(function(){
+      var after=Math.round(window.scrollY||0);
+      var moved=after>10;
+      var prevented='?';
+      try{
+        if(window.Touch&&window.TouchEvent){
+          var tgt=document.elementFromPoint(Math.round(innerWidth/2),Math.round(innerHeight/2))||document.body;
+          var mk=function(t,y){var o=new Touch({identifier:1,target:tgt,clientX:Math.round(innerWidth/2),clientY:y});return new TouchEvent(t,{bubbles:true,cancelable:true,touches:[o],targetTouches:[o],changedTouches:[o]})};
+          tgt.dispatchEvent(mk('touchstart',300));
+          var mv=mk('touchmove',340);tgt.dispatchEvent(mv);
+          prevented=mv.defaultPrevented?'نعم':'لا';
+          tgt.dispatchEvent(mk('touchend',340));
+        }
+      }catch(e){prevented='خطأ'}
+      res.className=moved?'ok':'bad';
+      res.textContent=moved?'السكرول شغال ✅':'السكرول مش بيتحرك ❌';
+      nums.textContent='scrollY قبل/بعد: '+before+' / '+after+'  •  touchmove ممنوع: '+prevented+'  •  scrollHeight/clientHeight: '+se.scrollHeight+'/'+se.clientHeight;
+      window.scrollTo(0,0);
+    },300);
+  }
+
+  /* --- fixed content (short) --- */
+  sec('المستند');
+  row('scrollingElement', se?se.tagName:'-');
+  row('scrollHeight / clientHeight', se.scrollHeight+' / '+se.clientHeight);
+  row('scrollY', Math.round(window.scrollY||0));
   row('innerWidth x innerHeight', innerWidth+' x '+innerHeight);
   row('visualViewport', window.visualViewport?(Math.round(visualViewport.width)+' x '+Math.round(visualViewport.height)):'لا يوجد');
-  row('display-mode standalone', (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)?'نعم':'لا');
-  row('userAgent', (navigator.userAgent||'').slice(0,110));
+  row('standalone', (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)?'نعم':'لا');
+  row('UA', (navigator.userAgent||'').slice(0,80));
 
-  sec('2) خصائص CSS');
-  [['html',document.documentElement],['body',document.body],['#app',document.getElementById('app')],['.appbadges',document.querySelector('.appbadges')]].forEach(function(pair){
-    var el=pair[1];if(!el){row(pair[0],'غير موجود');return}
-    row(pair[0]+' overflow-y', css(el,'overflowY')+' / x: '+css(el,'overflowX'));
-    row(pair[0]+' position / height', css(el,'position')+' / '+css(el,'height'));
-    row(pair[0]+' touch-action', css(el,'touchAction'));
+  sec('CSS');
+  [['html',document.documentElement],['body',document.body],['#app',document.getElementById('app')]].forEach(function(p){
+    var el=p[1];if(!el){row(p[0],'غير موجود');return}
+    row(p[0]+' overflow-y/x', css(el,'overflowY')+' / '+css(el,'overflowX'));
+    row(p[0]+' position/height', css(el,'position')+' / '+css(el,'height'));
+    row(p[0]+' touch-action', css(el,'touchAction'));
+    row(p[0]+' inline style', ((el.getAttribute&&el.getAttribute('style'))||'(فاضي)').slice(0,80));
+  });
+  row('كلاسات html/body', (document.documentElement.className||'-')+' / '+(document.body.className||'-'));
+
+  sec('عناصر فوق النقاط');
+  [[0.5,0.5],[0.5,0.15],[0.5,0.85]].forEach(function(p){
+    var x=Math.round(innerWidth*p[0]), y=Math.round(innerHeight*p[1]);
+    var el=document.elementFromPoint(x,y);
+    row(x+','+y, el?(el.tagName+(el.id?'#'+el.id:'')+' • '+css(el,'position')+' • pe:'+css(el,'pointerEvents')):'لا شيء');
   });
 
-  sec('3) ستايل مكتوب مباشرة على العناصر (inline)');
-  [['html',document.documentElement],['body',document.body],['#app',document.getElementById('app')]].forEach(function(pair){
-    var el=pair[1];if(!el){row(pair[0],'غير موجود');return}
-    var st=(el.getAttribute&&el.getAttribute('style'))||'';
-    row(pair[0], st?st.slice(0,160):'(فاضي)');
-  });
-  row('كلاسات html', document.documentElement.className||'(فاضي)');
-  row('كلاسات body', document.body.className||'(فاضي)');
+  document.getElementById('b1').onclick=verdict;
+  document.getElementById('b2').onclick=function(){
+    var before=Math.round(window.scrollY||0);
+    try{window.scrollBy({top:300,left:0,behavior:'auto'})}catch(e){window.scrollBy(0,300)}
+    setTimeout(function(){
+      var after=Math.round(window.scrollY||0);
+      res.className=after>10?'ok':'bad';
+      res.textContent=after>10?'scrollBy شغال ✅':'scrollBy مش بيتحرك ❌';
+      nums.textContent='scrollY قبل/بعد: '+before+' / '+after;
+      window.scrollTo(0,0);
+    },300);
+  };
 
-  sec('4) العنصر اللي فوق نص الشاشة');
-  var cx=Math.round(innerWidth/2), cy=Math.round(innerHeight/2);
-  var top=document.elementFromPoint(cx,cy);
-  if(top){
-    row('tag', top.tagName+(top.id?'#'+top.id:''));
-    row('position', css(top,'position'));
-    row('pointer-events', css(top,'pointerEvents'));
-    row('classes', (top.className||'').toString().slice(0,80));
-  }else row('elementFromPoint','لا شيء');
-
-  sec('5) اختبار سكرول حقيقي');
-  row('قبل', 'scrollY = '+Math.round(window.scrollY||0));
-  window.scrollTo(0,300);
-  setTimeout(function(){
-    var after=Math.round(window.scrollY||0);
-    row('بعد scrollTo(0,300)', 'scrollY = '+after, after>10?'ok':'bad');
-    row('النتيجة', after>10?'السكرول شغال':'السكرول مش بيتحرك', after>10?'ok':'bad');
-
-    /* listeners: devtools-only API, guarded */
-    var n='غير متاح على الموبايل';
-    try{
-      if(typeof getEventListeners==='function'){
-        var d=getEventListeners(document), w=getEventListeners(window);
-        var cnt=function(o){var t=0;Object.keys(o||{}).forEach(function(k){t+=(o[k]||[]).length});return t};
-        n='document: '+cnt(d)+' / window: '+cnt(w);
-      }
-    }catch(e){}
-    row('عدد listeners (إن أمكن)', n);
-
-    /* preventDefault probe: does a page-level touchmove cancel the gesture? */
-    var prevented='تعذّر';
-    try{
-      if(window.Touch&&window.TouchEvent){
-        var tgt=document.elementFromPoint(cx,cy)||document.body;
-        var mk=function(type,y){var t=new Touch({identifier:1,target:tgt,clientX:cx,clientY:y});return new TouchEvent(type,{bubbles:true,cancelable:true,touches:[t],targetTouches:[t],changedTouches:[t]})};
-        tgt.dispatchEvent(mk('touchstart',300));
-        var mv=mk('touchmove',340);
-        tgt.dispatchEvent(mv);
-        prevented=mv.defaultPrevented?'نعم (في مستمع بيمنع)':'لا';
-        tgt.dispatchEvent(mk('touchend',340));
-      }
-    }catch(e){prevented='خطأ: '+e.message}
-    row('touchmove ممنوع (preventDefault)', prevented, prevented==='لا'?'ok':'bad');
-
-    var badge=document.createElement('div');
-    badge.className='row';
-    badge.innerHTML='<span class="k">لو "السكرول مش بيتحرك" فوق: </span><span class="v">ابعت الصورة دي للمطور وخلاص</span>';
-    out.appendChild(badge);
-    window.scrollTo(0,0);
-  },320);
+  setTimeout(verdict,400);
 })();
 </script>
 </body>
