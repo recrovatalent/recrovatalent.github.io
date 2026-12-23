@@ -163,8 +163,10 @@ window.dmThreadSheet=function(peerId,name){
         var log=document.querySelector('.dmlog');
         if(log){
           log.appendChild(art);
-          try{log.scrollTop=log.scrollHeight}catch(e){}
+          try{log.scrollTop=log.scrollHeight;window.__dmPin=Date.now()}catch(e){}
+          try{if(window.scrollTo&&document.querySelector('.dmlog')&&document.documentElement.scrollHeight>innerHeight){}}catch(e){}
           try{if(el&&el.parentNode)el.parentNode.removeChild(el)}catch(e){}
+          try{[0,60,180,400,900,1600].forEach(function(t){setTimeout(function(){try{log.scrollTop=log.scrollHeight;window.__dmPin=Date.now();window.scrollTo(0,document.documentElement.scrollHeight)}catch(e){}},t)})}catch(e){}
           try{window.__msgCache=null}catch(e){}
           return true;
         }
