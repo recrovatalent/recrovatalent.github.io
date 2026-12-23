@@ -487,3 +487,21 @@ document.addEventListener('click',function(e){
     (document.head||document.documentElement).appendChild(s);
   }catch(e){}
 })();
+
+/* readable text and placeholders in every text field, light and dark */
+(function(){
+  try{
+    if(document.getElementById('rvinput-css'))return;
+    var s=document.createElement('style');s.id='rvinput-css';
+    s.textContent=[
+      'html:not([data-theme=dark]) input:not([type=checkbox]):not([type=radio]):not([type=range]),',
+      'html:not([data-theme=dark]) textarea,html:not([data-theme=dark]) select{color:#111!important;caret-color:#111}',
+      'html:not([data-theme=dark]) ::placeholder{color:#5f5a75!important;opacity:1!important}',
+      'html[data-theme=dark] input:not([type=checkbox]):not([type=radio]):not([type=range]),',
+      'html[data-theme=dark] textarea,html[data-theme=dark] select{color:#f5f3ff!important;caret-color:#f5f3ff}',
+      'html[data-theme=dark] ::placeholder{color:#b6b0d6!important;opacity:1!important}',
+      'input,textarea,select{-webkit-text-fill-color:currentColor}'
+    ].join('');
+    (document.head||document.documentElement).appendChild(s);
+  }catch(e){}
+})();
