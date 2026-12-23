@@ -538,3 +538,52 @@ document.addEventListener('click',function(e){
     if(document.readyState!=='loading')attach(); else document.addEventListener('DOMContentLoaded',attach);
   }catch(e){}
 })();
+
+/* like: solid icon colour, and the count opens the list of people who liked */
+(function(){
+  try{
+    if(document.getElementById('rvlike-css'))return;
+    var s=document.createElement('style');s.id='rvlike-css';
+    s.textContent=[
+      '.act.on{color:#5b2de8!important;background:none!important;background-image:none!important;opacity:1!important;filter:none!important;text-shadow:none!important;box-shadow:none!important}',
+      'html[data-theme=dark] .act.on{color:#c4b5fd!important}',
+      '.act .rvlic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;line-height:1}',
+      '.act .rvlic svg{width:18px;height:18px;display:block}',
+      '.act .rvcn{font-weight:700;font-size:12.5px;min-width:12px;text-align:center;padding:0 3px;cursor:pointer;border-radius:8px}',
+      '.act .rvcn:active{background:#5b2de81f}'
+    ].join('');
+    document.head.appendChild(s);
+  }catch(e){}
+  var UP_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11"/><path d="M7 21H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3"/><path d="M7 10l4.2-7.2A1.6 1.6 0 0 1 14 3.6V9h5.2a2 2 0 0 1 2 2.4l-1.4 7A2 2 0 0 1 17.8 20H7"/></svg>';
+  var UP_ON='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zm2 11V10l4.2-7.2A1.6 1.6 0 0 1 16 3.6V9h3.2a2 2 0 0 1 2 2.4l-1.4 7A2 2 0 0 1 17.8 21H9z"/></svg>';
+  function sweep(){
+    var btns=[].slice.call(document.querySelectorAll('.act[onclick^="like("]'));
+    for(var i=0;i<btns.length;i++){
+      var b=btns[i];
+      if(b.dataset.rvlike)continue;
+      var oc=b.getAttribute('onclick')||'';
+      var m=oc.match(/like\((\d+),/);
+      if(!m)continue;
+      var id=m[1];
+      var on=b.classList.contains('on');
+      var cn=b.querySelector('.cn');
+      var n=cn?cn.textContent.trim():'';
+      var lab=b.querySelector('span');
+      var label=lab?lab.textContent.trim():'';
+      b.dataset.rvlike='1';
+      b.innerHTML='<span class="rvlic">'+(on?UP_ON:UP_OFF)+'</span>'+(n?'<b class="rvcn">'+n+'</b>':'')+(label?'<span class="rvlb">'+label+'</span>':'');
+      var num=b.querySelector('.rvcn');
+      if(num){
+        num.addEventListener('click',function(e){
+          e.preventDefault();e.stopPropagation();
+          var mm=(b.getAttribute('onclick')||'').match(/like\((\d+),/);
+          if(mm&&typeof whoLiked==='function'){try{whoLiked('post',mm[1])}catch(err){}}
+        },true);
+      }
+    }
+  }
+  try{
+    new MutationObserver(function(){sweep()}).observe(document.documentElement,{childList:true,subtree:true});
+  }catch(e){}
+  if(document.readyState!=='loading')sweep(); else document.addEventListener('DOMContentLoaded',sweep);
+})();
