@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><link rel="preconnect" href="https://wfznzvctfxddafsiycwv.supabase.co" crossorigin><link rel="dns-prefetch" href="https://cdn.jsdelivr.net"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="rv" content="441"><meta name="rvl" content="1.0.1"><style>#rvupd{position:fixed;bottom:calc(66px + env(safe-area-inset-bottom,0px));left:0;right:0;z-index:99998;background:#241f4a;color:#f1eefc;border-top:1px solid #3d3570;padding:8px 14px;display:flex;align-items:center;gap:10px;font-family:inherit;font-size:13px;font-weight:600;box-shadow:0 -8px 24px rgba(0,0,0,.3)}#rvupd span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rvupd button.upd{background:#5b2de8;color:#fff;border:0;border-radius:8px;padding:7px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}#rvupd button.rvx{background:transparent;color:#b3a8d9;border:0;font-size:18px;line-height:1;padding:4px 8px;cursor:pointer}body.rvcard{padding-bottom:48px}body.rvapkcard{padding-bottom:170px}</style><script>(function(){var mine=(document.querySelector("meta[name=rv]")||{}).content||"0";function isa(){try{if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)return true;if(window.navigator.standalone===true)return true;if((document.referrer||"").indexOf("android-app://")===0)return true}catch(e){}return false}function toast(nv){if(!isa())return;if(document.getElementById("rvupd")||document.getElementById("rvapk"))return;try{if(sessionStorage.getItem("rvupd_x")===nv)return}catch(e){}var ar=(document.documentElement.lang||"").indexOf("ar")===0;try{if(localStorage.getItem("lang")==="ar")ar=true}catch(e){}var d=document.createElement("div");d.id="rvupd";if(ar)d.dir="rtl";var s=document.createElement("span");s.textContent=ar?"يتوفر تحديث جديد":"Update available";var b=document.createElement("button");b.type="button";b.className="upd";b.textContent=ar?"تحديث":"Update";b.onclick=function(){b.disabled=true;b.style.display="none";s.textContent=ar?"جارٍ التحديث...":"Updating...";try{if("serviceWorker" in navigator)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()})}catch(e){}setTimeout(function(){location.reload()},450)};var x=document.createElement("button");x.type="button";x.className="rvx";x.setAttribute("aria-label",ar?"إغلاق":"Close");x.textContent="×";x.onclick=function(){try{sessionStorage.setItem("rvupd_x",nv)}catch(e){}d.remove();document.body.classList.remove("rvcard")};d.appendChild(s);d.appendChild(b);d.appendChild(x);document.body.classList.add("rvcard");document.body.appendChild(d)}var pend=false;function chk(){try{fetch(location.pathname,{cache:"reload",headers:{Range:"bytes=0-4095"}}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="rv" content="(\d+)"/);if(m&&m[1]!==mine){pend=true;if(isa())toast(m[1]);if(document.visibilityState==="hidden")location.reload()}}).catch(function(){})}catch(e){}}setTimeout(chk,1500);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk();else if(pend)location.reload()});setInterval(chk,60000)})()</script><style>#rvapk{position:fixed;bottom:0;left:0;right:0;transform:none;z-index:99997;background:#fff;color:#171040;border-top:1px solid #e4ddef;border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));font-family:inherit;font-size:13.5px;box-shadow:0 -8px 30px rgba(0,0,0,.18);width:100%;max-width:520px;margin:0 auto}#rvapk .x{position:absolute;top:8px;inset-inline-end:10px;width:28px;height:28px;border:0;background:transparent;color:#71668b;font-size:20px;line-height:1;cursor:pointer;border-radius:50%}#rvapk b{display:block;margin-bottom:3px;font-size:14px}#rvapk .sub{display:block;margin-bottom:10px;color:#71668b;font-size:12.5px}#rvapk .row{display:flex;gap:8px}#rvapk button{flex:1;border-radius:10px;padding:9px 8px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}#rvapk .dl{background:#5b2de8;color:#fff;border:0}#rvapk .ok{background:transparent;color:#5b2de8;border:1px solid #d9d0f2}html[data-theme=dark] #rvapk{background:#241f4a;color:#efeaff;border-color:#3d3570}html[data-theme=dark] #rvapk .sub{color:#b3a8d9}html[data-theme=dark] #rvapk .ok{color:#cfc3f5;border-color:#3d3570}</style><script>(function(){var RVAPK={v:8,label:"1.0.6",url:"https://github.com/recrovatalent/recrovatalent.github.io/releases/download/app-v6/Recrova-1.0.6.apk"};window.RVAPK=RVAPK;window.RVVER=function(b){b=+b||0;var n=b-181;if(n<1)n=1;if(n<10)return "1.0."+n;var m=n-10;return "1."+(1+Math.floor(m/10))+"."+(m%10)};window.RVAPKV=(new URLSearchParams(location.search)).get("apkv");function isa(){try{if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)return true;if(window.navigator.standalone===true)return true;if((document.referrer||"").indexOf("android-app://")===0)return true}catch(e){}return false}window.RVISA=isa;function ack(){try{return +localStorage.getItem("rvapk_ack")||0}catch(e){return 0}}function cmpv(x,y){var A=String(x||"0").split(".").map(Number),B=String(y||"0").split(".").map(Number);for(var i=0;i<3;i++){var p=A[i]||0,q=B[i]||0;if(p!==q)return p-q}return 0}
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><link rel="preconnect" href="https://wfznzvctfxddafsiycwv.supabase.co" crossorigin><link rel="dns-prefetch" href="https://cdn.jsdelivr.net"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="rv" content="442"><meta name="rvl" content="1.0.1"><style>#rvupd{position:fixed;bottom:calc(66px + env(safe-area-inset-bottom,0px));left:0;right:0;z-index:99998;background:#241f4a;color:#f1eefc;border-top:1px solid #3d3570;padding:8px 14px;display:flex;align-items:center;gap:10px;font-family:inherit;font-size:13px;font-weight:600;box-shadow:0 -8px 24px rgba(0,0,0,.3)}#rvupd span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rvupd button.upd{background:#5b2de8;color:#fff;border:0;border-radius:8px;padding:7px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}#rvupd button.rvx{background:transparent;color:#b3a8d9;border:0;font-size:18px;line-height:1;padding:4px 8px;cursor:pointer}body.rvcard{padding-bottom:48px}body.rvapkcard{padding-bottom:170px}</style><script>(function(){var mine=(document.querySelector("meta[name=rv]")||{}).content||"0";function isa(){try{if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)return true;if(window.navigator.standalone===true)return true;if((document.referrer||"").indexOf("android-app://")===0)return true}catch(e){}return false}function toast(nv){if(!isa())return;if(document.getElementById("rvupd")||document.getElementById("rvapk"))return;try{if(sessionStorage.getItem("rvupd_x")===nv)return}catch(e){}var ar=(document.documentElement.lang||"").indexOf("ar")===0;try{if(localStorage.getItem("lang")==="ar")ar=true}catch(e){}var d=document.createElement("div");d.id="rvupd";if(ar)d.dir="rtl";var s=document.createElement("span");s.textContent=ar?"يتوفر تحديث جديد":"Update available";var b=document.createElement("button");b.type="button";b.className="upd";b.textContent=ar?"تحديث":"Update";b.onclick=function(){b.disabled=true;b.style.display="none";s.textContent=ar?"جارٍ التحديث...":"Updating...";try{if("serviceWorker" in navigator)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()})}catch(e){}setTimeout(function(){location.reload()},450)};var x=document.createElement("button");x.type="button";x.className="rvx";x.setAttribute("aria-label",ar?"إغلاق":"Close");x.textContent="×";x.onclick=function(){try{sessionStorage.setItem("rvupd_x",nv)}catch(e){}d.remove();document.body.classList.remove("rvcard")};d.appendChild(s);d.appendChild(b);d.appendChild(x);document.body.classList.add("rvcard");document.body.appendChild(d)}var pend=false;function chk(){try{fetch(location.pathname,{cache:"reload",headers:{Range:"bytes=0-4095"}}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="rv" content="(\d+)"/);if(m&&m[1]!==mine){pend=true;if(isa())toast(m[1]);if(document.visibilityState==="hidden")location.reload()}}).catch(function(){})}catch(e){}}setTimeout(chk,1500);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk();else if(pend)location.reload()});setInterval(chk,60000)})()</script><style>#rvapk{position:fixed;bottom:0;left:0;right:0;transform:none;z-index:99997;background:#fff;color:#171040;border-top:1px solid #e4ddef;border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));font-family:inherit;font-size:13.5px;box-shadow:0 -8px 30px rgba(0,0,0,.18);width:100%;max-width:520px;margin:0 auto}#rvapk .x{position:absolute;top:8px;inset-inline-end:10px;width:28px;height:28px;border:0;background:transparent;color:#71668b;font-size:20px;line-height:1;cursor:pointer;border-radius:50%}#rvapk b{display:block;margin-bottom:3px;font-size:14px}#rvapk .sub{display:block;margin-bottom:10px;color:#71668b;font-size:12.5px}#rvapk .row{display:flex;gap:8px}#rvapk button{flex:1;border-radius:10px;padding:9px 8px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}#rvapk .dl{background:#5b2de8;color:#fff;border:0}#rvapk .ok{background:transparent;color:#5b2de8;border:1px solid #d9d0f2}html[data-theme=dark] #rvapk{background:#241f4a;color:#efeaff;border-color:#3d3570}html[data-theme=dark] #rvapk .sub{color:#b3a8d9}html[data-theme=dark] #rvapk .ok{color:#cfc3f5;border-color:#3d3570}</style><script>(function(){var RVAPK={v:8,label:"1.0.6",url:"https://github.com/recrovatalent/recrovatalent.github.io/releases/download/app-v6/Recrova-1.0.6.apk"};window.RVAPK=RVAPK;window.RVVER=function(b){b=+b||0;var n=b-181;if(n<1)n=1;if(n<10)return "1.0."+n;var m=n-10;return "1."+(1+Math.floor(m/10))+"."+(m%10)};window.RVAPKV=(new URLSearchParams(location.search)).get("apkv");function isa(){try{if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)return true;if(window.navigator.standalone===true)return true;if((document.referrer||"").indexOf("android-app://")===0)return true}catch(e){}return false}window.RVISA=isa;function ack(){try{return +localStorage.getItem("rvapk_ack")||0}catch(e){return 0}}function cmpv(x,y){var A=String(x||"0").split(".").map(Number),B=String(y||"0").split(".").map(Number);for(var i=0;i<3;i++){var p=A[i]||0,q=B[i]||0;if(p!==q)return p-q}return 0}
 function instVer(){try{var b=+window.RVAPKV||0;if(b&&window.RVVER)return window.RVVER(b);return localStorage.getItem("rvapk_inst")||""}catch(e){return ""}}
 function cached(){try{var o=JSON.parse(localStorage.getItem("rvapk_latest")||"null");if(o&&o.v&&(Date.now()-o.t)<216e5)return o}catch(e){}return null}
 function newest(cb){var c=cached();if(c)return cb(c);
@@ -195,7 +195,7 @@ frame();window.addEventListener('load',function(){ld=true});setTimeout(rm,8000)}
 <p><a href="about.html">About Recrova Talent - من نحن</a></p>
 <p><a href="/jobs.html">Jobs</a> · <a href="/signin.html">Sign in</a> · <a href="/join.html">Create account</a> · <a href="/about.html">About</a> · <a href="/help.html">Help</a></p>
 </section></main>
-<script defer src="app2.js?v=441"></script><script defer src="app3.js?v=441"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="app2.js?v=442"></script><script defer src="app3.js?v=442"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 async function chatMenu(id){const ar=lang==='ar';const [{data:b},{data:m}]=await Promise.all([sb.from('user_blocks').select('blocked_id').eq('blocker_id',me.id).eq('blocked_id',id),sb.from('user_mutes').select('muted_id').eq('muter_id',me.id).eq('muted_id',id)]);const blocked=!!(b&&b.length),muted=!!(m&&m.length);document.getElementById('chatmenu')?.remove();const d=document.createElement('div');d.id='chatmenu';d.style.cssText='position:fixed;inset:0;background:rgba(15,10,60,.45);z-index:9999;display:flex;align-items:flex-end;justify-content:center';d.onclick=e=>{if(e.target===d)d.remove()};const box=document.createElement('div');box.style.cssText='background:'+(document.documentElement.dataset.theme==='dark'?'#1c1933':'#fff')+';width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px;display:grid;gap:10px';const mk=(t,fnc)=>{const x=document.createElement('button');x.className='btn o';x.textContent=t;x.onclick=fnc;box.appendChild(x)};mk(ar?'عرض الملف الشخصي':'Show profile',()=>{d.remove();openUser(id)});mk(ar?'نسخ رابط الملف الشخصي':'Copy profile link',async()=>{const u=location.origin+location.pathname+'?profile='+id;try{await navigator.clipboard.writeText(u)}catch(e){rvPrompt('Profile link',u)}d.remove();alert(ar?'تم نسخ الرابط':'Link copied')});mk(muted?(ar?'إلغاء الكتم':'Unmute'):(ar?'كتم':'Mute'),async()=>{const r=muted?await sb.from('user_mutes').delete().eq('muter_id',me.id).eq('muted_id',id):await sb.from('user_mutes').insert({muter_id:me.id,muted_id:id});d.remove();if(!r.error&&page==='msgs')msgs();alert(r.error?r.error.message:(muted?(ar?'تم إلغاء الكتم':'Unmuted'):(ar?'تم الكتم: لن تصلك إشعاراته':'Muted: no notifications from this person')))});mk(blocked?(ar?'إلغاء الحظر':'Unblock'):(ar?'حظر':'Block'),async()=>{if(!blocked&&!await rvConfirm(ar?'حظر هذا الشخص؟ لن تتمكنوا من التراسل.':'Block this person? You will not be able to message each other.'))return;const r=blocked?await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id):await sb.from('user_blocks').insert({blocker_id:me.id,blocked_id:id});d.remove();alert(r.error?r.error.message:(blocked?(ar?'تم إلغاء الحظر':'Unblocked'):(ar?'تم الحظر':'Blocked')))});d.appendChild(box);document.body.appendChild(d)}
 async function fillProfilePosts(boxId,posts,author){const box=document.getElementById(boxId);if(!box)return;if(!posts||!posts.length){box.innerHTML=`<p class="muted">${t('No posts yet.')}</p>`;return}const ids=posts.map(p=>p.id);const [{data:lks},{data:bm},{data:rp}]=await Promise.all([sb.from('likes').select('post_id,user_id').in('post_id',ids),me?sb.from('bookmarks').select('post_id').eq('user_id',me.id):Promise.resolve({data:[]}),me?sb.from('reposts').select('post_id').eq('user_id',me.id):Promise.resolve({data:[]})]);const saved=new Set((bm||[]).map(x=>x.post_id)),mineRe=new Set((rp||[]).map(x=>x.post_id));const sl=socialLabels(),ar=lang==='ar';box.innerHTML=posts.map(p=>{const pl=(lks||[]).filter(l=>l.post_id===p.id),liked=!!me&&pl.some(l=>l.user_id===me.id);return `<div class="expitem"><div class="row"><span class="av" style="cursor:pointer" onclick="openUser('${author.id}')">${avatar(author)}</span><div><b>${lk(author.id,author.name,author.verified)}</b><div class="muted">${esc(author.headline||'')}</div><small><span title="${esc(fmt12(p.created_at))}">${esc(relDate(p.created_at))}</span></small></div></div><p>${esc(p.body)}</p>${postImage(p.image_path)}${me?`${actionBar(p.id,pl.length,liked,saved.has(p.id),mineRe.has(p.id))}<div id="comments-${p.id}"></div><button class="postmenu-btn" data-postmenu="${p.id}" aria-label="Post options" onclick="postMenu(${p.id})">•••</button>`:`<a href="?post=${p.id}">${ar?'فتح المنشور':'Open post'}</a>`}</div>`}).join('')}
@@ -650,101 +650,8 @@ html[data-theme=dark] .dmbubble blockquote{background:#241f45}</style>
 <style id="rvpostimg">#app .card img{max-height:420px;object-fit:cover}
 #app .av img,#app .avatarinner img,#app .logo img,#app .pcard img{max-height:none!important}
 #posts{padding-bottom:calc(24px + env(safe-area-inset-bottom))}</style>
-<script id="rvauthfitjs">(function(){
- function k(){var root=document.documentElement;if(!document.querySelector(".authshell")){root.style.removeProperty("--rvk");return}
-  root.style.setProperty("--rvk","1");
-  var i=0,v=1;
-  while(document.documentElement.scrollHeight>window.innerHeight+1&&i<16){v-=0.05;if(v<0.5){v=0.5;root.style.setProperty("--rvk",String(v));break}root.style.setProperty("--rvk",String(v));i++}
- }
- function later(){setTimeout(k,120);setTimeout(k,500);setTimeout(k,1200)}
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",later);else later();
- addEventListener("resize",function(){clearTimeout(window.__rvkt);window.__rvkt=setTimeout(k,150)});
- addEventListener("orientationchange",function(){setTimeout(k,300)});
- setInterval(function(){if(document.querySelector(".authshell"))k()},2500);
-})()</script><style id="rvauthfit">
-/* short-phone fit: the hero keeps its original styling, the page around it gives up the space */
-@media(max-width:700px){
- .authshell{margin:6px auto;min-height:0;border-radius:16px}
- .authshell .auth{padding:16px 14px}
- .auth{margin-top:6px}
- .auth h2{font-size:21px;margin:0 0 2px}
- .auth input{height:42px;padding:8px 12px;font-size:14px}
- .auth .btn{height:44px;font-size:15px}
- .auth label{margin:6px 0 2px;font-size:12.5px}
- .auth .agree{font-size:11.5px;line-height:1.3;margin:8px 0 2px}
- #rvfoot{margin-top:6px}
-}
-@media(max-width:700px){
- body:has(.authshell) .brandintro{padding:12px 16px 10px;text-align:center;margin:0}
- body:has(.authshell) .brandintro .brandmark{float:none;margin:0 auto 6px;display:inline-flex;padding:8px;border-radius:16px}
- body:has(.authshell) .brandintro .brandmark img{height:48px;width:48px}
- body:has(.authshell) .brandintro .eyebrow{margin-top:2px;font-size:10px;letter-spacing:2px;text-align:center}
- body:has(.authshell) .brandintro h1{font-size:22px;line-height:1.22;margin:6px 0;text-align:center;letter-spacing:0}
- body:has(.authshell) .brandintro p{font-size:13px;line-height:1.5;margin:0;text-align:center}
- body:has(.authshell) .brandintro ul,body:has(.authshell) .brandintro small{display:none}
- body:has(.authshell) .appbadges{display:none!important}
- body:has(.authshell) .authabout{display:none!important}
- body:has(.authshell) #rvfoot{display:none!important}
- body:has(.authshell) .authfoot{display:none!important}
- body:has(.authshell) #app{margin-bottom:0}
- body:has(.authshell){padding-bottom:6px}
- body:has(.authshell) #app{padding-top:2px}
- .authshell .auth{padding:calc(12px*var(--rvk,1)) 12px calc(10px*var(--rvk,1))}
- .auth h2{margin:0 0 6px}
- .auth .tabs{margin:6px 0 8px}
- .auth .tabs button{flex:1;text-align:center}
- .auth p.muted{display:none}
- .auth .authbtn{margin-top:8px}
- .auth input{height:calc(38px*var(--rvk,1));font-size:calc(14px*var(--rvk,1))}
- .auth .btn{height:calc(40px*var(--rvk,1));font-size:calc(14.5px*var(--rvk,1))}
- .auth h2{font-size:calc(19px*var(--rvk,1))}
- .auth label{font-size:calc(12px*var(--rvk,1));margin:calc(5px*var(--rvk,1)) 0 1px}
- .auth .agree{font-size:calc(11px*var(--rvk,1));line-height:1.25;margin:calc(6px*var(--rvk,1)) 0 0}
- .auth .tabs button{padding:calc(7px*var(--rvk,1)) 0;font-size:calc(13px*var(--rvk,1))}
- .brandintro{padding:calc(12px*var(--rvk,1)) 16px calc(10px*var(--rvk,1))}
- .brandintro .brandmark img{height:calc(48px*var(--rvk,1));width:calc(48px*var(--rvk,1))}
- .brandintro h1{font-size:calc(22px*var(--rvk,1));margin:calc(6px*var(--rvk,1)) 0}
- .brandintro p{font-size:calc(13px*var(--rvk,1))}
- .auth p.muted{display:none}
-}
-@media(max-width:700px){
- body:has(.auth select) .authshell .auth{padding:8px 12px 8px}
- body:has(.auth select) .auth h2{font-size:17px;margin:0}
- body:has(.auth select) .auth .tabs button{padding:5px 0;font-size:12.5px}
- body:has(.auth select) .auth label{margin:3px 0 0;font-size:11.5px}
- body:has(.auth select) .auth input,body:has(.auth select) .auth select{height:32px;font-size:13.5px;padding:4px 10px}
- body:has(.auth select) .auth .btn{height:36px;font-size:14px}
- body:has(.auth select) .auth .agree{font-size:10.5px;line-height:1.2;margin:2px 0 0}
- body:has(.auth select) .auth .tabs{margin:2px 0}
- body:has(.auth select) .auth input,body:has(.auth select) .auth select{height:30px}
- body:has(.auth select) .authshell .auth{padding:6px 12px 6px}
- body:has(.auth select) .auth .btn{height:34px}
- body:has(.auth select) .auth .or,body:has(.auth select) .auth hr{margin:2px 0}
- body:has(.auth select) .auth .agree{margin:1px 0 0}
- body:has(.auth select) .auth .or,body:has(.auth select) .auth hr{display:none}
- body:has(.auth select) .auth h2{font-size:16px}
- body:has(.auth select) .authshell{margin:0 auto}
- body:has(.auth select) .authshell .auth{padding:4px 12px 2px}
- body:has(.auth select) .auth .agree{line-height:1.15}
- body:has(.auth select) .auth input,body:has(.auth select) .auth select{height:28px}
- body:has(.auth select) .auth .btn{height:32px}
- body:has(.auth select) .auth .agree{margin:0}
- body:has(.auth select) .auth .row.gap,body:has(.auth select) .auth hr,body:has(.auth select) .auth .or{margin:4px 0}
-}
-</style>
-<style id="rvauthfit2">
-/* very short phones: the tagline stays, the mark and the spacing shrink so the card, Google and the terms stay above the fold */
-@media(max-width:700px) and (max-height:700px){
- body:has(.authshell) .brandintro{padding:2px 12px 0}
- body:has(.authshell) .brandintro .brandmark{padding:5px;border-radius:12px;margin:0 auto 8px}
- body:has(.authshell) .brandintro .brandmark img{height:30px;width:30px}
- body:has(.authshell) .brandintro .eyebrow,
- body:has(.authshell) .brandintro p{display:none}
- body:has(.authshell) .brandintro h1{font-size:16px;line-height:1.2;margin:4px 0 0}
- body:has(.authshell) .auth .sdiv{display:none}
- body:has(.authshell) .auth .social{margin-top:0}
-}
-</style>
+
+
 <style id="rvrec2css">
 .rvcomp.rvrec{overflow:visible}
 #rvrecbar{position:absolute;inset:0;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:inherit;background:inherit;z-index:6;direction:ltr}
