@@ -611,3 +611,45 @@ document.addEventListener('click',function(e){
     window.addEventListener('popstate',function(){setTimeout(check,300)});
   }catch(e){}
 })();
+
+/* hide internal QA/test accounts from people lists without deleting anything */
+(function(){
+  var IDS={
+    'f165e1d1-7e1d-40a0-8987-ea4c0629063d':1,
+    '80647cad-ad86-4ad9-a777-2e917d2bef58':1,
+    '6ac9f9a9-db77-49c7-bd1a-d69643b5a005':1,
+    '4d583127-14c2-4fb8-a53f-dd16976ec3fa':1,
+    'cccaa82a-e148-4700-9c75-0cf137d3710a':1,
+    'fb4cf3d1-4283-4830-a876-ff5e4b6142f1':1,
+    '7600333a-9d2c-4d10-a9e6-66acf6671805':1
+  };
+  function isTest(id,name){
+    if(id&&IDS[id])return true;
+    var n=String(name||'').toLowerCase().replace(/\s+/g,' ').trim();
+    if(!n)return false;
+    return /^(qa|qa tester|qa signup|test account|test user|recrovatalents\+qa)/.test(n);
+  }
+  window.rvIsTest=isTest;
+  function sweep(){
+    var els=document.querySelectorAll('[onclick*="openUser("]');
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      var m=(el.getAttribute('onclick')||'').match(/openUser\('([^']+)'\)/);
+      if(!m||!isTest(m[1]))continue;
+      var box=el.closest('.card,li,.row,.dmthread,.aprow,.edrow');
+      if(!box)box=el.parentNode;
+      if(!box||box.nodeType!==1)continue;
+      if((box.textContent||'').length>400)continue;
+      if(box.getAttribute('data-rvhide'))continue;
+      box.setAttribute('data-rvhide','1');
+      box.style.display='none';
+    }
+  }
+  var t=0;
+  function queue(){if(t)return;t=setTimeout(function(){t=0;try{sweep()}catch(e){}},250)}
+  try{
+    var mo=new MutationObserver(queue);
+    document.addEventListener('DOMContentLoaded',function(){queue();mo.observe(document.body,{childList:true,subtree:true})});
+    if(document.readyState!=='loading'){queue();mo.observe(document.body,{childList:true,subtree:true})}
+  }catch(e){}
+})();
