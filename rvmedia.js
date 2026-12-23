@@ -503,7 +503,11 @@ document.addEventListener('click',function(e){
       'input,textarea,select{-webkit-text-fill-color:currentColor}',
       '.rvskel{height:190px;margin:12px 0;border-radius:16px;background:linear-gradient(90deg,#efeaf9 0%,#f8f6fd 50%,#efeaf9 100%);background-size:200% 100%;animation:rvshimmer 1.2s linear infinite}',
       'html[data-theme=dark] .rvskel{background:linear-gradient(90deg,#211c3d 0%,#2a2450 50%,#211c3d 100%);background-size:200% 100%}',
-      '@keyframes rvshimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}'
+      '@keyframes rvshimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}',
+      '#app img.postimage:not([style*="aspect-ratio"]){aspect-ratio:4/3;width:100%;height:auto;object-fit:cover;background:#e9e4f5}',
+      '#app .pgrid img{aspect-ratio:1/1;width:100%;height:auto;object-fit:cover;background:#e9e4f5}',
+      'html[data-theme=dark] #app img.postimage,html[data-theme=dark] #app .pgrid img{background:#211c3d}',
+      '#app .av img,#app .av{contain:layout paint}'
     ].join('');
     (document.head||document.documentElement).appendChild(s);
   }catch(e){}
