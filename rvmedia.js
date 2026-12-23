@@ -373,6 +373,7 @@ function open(img){
   var imgs=[].slice.call(art.querySelectorAll('img.postimage,.pgrid img')).filter(function(x){return x.getAttribute('src')});
   var i=Math.max(0,imgs.indexOf(img));
   var old=document.querySelector('.rvpv'); if(old)old.remove();
+  var keepY=window.scrollY;
   var d=mk('div','rvpv');
   var stage=mk('div','rvpv-stage');
   var im=mk('img','rvpv-img'); im.src=imgs[i].getAttribute('src'); im.alt='';
@@ -398,10 +399,9 @@ function open(img){
   d.appendChild(stage); d.appendChild(bar); d.appendChild(x);
   if(cnt)d.appendChild(cnt);
   document.body.appendChild(d);
-  function close(){var o=document.querySelector('.rvpv'); if(o)o.remove(); document.documentElement.style.overflow=''}
+  function close(){var o=document.querySelector('.rvpv'); if(o)o.remove(); try{window.scrollTo(0,keepY)}catch(e){} requestAnimationFrame(function(){try{window.scrollTo(0,keepY)}catch(e){}})}
   x.onclick=close;
   d.addEventListener('click',function(e){ if(e.target===d||e.target===stage)close() });
-  document.documentElement.style.overflow='hidden';
   var sc=1,tx=0,ty=0,pinch=null,drag=null,lastTap=0;
   function apply(){im.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')'}
   function reset(){sc=1;tx=0;ty=0;im.style.transition='transform .18s ease';apply()}
