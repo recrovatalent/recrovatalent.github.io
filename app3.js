@@ -1,5 +1,5 @@
 /* rv: load the conversation long-press module */
-(function(){try{if(window.__rvThreadLP)return;var s=document.createElement('script');s.src='rvthread.js?v=8';var m=document.createElement('script');m.src='rvmedia.js?v=6';m.defer=1;document.head.appendChild(m);s.defer=1;document.head.appendChild(s)}catch(e){}})();
+(function(){try{if(window.__rvThreadLP)return;var s=document.createElement('script');s.src='rvthread.js?v=8';var m=document.createElement('script');m.src='rvmedia.js?v=7';m.defer=1;document.head.appendChild(m);s.defer=1;document.head.appendChild(s)}catch(e){}})();
 /* v199: post "..." menu on every post card + unified report dialog + hide post */
 ;(function(){
 var st=document.createElement('style');st.textContent='.postmenu-btn{position:absolute;top:8px;inset-inline-end:8px;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:#6b6591;font-size:18px;line-height:1;cursor:pointer;padding:0;z-index:2}.postmenu-btn:hover{background:#eee9ff}html[data-theme=dark] .postmenu-btn{color:#a9a4c9}html[data-theme=dark] .postmenu-btn:hover{background:#2a2450}.expitem{position:relative}.card:has(.postmenu-btn)>.row:first-of-type,.expitem:has(.postmenu-btn)>.row:first-of-type{padding-inline-end:44px}';document.head.appendChild(st);

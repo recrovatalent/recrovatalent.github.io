@@ -476,6 +476,11 @@ document.addEventListener('click',function(e){
       '.rvoj{max-width:100%!important;min-width:0!important;overflow-x:auto!important;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}',
       '.rvoj>.ojrow{flex:0 0 100%!important;min-width:0!important;max-width:100%!important;scroll-snap-align:start}',
       '.card,.card>*{min-width:0}',
+      '.pname{white-space:nowrap!important;display:inline-flex!important;align-items:center;gap:6px;font-size:clamp(12.5px,4.1vw,16px)!important;max-width:100%;min-width:0}',
+      '.pname .nobr,.pname .verifiedicon{flex:none}',
+      '.nobr{white-space:nowrap}',
+      '.verifiedicon{flex:none;vertical-align:middle}',
+      '.alertcopy strong,.dmsender b{white-space:nowrap}',
       '.ojrow b,.ojrow .muted{overflow-wrap:anywhere}',
       '}'
     ].join('');
