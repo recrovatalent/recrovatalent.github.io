@@ -651,3 +651,35 @@ document.addEventListener('click',function(e){
     if(document.readyState!=='loading'){queue();mo.observe(document.body,{childList:true,subtree:true})}
   }catch(e){}
 })();
+
+/* keep the post action bar in the page language, even if it was rendered before the language settled */
+(function(){
+  function isAr(){
+    try{
+      if((document.documentElement.lang||'').slice(0,2)==='ar')return true;
+      if(localStorage.getItem('lang')==='ar')return true;
+    }catch(e){}
+    return false;
+  }
+  var AR={like:'إعجاب',liked:'معجب',comment:'تعليق',repost:'إعادة نشر',undo:'إلغاء',send:'إرسال',save:'حفظ',saved:'محفوظ',report:'إبلاغ'};
+  var EN={like:'Like',liked:'Liked',comment:'Comment',repost:'Repost',undo:'Undo',send:'Send',save:'Save',saved:'Saved',report:'Report'};
+  function fix(){
+    var ar=isAr(),L=ar?AR:EN;
+    document.querySelectorAll('.actbar button').forEach(function(b){
+      var oc=(b.getAttribute('onclick')||''),sp=b.querySelector('span');if(!sp)return;
+      var t=null;
+      if(/^like\(/.test(oc))t=b.classList.contains('on')?L.liked:L.like;
+      else if(/^comments\(/.test(oc))t=L.comment;
+      else if(/^repost\(/.test(oc))t=/,\s*true\s*\)/.test(oc)?L.undo:L.repost;
+      else if(/^sharePost\(/.test(oc))t=L.send;
+      else if(/^savePost\(/.test(oc))t=/,\s*true\s*\)/.test(oc)?L.saved:L.save;
+      if(t&&sp.textContent!==t)sp.textContent=t;
+    });
+  }
+  var t=0;
+  function q(){if(t)return;t=setTimeout(function(){t=0;try{fix()}catch(e){}},220)}
+  try{
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){q();new MutationObserver(q).observe(document.body,{childList:true,subtree:true})});
+    else{q();new MutationObserver(q).observe(document.body,{childList:true,subtree:true})}
+  }catch(e){}
+})();
