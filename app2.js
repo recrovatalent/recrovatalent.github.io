@@ -640,7 +640,7 @@ var st=document.createElement('style');st.id='rvptrcss';
 st.textContent='html,body{overscroll-behavior-y:contain}#rvptr{position:fixed;left:50%;top:64px;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:#fff;box-shadow:0 3px 14px rgba(40,20,90,.28);z-index:40;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transform:translateY(-60px)}#rvptr i{width:20px;height:20px;border-radius:50%;border:3px solid #d9ceff;border-top-color:#5b2de8;display:block}#rvptr.spin i{animation:rvspin .7s linear infinite}@keyframes rvspin{to{transform:rotate(360deg)}}html[data-theme=dark] #rvptr{background:#2d2656}html[data-theme=dark] #rvptr i{border-color:#4b3f8c;border-top-color:#b69cff}';
 document.head.appendChild(st);
 var el=document.createElement('div');el.id='rvptr';el.innerHTML='<i></i>';document.body.appendChild(el);
-var y0=0,x0=0,on=false,dy=0,busy=false,TH=70;
+var y0=0,on=false,dy=0,busy=false,TH=70;
 function ok(){
  if(busy||typeof me==='undefined'||!me||typeof page==='undefined')return false;
  if((['feed','jobs','alerts','network','profile','user'].indexOf(page)<0&&!(page==='msgs'&&!document.body.classList.contains('rvthread'))))return false;
@@ -659,8 +659,8 @@ async function refresh(){
   else if(!typed()&&typeof render==='function'){await render()}
  }catch(e){}
  var w=Math.max(0,700-(Date.now()-t0));setTimeout(function(){reset();busy=false},w)}
-document.addEventListener('touchstart',function(e){on=false;dy=0;if(e.touches.length!==1||!ok())return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;on=true},{passive:true});
-document.addEventListener('touchmove',function(e){if(!on)return;var t=e.touches[0];dy=t.clientY-y0;var dx=Math.abs(t.clientX-x0);if(dy<=0||dx>40||(window.scrollY||0)>0){on=false;reset();return}if(dy<14)return;/* only a deliberate downward pull cancels the browser scroll */if(e.cancelable)e.preventDefault();pos(dy)},{passive:false});
+document.addEventListener('touchstart',function(e){on=false;dy=0;if(e.touches.length!==1||!ok())return;y0=e.touches[0].clientY;on=true},{passive:true});
+document.addEventListener('touchmove',function(e){if(!on)return;dy=e.touches[0].clientY-y0;if(dy<=0||(window.scrollY||0)>0){if(dy<=0){on=false;reset()}return}if(e.cancelable)e.preventDefault();pos(dy)},{passive:false});
 function end(){if(!on)return;on=false;if(dy>=TH)refresh();else reset();dy=0}
 document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',function(){on=false;reset()},{passive:true});
 window.rvPull=refresh;
