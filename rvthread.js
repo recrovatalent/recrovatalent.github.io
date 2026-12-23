@@ -122,3 +122,40 @@ window.dmThreadSheet=function(peerId,name){
   setInterval(mark,5000);
   try{document.addEventListener('click',function(){setTimeout(mark,600)},true)}catch(e){}
 })();
+
+/* attachments: show the bubble instantly and let the poll pick the sent row up right away */
+(function(){
+  if(window.__rvAttachOpt)return;window.__rvAttachOpt=1;
+  var ar=function(){try{return lang==='ar'}catch(e){return false}};
+  document.addEventListener('click',function(e){
+    var btn=e.target&&e.target.closest&&e.target.closest('#dmsend');
+    if(!btn)return;
+    var fi=document.getElementById('dmfile');
+    var file=(fi&&fi.files&&fi.files[0])||(typeof dmVoice!=='undefined'?dmVoice:null);
+    if(!file)return;
+    var log=document.querySelector('.dmlog');
+    if(!log)return;
+    var before=log.querySelectorAll('.dmentry').length;
+    var url=null;
+    try{url=URL.createObjectURL(file)}catch(err){return}
+    var el=document.createElement('article');
+    el.className='dmentry own';el.setAttribute('data-rvopt','1');el.style.opacity='.65';
+    var inner=(file.type||'').indexOf('image/')===0
+      ? '<img class="dmimage" src="'+url+'" alt="">'
+      : '<audio controls preload="metadata" src="'+url+'" style="max-width:200px"></audio>';
+    el.innerHTML='<div class="dmbubble">'+inner+'<small class="dmtime">'+(ar()?'جارٍ الإرسال…':'Sending…')+'</small></div>';
+    log.appendChild(el);
+    try{log.scrollTop=log.scrollHeight}catch(err){}
+    try{window.__msigHold=0;window.__dmPin=Date.now()}catch(err){}
+    var done=false,t0=Date.now();
+    var iv=setInterval(function(){
+      var now=log.querySelectorAll('.dmentry').length;
+      var err=(document.getElementById('dmerr')||{}).textContent||'';
+      if(now>before+1){cleanup()}
+      else if(err&&Date.now()-t0>1500){fail(err)}
+      else if(Date.now()-t0>20000){cleanup()}
+    },250);
+    function cleanup(){if(done)return;done=true;clearInterval(iv);try{el.remove()}catch(e){}try{URL.revokeObjectURL(url)}catch(e){}}
+    function fail(msg){if(done)return;done=true;clearInterval(iv);try{el.style.opacity='1';var t=el.querySelector('.dmtime');if(t)t.textContent=(ar()?'فشل الإرسال':'Send failed');el.setAttribute('data-rvfail','1')}catch(e){}}
+  },true);
+})();
