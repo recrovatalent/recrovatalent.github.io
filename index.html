@@ -890,4 +890,68 @@ setInterval(placeholder,900);q();
 })();
 })();
 </script>
+<script id="rvappendjs">/* v443: a sent message is appended to the thread instead of re-rendering it */
+(function(){
+ var W=window;
+ function isMsgs(){try{return typeof page!=='undefined'&&page==='msgs'}catch(e){return false}}
+ function logEl(){return document.querySelector('.dm.dmactive .dmlog')}
+ function toEnd(){var l=logEl();if(!l)return;if(l.scrollHeight>l.clientHeight+4){l.scrollTop=l.scrollHeight}else{try{window.scrollTo(0,document.documentElement.scrollHeight)}catch(e){}}}
+ W.rvScrollEnd=toEnd;
+ W.rvChatTime=function(d){
+  var span='<span>'+new Date(d).toLocaleTimeString((typeof lang!=='undefined'&&lang==='ar')?'ar-EG':'en-US',{hour:'numeric',minute:'2-digit',hour12:true})+'</span>';
+  try{
+   var tpl=null,list=document.querySelectorAll('.dmlog .dmentry.own .dmtime');
+   for(var i=list.length-1;i>=0;i--){var n=list[i],e=n.closest('.dmentry');if(!e)continue;if(String(e.dataset.mid||'').indexOf('tmp-')===0)continue;tpl=n;break}
+   if(!tpl)return span;
+   var tick=tpl.querySelector('.rvtk');if(!tick)return span;
+   var c=tick.cloneNode(true);c.classList.remove('seen');
+   var un=document.querySelector('.dmlog .dmentry.own .rvtk:not(.seen) svg');
+   if(un)c.innerHTML=un.outerHTML;
+   return span+c.outerHTML
+  }catch(e){return span}
+ };
+ W.rvChatAppend=function(ins,ctx){
+  if(!ins||!ins.id||!isMsgs())return false;
+  var log=logEl();if(!log)return false;
+  var body=(ctx&&ctx.body)||'',file=(ctx&&ctx.file)||null,path=(ctx&&ctx.path)||'',reply=(ctx&&ctx.reply)||null;
+  var type=file?String(file.type||''):'',name=file?String(file.name||''):'';
+  var sender=(typeof prof!=='undefined'&&prof)?prof:{name:''};
+  var row={id:ins.id,sender_id:me.id,recipient_id:chatWith,body:body||null,created_at:ins.created_at,attachment_path:path||null,attachment_name:name||null,attachment_type:type||null,reply_to:reply||null,read_at:null,edited_at:null};
+  try{if(window.dmMessages&&!window.dmMessages.some(function(m){return String(m.id)===String(row.id)}))window.dmMessages.push(row)}catch(e){}
+  var entries=log.querySelectorAll('.dmentry[data-mid]');
+  var prev=entries.length?entries[entries.length-1]:null;
+  try{if(prev){var pm=(window.dmMessages||[]).filter(function(m){return String(m.id)===String(prev.dataset.mid)})[0];if(pm&&new Date(pm.created_at).toDateString()!==new Date(ins.created_at).toDateString())return false}}catch(e){}
+  var tmp=ctx&&ctx.tmp;
+  if(tmp&&!path){
+   tmp.dataset.mid=String(ins.id);tmp.style.opacity='';
+   try{var t0=tmp.querySelector('.dmtime');if(t0)t0.innerHTML=W.rvChatTime(ins.created_at)}catch(e){}
+   try{tmp.classList.remove('rvgap');tmp.classList.add('rvgap');if(prev&&prev.dataset.own==='1'){tmp.classList.remove('rvgap');tmp.classList.add('rvcont')}}catch(e){}
+   toEnd();return true
+  }
+  if(log.querySelector('.dmentry[data-mid="'+ins.id+'"]')){toEnd();return true}
+  var ext=(String(path).match(/\.([a-z0-9]+)$/i)||[,''])[1].toUpperCase();
+  var art=document.createElement('article');
+  art.className='dmentry own rvgap';art.dataset.mid=String(ins.id);art.dataset.own='1';
+  var h='<div class="dmsender"><button class="av dmsenderavatar" onclick="openUser(\''+me.id+'\')" aria-label="'+esc(sender.name||'')+'">'+avatar(sender)+'</button>'+lk(me.id,sender.name,sender.verified)+'</div><div class="dmbubble">';
+  if(reply){var rm=(window.dmMessages||[]).filter(function(x){return String(x.id)===String(reply)})[0];if(rm)h+='<blockquote data-jump="'+rm.id+'">'+esc(String(rm.body||rm.attachment_name||'Attachment').slice(0,120))+'</blockquote>'}
+  if(body&&!/^\s*[*._\-\u2013\u2014]+\s*$/.test(body))h+=dmBodyHTML(body);
+  h+='<span class="rvappmedia"></span><small class="dmtime">'+W.rvChatTime(ins.created_at)+'</small></div>';
+  art.innerHTML=h;
+  log.appendChild(art);
+  if(path){
+   try{sb.storage.from('recrova-messages').createSignedUrl(path,3600).then(function(r){
+    var url=r&&r.data&&r.data.signedUrl;if(!url)return;
+    var slot=art.querySelector('.rvappmedia');if(!slot)return;
+    try{if(window.__dmUrls)window.__dmUrls[ins.id]=url}catch(e){}
+    var isImg=/^image\//.test(type)||/\.(png|jpe?g|gif|webp|heic|heif|avif|bmp)$/i.test(path);
+    var isAud=/^audio\//.test(type),out;
+    if(isImg)out='<a href="'+esc(url)+'" target="_blank" rel="noopener"><img class="dmimage" src="'+esc(url)+'" alt="'+esc(name||'Photo')+'"></a>';
+    else if(isAud)out='<div class="voicebubble"><span class="voicelabel">'+((typeof lang!=='undefined'&&lang==='ar')?'رسالة صوتية':'Voice message')+'</span><audio controls preload="metadata" src="'+esc(url)+'"></audio></div>';
+    else out='<a class="dmfilecard" href="'+esc(url)+'" target="_blank" rel="noopener"><span class="dmfileic">'+(ext||'FILE')+'</span><span class="dmfiletx"><b>'+esc(name||'Attachment')+'</b><small>'+esc(type||ext||'File')+'</small></span></a>';
+    slot.outerHTML=out;
+   },function(){})}catch(e){}
+  }
+  toEnd();return true
+ };
+})();</script>
 </body></html>
