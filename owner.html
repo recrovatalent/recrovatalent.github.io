@@ -1578,6 +1578,9 @@ document.addEventListener("click",async function(e){
   var SBX=null;
   var BTN='background:#16301f;border:1px solid #2f7a4d;color:#7dffa8;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;font-family:inherit';
   var BTN2='background:transparent;border:1px solid #2a3550;color:#9fb0d0;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;font-family:inherit';
+  var curFilter='all';
+  function stOf(t){var v=t.status||(t.handled?'closed':'new');return (v==='closed'||v==='working')?v:'new'}
+  function stLabel(t){var v=stOf(t);return v==='closed'?'CLOSED':(v==='working'?'WORKING':'NEW')}
   function cli(){
     if(SBX) return SBX;
     try{ SBX = supabase.createClient('https://wfznzvctfxddafsiycwv.supabase.co','sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD'); }catch(e){}
@@ -1615,15 +1618,17 @@ document.addEventListener("click",async function(e){
       +'<div style="margin-top:4px">'+esc(t.name||'—')+' · <a href="mailto:'+esc(t.email)+'" style="color:#9b7bff">'+esc(t.email)+'</a></div>'
       +'<div style="margin-top:2px;opacity:.85">'+esc(t.topic||'—')+'</div>'
       +'<div style="margin-top:6px;white-space:pre-wrap;opacity:.9">'+esc(t.message||'')+'</div>'
-      +'<div style="margin-top:6px;opacity:.65;font-size:12px">'+(t.handled?'CLOSED':'OPEN')+' · '+esc(t.lang||'ar')+'</div>';
+      +'<div style="margin-top:6px;opacity:.75;font-size:12px"><span style="color:'+(stOf(t)==='closed'?'#8fa0bf':(stOf(t)==='working'?'#ffd479':'#7dffa8'))+'">'+stLabel(t)+'</span> · '+esc(t.lang||'ar')+'</div>';
     if(rl.length){
       h+='<div style="margin-top:8px;border-top:1px dashed #2a3550;padding-top:8px">'+rl.map(function(x){
-        var st=x.email_status==='sent'?'EMAIL SENT':(x.email_status==='failed'?'EMAIL FAILED':'EMAIL PENDING');
-        return '<div style="margin-bottom:8px"><div style="font-size:11px;opacity:.6">'+esc(dt(x.created_at))+' · '+st+'</div><div style="white-space:pre-wrap;opacity:.92;font-size:13px">'+esc(x.body)+'</div></div>';
+        var isUser=x.author==='user';
+        var st=isUser?'USER MESSAGE':(x.email_status==='sent'?'EMAIL SENT':(x.email_status==='failed'?'EMAIL FAILED':'EMAIL PENDING'));
+        return '<div style="margin-bottom:8px"><div style="font-size:11px;opacity:.7;color:'+(isUser?'#ffd479':'#9fb0d0')+'">'+esc(dt(x.created_at))+' · '+st+'</div><div style="white-space:pre-wrap;opacity:.92;font-size:13px">'+esc(x.body)+'</div></div>';
       }).join('')+'</div>';
     }
     h+='<div style="margin-top:8px;display:flex;gap:8px">'
       +'<button data-act="reply" data-t="'+esc(t.ticket_no)+'" style="'+BTN+'">Reply</button>'
+      +(stOf(t)==='working'?'':'<button data-act="working" data-t="'+esc(t.ticket_no)+'" style="'+BTN2+'">Working</button>')
       +'<button data-act="status" data-t="'+esc(t.ticket_no)+'" data-c="'+(t.handled?'0':'1')+'" style="'+BTN2+'">'+(t.handled?'Reopen':'Close')+'</button>'
       +'</div>'
       +'<div data-box="'+esc(t.ticket_no)+'" style="display:none;margin-top:8px">'
@@ -1637,15 +1642,16 @@ document.addEventListener("click",async function(e){
   async function open(){
     var c=cli(); if(!c) return;
     overlay('<div style="opacity:.7">Loading…</div>');
-    var r=await c.from('contact_messages').select('id,ticket_no,name,email,topic,message,created_at,handled,lang').order('created_at',{ascending:false}).limit(100);
+    var r=await c.from('contact_messages').select('id,ticket_no,name,email,topic,message,created_at,handled,lang,status').order('created_at',{ascending:false}).limit(100);
     var rows=r.data||[];
     var reps={};
     try{
-      var rr=await c.from('ticket_replies').select('id,ticket_id,body,created_at,email_status').order('created_at',{ascending:true}).limit(500);
+      var rr=await c.from('ticket_replies').select('id,ticket_id,body,created_at,email_status,author').order('created_at',{ascending:true}).limit(500);
       (rr.data||[]).forEach(function(x){ (reps[x.ticket_id]=reps[x.ticket_id]||[]).push(x) });
     }catch(e){}
-    var h='';
-    if(r.error) h='<div style="color:#ff9a9a">'+esc(r.error.message)+'</div>';
+    rows=rows.filter(function(t){return curFilter==='all'||stOf(t)===curFilter});
+    var h='<div style="display:flex;gap:6px;margin:0 0 10px">'+['all','new','working','closed'].map(function(f){return '<button data-filter="'+f+'" style="'+(f===curFilter?BTN:BTN2)+'">'+f.toUpperCase()+'</button>'}).join('')+'</div>';
+    if(r.error) h+='<div style="color:#ff9a9a">'+esc(r.error.message)+'</div>';
     if(!rows.length && !r.error) h='<div style="opacity:.7;padding:12px">No tickets yet</div>';
     h+='<div style="display:flex;flex-direction:column;gap:10px">'+rows.map(function(t){return cardHtml(t,reps)}).join('')+'</div>';
     overlay(h);
@@ -1672,6 +1678,14 @@ document.addEventListener("click",async function(e){
     say(ok?('Sent to '+(d.email||'')):'Reply saved. The email could not be sent.');
     setTimeout(open,1200);
   }
+  async function setWorking(t,btn){
+    btn.disabled=true;
+    var c=cli();
+    var r=await c.rpc('owner_ticket_set_status',{p_ticket:t,p_status:'working'});
+    btn.disabled=false;
+    if(r.error){ try{console.warn('owner_ticket_set_status',r.error)}catch(e){} return }
+    setTimeout(open,400);
+  }
   async function setStatus(t,closed,btn){
     btn.disabled=true;
     var c=cli();
@@ -1692,6 +1706,8 @@ document.addEventListener("click",async function(e){
     var tg=e.target;
     if(!tg||!tg.closest) return;
     if(tg.closest('#rvtix')){ open(); return }
+    var fb=tg.closest('[data-filter]');
+    if(fb){ curFilter=fb.getAttribute('data-filter'); open(); return }
     var b=tg.closest('[data-act]');
     if(!b) return;
     var act=b.getAttribute('data-act'), t=b.getAttribute('data-t');
@@ -1702,6 +1718,7 @@ document.addEventListener("click",async function(e){
       return;
     }
     if(act==='send'){ sendReply(t,b); return }
+    if(act==='working'){ setWorking(t,b); return }
     if(act==='status'){ setStatus(t,b.getAttribute('data-c')==='1',b); return }
   },true);
   setInterval(card,1500);
