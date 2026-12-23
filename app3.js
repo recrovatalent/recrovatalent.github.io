@@ -1325,14 +1325,14 @@ window.rvHiddenList=async function(){
 /* v254: iOS Safari keyboard: lock page, size/position the thread from visualViewport, re-measure in a burst after focus changes */
 ;(function(){
 var st=document.createElement('style');st.id='rvlockcss';
-st.textContent='body.rvkb.rvthread header{display:none!important}html.rvlock,html.rvlock body{overflow:hidden!important;overscroll-behavior:none}html.rvlock body{position:fixed!important;left:0;right:0;width:100%;top:0!important}#rvdbg{position:fixed;left:4px;bottom:4px;z-index:999;background:#000c;color:#0f0;font:11px monospace;padding:2px 6px;border-radius:6px;pointer-events:none}';
+st.textContent='body.rvkb.rvthread header{display:none!important}body.rvthread .dmactive{overscroll-behavior:contain}body.rvthread .dmactive .dmlog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#rvdbg{position:fixed;left:4px;bottom:4px;z-index:999;background:#000c;color:#0f0;font:11px monospace;padding:2px 6px;border-radius:6px;pointer-events:none}';
 document.head.appendChild(st);
 var dbg=/[?&]rvdbg=1/.test(location.search);
 var raf=0;
 function apply(){
  raf=0;
  var on=document.body.classList.contains('rvthread')&&window.innerWidth<=700&&!!document.querySelector('.dmactive');
- document.documentElement.classList.toggle('rvlock',on);
+ if(document.documentElement.classList.contains('rvlock'))document.documentElement.classList.remove('rvlock');
  var dm=document.querySelector('.dmactive');
  if(!on||!dm)return;
  var v=window.visualViewport,h=v?v.height:window.innerHeight,t=v?v.offsetTop:0;
