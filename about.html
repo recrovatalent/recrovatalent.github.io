@@ -17,8 +17,8 @@ a{color:var(--pr)}.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px}@me
 footer{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;text-align:center;color:var(--mu);font-size:13px;padding:14px 16px 34px}footer div{flex-basis:100%}.bk{display:inline-block;margin:0 0 12px;font-weight:600;text-decoration:none}
 html[lang=en] .la{display:none}html[lang=ar] .le{display:none}
 .btn{display:inline-block;background:var(--pr);color:#fff;border-radius:999px;padding:12px 22px;font-weight:700;font-size:15px;text-decoration:none}
-</style><style id="rvlangcss">header{display:flex;align-items:center;justify-content:space-between}.lb.langsw{background:transparent!important;color:#fff!important;border:1px solid #8b7bd8!important;border-radius:999px!important;padding:6px 14px!important;font:inherit!important;font-size:14px!important;cursor:pointer}</style></head><body>
-<header><a class="lg" href="/">Recrova <span>Talent</span></a><button class="lb langsw" id="lb" onclick="tg()">العربية</button></header>
+</style></head><body>
+<header><a class="lg" href="/">Recrova <span>Talent</span></a><button class="lb" id="lb" onclick="tg()">العربية</button></header>
 <main id="m">
 <div id="c-en" lang="en" dir="ltr">
 <a class="bk" href="/">← Back to Recrova Talent</a>
@@ -55,8 +55,8 @@ html[lang=en] .la{display:none}html[lang=ar] .le{display:none}
 <div>© 2026 Recrova Talent</div>
 </footer>
 <script>
-var L=((localStorage.getItem('rvlang')||localStorage.getItem('lang'))==='ar')?'ar':'en';
-function tg(){L=L==='ar'?'en':'ar';localStorage.lang=L;try{localStorage.setItem('rvlang',L)}catch(e){}draw()}
+var L=localStorage.lang==='ar'?'ar':'en';
+function tg(){L=L==='ar'?'en':'ar';localStorage.lang=L;draw()}
 function draw(){
 document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
 document.getElementById('lb').textContent=L==='ar'?'English':'العربية';

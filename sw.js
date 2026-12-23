@@ -1,5 +1,5 @@
-/* Recrova Talent service worker - v6 (network-first + Web Push handlers) */
-const C='rv6';
+/* Recrova Talent service worker - v5 (network-first + Web Push handlers) */
+const C='rv4';
 const acked=new Set();
 self.addEventListener('message',e=>{try{if(e.data&&e.data.rvack&&e.source&&e.source.id)acked.add(e.source.id)}catch(_){}});
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['/index.html','/favicon.svg']).catch(()=>{})))});
@@ -16,7 +16,7 @@ self.addEventListener('fetch',e=>{
  if(e.request.mode==='navigate'){
   e.respondWith((async()=>{
    try{const r=await fetch(e.request.url,{cache:'reload',credentials:'include'});
-    if(r&&r.ok&&(u.pathname==='/'||u.pathname==='/index.html')){const cp=r.clone();caches.open(C).then(c=>c.put('/index.html',cp)).catch(()=>{})}
+    if(r&&r.ok){const cp=r.clone();caches.open(C).then(c=>c.put('/index.html',cp)).catch(()=>{})}
     return r}
    catch(_){const m=await caches.match('/index.html');return m||new Response('Offline',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
   })());return;
@@ -42,8 +42,7 @@ self.addEventListener('push',e=>{
  let d={};try{d=e.data?e.data.json():{}}catch(_){}
  const title=d.title||'Recrova Talent';
  const opts={body:d.body||'',tag:d.tag||'rv',data:{url:d.url||'/'},dir:'auto',
-  icon:d.icon||'/icon-192.png',badge:d.badge||'/icon-96.png',image:d.image||undefined,
-  lang:'ar',renotify:true};
+  icon:'https://wfznzvctfxddafsiycwv.supabase.co/storage/v1/object/public/recrova-images/brand/1-logo-r-512.png'};
  e.waitUntil(self.registration.showNotification(title,opts));
 });
 self.addEventListener('notificationclick',e=>{
