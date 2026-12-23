@@ -42,7 +42,8 @@ self.addEventListener('push',e=>{
  let d={};try{d=e.data?e.data.json():{}}catch(_){}
  const title=d.title||'Recrova Talent';
  const opts={body:d.body||'',tag:d.tag||'rv',data:{url:d.url||'/'},dir:'auto',
-  icon:'https://wfznzvctfxddafsiycwv.supabase.co/storage/v1/object/public/recrova-images/brand/1-logo-r-512.png'};
+  icon:d.icon||'/icon-192.png',badge:d.badge||'/icon-96.png',image:d.image||undefined,
+  lang:'ar',renotify:true};
  e.waitUntil(self.registration.showNotification(title,opts));
 });
 self.addEventListener('notificationclick',e=>{
