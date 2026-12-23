@@ -209,4 +209,18 @@ window.dmThreadSheet=function(peerId,name){
     return true;
   }
   if(!wrap()){var n=0,iv2=setInterval(function(){if(wrap()||++n>40)clearInterval(iv2)},250)}
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest&&e.target.closest('#dmsend');if(!b)return;
+    if(window.send&&window.send.__rvWrapped)return;
+    var fi=document.getElementById('dmfile');
+    var hasFile=(fi&&fi.files&&fi.files.length)||(function(){try{return typeof dmVoice!=='undefined'&&!!dmVoice}catch(x){return false}})();
+    if(!hasFile)return;
+    var me=uid(),peer=(typeof chatWith!=='undefined'?chatWith:window.chatWith);
+    setTimeout(function(){
+      try{var _fi=document.getElementById('dmfile');if(_fi)_fi.value='';var _lb=document.getElementById('dmfilelabel');if(_lb)_lb.textContent=''}catch(x){}
+      window.__msigHold=0;
+      var tmp=document.querySelector('.dmentry[data-rvopt]');
+      if(me&&peer)appendReal(me,peer,tmp);
+    },1600);
+  },true);
 })();
