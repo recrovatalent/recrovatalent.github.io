@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Recrova Diag</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;color:#fff}
+  body{font:20px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif;padding:14px 12px 60px}
+  h1{font-size:22px;margin:0 0 10px;color:#7cf}
+  h2{font-size:18px;margin:18px 0 6px;color:#ffd166}
+  .row{font-size:19px;padding:3px 0;word-break:break-word}
+  .k{color:#9ad}
+  .v{color:#fff;font-weight:700}
+  .bad{color:#ff6b6b;font-weight:800}
+  .ok{color:#6bff9e;font-weight:800}
+  #tall{height:2600px;background:linear-gradient(#000,#111 40%,#000)}
+  button{font-size:20px;padding:12px 16px;border-radius:12px;border:1px solid #555;background:#1b1b1b;color:#fff;margin:6px 0}
+  .hint{color:#aaa;font-size:15px}
+</style>
+</head>
+<body>
+<h1>Recrova — تشخيص السكرول</h1>
+<div class="hint">صوّر الشاشة دي كلها وابعتها (اسحب لتحت عشان تشوف الباقي).</div>
+<div id="out"></div>
+<div id="tall"></div>
+
+<script>
+(function(){
+  var out=document.getElementById('out');
+  function esc(s){return String(s==null?'':s).replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})}
+  function sec(t){var h=document.createElement('h2');h.textContent=t;out.appendChild(h)}
+  function row(k,v,cls){
+    var d=document.createElement('div');d.className='row';
+    d.innerHTML='<span class="k">'+esc(k)+': </span><span class="v '+(cls||'')+'">'+esc(v)+'</span>';
+    out.appendChild(d);
+  }
+  function css(el,p){try{return getComputedStyle(el)[p]}catch(e){return '?'}}
+
+  sec('1) المستند');
+  var se=document.scrollingElement||document.documentElement;
+  row('scrollingElement', se?se.tagName:'null');
+  row('scrollHeight', se?se.scrollHeight:'-');
+  row('clientHeight', se?se.clientHeight:'-');
+  row('scrollY (الآن)', Math.round(window.scrollY||0));
+  row('body.scrollHeight', document.body.scrollHeight);
+  row('innerWidth x innerHeight', innerWidth+' x '+innerHeight);
+  row('visualViewport', window.visualViewport?(Math.round(visualViewport.width)+' x '+Math.round(visualViewport.height)):'لا يوجد');
+  row('display-mode standalone', (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)?'نعم':'لا');
+  row('userAgent', (navigator.userAgent||'').slice(0,110));
+
+  sec('2) خصائص CSS');
+  [['html',document.documentElement],['body',document.body],['#app',document.getElementById('app')],['.appbadges',document.querySelector('.appbadges')]].forEach(function(pair){
+    var el=pair[1];if(!el){row(pair[0],'غير موجود');return}
+    row(pair[0]+' overflow-y', css(el,'overflowY')+' / x: '+css(el,'overflowX'));
+    row(pair[0]+' position / height', css(el,'position')+' / '+css(el,'height'));
+    row(pair[0]+' touch-action', css(el,'touchAction'));
+  });
+
+  sec('3) ستايل مكتوب مباشرة على العناصر (inline)');
+  [['html',document.documentElement],['body',document.body],['#app',document.getElementById('app')]].forEach(function(pair){
+    var el=pair[1];if(!el){row(pair[0],'غير موجود');return}
+    var st=(el.getAttribute&&el.getAttribute('style'))||'';
+    row(pair[0], st?st.slice(0,160):'(فاضي)');
+  });
+  row('كلاسات html', document.documentElement.className||'(فاضي)');
+  row('كلاسات body', document.body.className||'(فاضي)');
+
+  sec('4) العنصر اللي فوق نص الشاشة');
+  var cx=Math.round(innerWidth/2), cy=Math.round(innerHeight/2);
+  var top=document.elementFromPoint(cx,cy);
+  if(top){
+    row('tag', top.tagName+(top.id?'#'+top.id:''));
+    row('position', css(top,'position'));
+    row('pointer-events', css(top,'pointerEvents'));
+    row('classes', (top.className||'').toString().slice(0,80));
+  }else row('elementFromPoint','لا شيء');
+
+  sec('5) اختبار سكرول حقيقي');
+  row('قبل', 'scrollY = '+Math.round(window.scrollY||0));
+  window.scrollTo(0,300);
+  setTimeout(function(){
+    var after=Math.round(window.scrollY||0);
+    row('بعد scrollTo(0,300)', 'scrollY = '+after, after>10?'ok':'bad');
+    row('النتيجة', after>10?'السكرول شغال':'السكرول مش بيتحرك', after>10?'ok':'bad');
+
+    /* listeners: devtools-only API, guarded */
+    var n='غير متاح على الموبايل';
+    try{
+      if(typeof getEventListeners==='function'){
+        var d=getEventListeners(document), w=getEventListeners(window);
+        var cnt=function(o){var t=0;Object.keys(o||{}).forEach(function(k){t+=(o[k]||[]).length});return t};
+        n='document: '+cnt(d)+' / window: '+cnt(w);
+      }
+    }catch(e){}
+    row('عدد listeners (إن أمكن)', n);
+
+    /* preventDefault probe: does a page-level touchmove cancel the gesture? */
+    var prevented='تعذّر';
+    try{
+      if(window.Touch&&window.TouchEvent){
+        var tgt=document.elementFromPoint(cx,cy)||document.body;
+        var mk=function(type,y){var t=new Touch({identifier:1,target:tgt,clientX:cx,clientY:y});return new TouchEvent(type,{bubbles:true,cancelable:true,touches:[t],targetTouches:[t],changedTouches:[t]})};
+        tgt.dispatchEvent(mk('touchstart',300));
+        var mv=mk('touchmove',340);
+        tgt.dispatchEvent(mv);
+        prevented=mv.defaultPrevented?'نعم (في مستمع بيمنع)':'لا';
+        tgt.dispatchEvent(mk('touchend',340));
+      }
+    }catch(e){prevented='خطأ: '+e.message}
+    row('touchmove ممنوع (preventDefault)', prevented, prevented==='لا'?'ok':'bad');
+
+    var badge=document.createElement('div');
+    badge.className='row';
+    badge.innerHTML='<span class="k">لو "السكرول مش بيتحرك" فوق: </span><span class="v">ابعت الصورة دي للمطور وخلاص</span>';
+    out.appendChild(badge);
+    window.scrollTo(0,0);
+  },320);
+})();
+</script>
+</body>
+</html>
