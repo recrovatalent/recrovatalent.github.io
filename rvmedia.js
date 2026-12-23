@@ -560,7 +560,7 @@ document.addEventListener('click',function(e){
     var btns=[].slice.call(document.querySelectorAll('.act[onclick^="like("]'));
     for(var i=0;i<btns.length;i++){
       var b=btns[i];
-      if(b.dataset.rvlike)continue;
+      if(b.querySelector('.rvlic'))continue;
       var oc=b.getAttribute('onclick')||'';
       var m=oc.match(/like\((\d+),/);
       if(!m)continue;
@@ -570,7 +570,6 @@ document.addEventListener('click',function(e){
       var n=cn?cn.textContent.trim():'';
       var lab=b.querySelector('span');
       var label=lab?lab.textContent.trim():'';
-      b.dataset.rvlike='1';
       b.innerHTML='<span class="rvlic">'+(on?UP_ON:UP_OFF)+'</span>'+(n?'<b class="rvcn">'+n+'</b>':'')+(label?'<span class="rvlb">'+label+'</span>':'');
       var num=b.querySelector('.rvcn');
       if(num){
