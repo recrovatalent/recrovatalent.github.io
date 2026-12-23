@@ -594,9 +594,14 @@ document.addEventListener('click',function(e){
   try{
     var check=function(){
       try{
-        if(document.documentElement.classList.contains('rvlock')&&!document.querySelector('.dmactive')){
+        if(!document.documentElement.classList.contains('rvlock'))return;
+        var d=document.querySelector('.dmactive');
+        var live=!!d&&d.offsetParent!==null&&getComputedStyle(d).display!=='none';
+        if(!live){
           document.documentElement.classList.remove('rvlock');
           document.body.style.position='';
+          document.documentElement.style.removeProperty('overflow');
+          document.body.style.removeProperty('overflow');
         }
       }catch(e){}
     };
