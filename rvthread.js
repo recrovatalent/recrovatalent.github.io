@@ -282,8 +282,6 @@ window.dmThreadSheet=function(peerId,name){
         var el=document.querySelector(sel[i]);
         if(el&&el.scrollTop>0){el.scrollTop=0}
       }
-      var d=document.scrollingElement||document.documentElement;
-      if(!document.querySelector('.dmactive')&&d&&d.scrollTop>0)d.scrollTop=0;
     }catch(e){}
   }
   top();
