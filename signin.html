@@ -122,7 +122,7 @@ a.alt{display:inline-block;margin-top:13px;color:#b69cff;text-decoration:none;fo
  if(b) b.onclick=function(){set(document.documentElement.lang==="ar"?"en":"ar"); showForm(document.documentElement.lang,formOpen)};
 
  var sb=null;
- try{ sb=supabase.createClient("https://wfznzvctfxddafsiycwv.supabase.co","sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD") }catch(e){}
+ try{ sb=supabase.createClient("https://wfznzvctfxddafsiycwv.supabase.co","sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD",{auth:{storageKey:"sb-rvapp-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) }catch(e){}
  var MSG={
   ar:{need:"اكتب بريدك وكلمة المرور.",bad:"البريد أو كلمة المرور غير صحيحة.",unconf:"لازم تأكد بريدك الأول من الرسالة اللي وصلك.",err:"تعذر تسجيل الدخول. حاول تاني.",ok:"تم تسجيل الدخول، جاري التحويل…"},
   en:{need:"Enter your email and password.",bad:"Wrong email or password.",unconf:"Confirm your email first from the message we sent you.",err:"Could not sign in. Please try again.",ok:"Signed in, redirecting…"}
