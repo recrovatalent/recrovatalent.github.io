@@ -448,3 +448,19 @@ document.addEventListener('click',function(e){
   open(im);
 },true);
 })();
+
+/* keep the page where it is: some taps make the feed jump back to the top */
+(function(){
+  if(window.__rvScrollKeep)return; window.__rvScrollKeep=1;
+  var keep=window.scrollY||0,lastInput=0,lastClick=0,clickH=0;
+  function mark(){lastInput=Date.now()}
+  ['wheel','touchmove','keydown'].forEach(function(t){window.addEventListener(t,mark,{passive:true,capture:true})});
+  window.addEventListener('click',function(){lastClick=Date.now();clickH=document.documentElement.scrollHeight},{capture:true,passive:true});
+  window.addEventListener('scroll',function(){
+    var y=window.scrollY,now=Date.now();
+    if(y>0){keep=y;return}
+    if(keep>150&&now-lastClick<900&&now-lastInput>600&&Math.abs(document.documentElement.scrollHeight-clickH)<4){
+      requestAnimationFrame(function(){try{window.scrollTo(0,keep)}catch(e){}});
+    }
+  },{passive:true});
+})();
