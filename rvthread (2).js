@@ -73,3 +73,95 @@ window.dmThreadSheet=function(peerId,name){
 })();
 
 /* v2 */
+
+/* keep the app-version row from flashing before the settings screen settles */
+(function(){
+  if(window.__rvVerNoFlash)return;window.__rvVerNoFlash=1;
+  function guard(el){
+    if(!el||el.dataset.rvVg)return;
+    el.dataset.rvVg='1';
+    try{el.style.visibility='hidden'}catch(e){}
+    setTimeout(function(){try{if(document.body.contains(el))el.style.visibility='visible'}catch(e){}},700);
+  }
+  function scan(root){
+    try{
+      if(root.matches&&root.matches('[onclick="rvVer()"]'))guard(root);
+      var list=root.querySelectorAll?root.querySelectorAll('[onclick="rvVer()"]'):[];
+      for(var i=0;i<list.length;i++)guard(list[i]);
+    }catch(e){}
+  }
+  try{
+    new MutationObserver(function(muts){
+      for(var i=0;i<muts.length;i++){
+        var a=muts[i].addedNodes||[];
+        for(var j=0;j<a.length;j++){if(a[j].nodeType===1)scan(a[j])}
+      }
+    }).observe(document.documentElement,{childList:true,subtree:true});
+  }catch(e){}
+})();
+
+/* page conversation: opening it as the owner also marks the user's messages as read for the page */
+(function(){
+  if(window.__rvPageRead)return;window.__rvPageRead=1;
+  var PAGE='a0000000-0000-4000-8000-00000000ec01',OWNER='95ab8503-f329-4731-ade5-73e034d6b6a0';
+  var KEY='sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD',lastRun=0;
+  function tok(){try{var k=Object.keys(localStorage).filter(function(x){return /auth-token/.test(x)})[0];var o=JSON.parse(localStorage.getItem(k));return o&&o.access_token}catch(e){return null}}
+  function uid(){var t=tok();if(!t)return null;try{return JSON.parse(atob(t.split('.')[1])).sub}catch(e){return null}}
+  async function mark(){
+    try{
+      if(Date.now()-lastRun<4000)return;
+      var cw=(typeof chatWith!=='undefined'?chatWith:window.chatWith);
+      if(String(cw||'')!==PAGE)return;
+      if(uid()!==OWNER)return;
+      var t=tok();if(!t)return;
+      lastRun=Date.now();
+      var u='https://wfznzvctfxddafsiycwv.supabase.co/rest/v1/messages?recipient_id=eq.'+PAGE+'&sender_id=eq.'+OWNER+'&read_at=is.null';
+      await fetch(u,{method:'PATCH',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({read_at:new Date().toISOString()})});
+    }catch(e){}
+  }
+  setInterval(mark,5000);
+  try{document.addEventListener('click',function(){setTimeout(mark,600)},true)}catch(e){}
+})();
+
+/* attachments: show the bubble instantly and let the poll pick the sent row up right away */
+(function(){
+  if(window.__rvAttachOpt)return;window.__rvAttachOpt=1;
+  var ar=function(){try{return lang==='ar'}catch(e){return false}};
+  function pending(){var fi=document.getElementById('dmfile');var f=(fi&&fi.files&&fi.files[0])||null;if(f)return f;try{if(typeof dmVoice!=='undefined'&&dmVoice)return dmVoice}catch(e){}return null}
+  function wrap(){
+    if(typeof window.send!=='function'||window.send.__rvWrapped)return false;
+    var orig=window.send;
+    var w=function(){
+      var file=pending(),log=document.querySelector('.dmlog');
+      if(!file||!log)return orig.apply(this,arguments);
+      var before=log.querySelectorAll('.dmentry').length,url=null,el=null;
+      try{url=URL.createObjectURL(file)}catch(e){}
+      if(url){
+        el=document.createElement('article');
+        el.className='dmentry own';el.setAttribute('data-rvopt','1');el.style.opacity='.65';
+        var inner=(file.type||'').indexOf('image/')===0
+          ?'<img class="dmimage" src="'+url+'" alt="">'
+          :'<audio controls preload="metadata" src="'+url+'" style="max-width:200px"></audio>';
+        el.innerHTML='<div class="dmbubble">'+inner+'<small class="dmtime">'+(ar()?'جارٍ الإرسال…':'Sending…')+'</small></div>';
+        log.appendChild(el);
+        try{log.scrollTop=log.scrollHeight}catch(e){}
+        try{window.__msigHold=0}catch(e){}
+        var t0=Date.now();
+        var iv=setInterval(function(){
+          var now=log.querySelectorAll('.dmentry').length;
+          var err=(document.getElementById('dmerr')||{}).textContent||'';
+          if(now>before+1){done()}
+          else if(err&&Date.now()-t0>1500){fail()}
+          else if(Date.now()-t0>20000){done()}
+        },250);
+        function done(){clearInterval(iv);try{el.remove()}catch(e){}try{URL.revokeObjectURL(url)}catch(e){}}
+        function fail(){clearInterval(iv);try{el.style.opacity='1';var t=el.querySelector('.dmtime');if(t)t.textContent=(ar()?'فشل الإرسال':'Send failed');el.setAttribute('data-rvfail','1')}catch(e){}}
+      }
+      var r=orig.apply(this,arguments);
+      return r;
+    };
+    w.__rvWrapped=1;window.send=w;
+    return true;
+  }
+  if(!wrap()){var n=0,iv2=setInterval(function(){if(wrap()||++n>40)clearInterval(iv2)},250)}
+})();
