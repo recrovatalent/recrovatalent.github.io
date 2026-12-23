@@ -586,3 +586,21 @@ document.addEventListener('click',function(e){
   }catch(e){}
   if(document.readyState!=='loading')sweep(); else document.addEventListener('DOMContentLoaded',sweep);
 })();
+
+/* safety: never leave the page scroll-locked outside an open chat */
+(function(){
+  try{
+    var check=function(){
+      try{
+        if(document.documentElement.classList.contains('rvlock')&&!document.querySelector('.dmactive')){
+          document.documentElement.classList.remove('rvlock');
+          document.body.style.position='';
+        }
+      }catch(e){}
+    };
+    check();
+    setInterval(check,1200);
+    document.addEventListener('click',function(){setTimeout(check,300)},true);
+    window.addEventListener('popstate',function(){setTimeout(check,300)});
+  }catch(e){}
+})();
