@@ -136,7 +136,7 @@ a.alt{display:inline-block;margin-top:13px;color:#b69cff;text-decoration:none;fo
  if(b) b.onclick=function(){set(document.documentElement.lang==="ar"?"en":"ar"); showForm(document.documentElement.lang,formOpen)};
 
  var sb=null;
- try{ sb=supabase.createClient("https://wfznzvctfxddafsiycwv.supabase.co","sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD") }catch(e){}
+ try{ sb=supabase.createClient("https://wfznzvctfxddafsiycwv.supabase.co","sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD",{auth:{storageKey:"sb-rvapp-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) }catch(e){}
  var MSG={
   ar:{need:"كمّل كل الحقول.",mail:"اكتب بريد إلكتروني صحيح.",short:"كلمة المرور لازم 8 أحرف على الأقل.",match:"كلمتا المرور مش متطابقتين.",taken:"البريد ده متسجل بالفعل. جرّب تسجيل الدخول.",err:"تعذر إنشاء الحساب. حاول تاني.",ok:"تم إنشاء حسابك ✅",sent:"بعتنا رسالة تأكيد على بريدك:",sent2:"افتح الرسالة واضغط الرابط لتفعيل حسابك، وبعدها سجّل الدخول.",go:"تسجيل الدخول",in:"جاري إنشاء الحساب…"},
   en:{need:"Fill in every field.",mail:"Enter a valid email address.",short:"Password must be at least 8 characters.",match:"The passwords do not match.",taken:"This email is already registered. Try signing in.",err:"Could not create the account. Please try again.",ok:"Your account is created ✅",sent:"We sent a confirmation message to:",sent2:"Open it and tap the link to activate your account, then sign in.",go:"Sign in",in:"Creating your account…"}
