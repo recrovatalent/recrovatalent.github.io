@@ -158,7 +158,7 @@ window.dmThreadSheet=function(peerId,name){
         function fail(){clearInterval(iv);try{el.style.opacity='1';var t=el.querySelector('.dmtime');if(t)t.textContent=(ar()?'فشل الإرسال':'Send failed');el.setAttribute('data-rvfail','1')}catch(e){}}
       }
       var r=orig.apply(this,arguments);
-      try{setTimeout(function(){try{var _fi=document.getElementById('dmfile');if(_fi)_fi.value='';var _lb=document.getElementById('dmfilelabel');if(_lb)_lb.textContent=''}catch(e){}window.__msigHold=0;try{window.msgsPollRefresh&&window.msgsPollRefresh(true)}catch(e){}},900)}catch(e){}
+      try{try{Promise.resolve(r).then(function(){},function(){}).finally(function(){try{var _fi=document.getElementById('dmfile');if(_fi)_fi.value='';var _lb=document.getElementById('dmfilelabel');if(_lb)_lb.textContent=''}catch(e){}window.__msigHold=0;setTimeout(function(){try{window.msgsPollRefresh&&window.msgsPollRefresh(true)}catch(e){}},150)})}catch(e){}}catch(e){}
       return r;
     };
     w.__rvWrapped=1;window.send=w;

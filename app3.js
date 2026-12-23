@@ -417,7 +417,7 @@ function fixMenu(){
  var lo=m.querySelector('.logoutitem'),adm=m.querySelector('#rvadmmenu');
  if(adm&&lo&&adm.nextSibling!==lo)lo.parentNode.insertBefore(adm,lo);
 }
-setInterval(fixMenu,400);
+setInterval(function(){if(document.hidden)return;fixMenu()},2000);
 })();
 
 /* v211: keep-alive tabs - switching tabs restores the cached DOM + exact scroll instantly (no refetch, no re-render); tapping the active tab scrolls to top and refreshes; pull-to-refresh and the new-posts pill are the other refresh paths */
@@ -747,7 +747,7 @@ function mount(){
   check(box);
  }catch(e){}
 }
-setInterval(mount,1000);
+setInterval(function(){if(document.hidden)return;mount()},3000);
 })();
 
 /* v226: suspended accounts: full-screen block message + sign out; Admin restore button label/style */
@@ -862,7 +862,7 @@ document.head.appendChild(st);
 ;(function(){
 var st=document.createElement('style');st.id='rvnoadminrow';st.textContent='.settingslist button[onclick="settings(11)"]{display:none!important}';document.head.appendChild(st);
 function hide(){try{document.querySelectorAll('.settingslist button').forEach(function(b){var t=(b.textContent||'').replace('›','').trim();if(t==='Admin'||t==='الإدارة'||t==='Admin inbox'||t==='صندوق الإدارة')b.style.display='none'})}catch(e){}}
-setInterval(hide,700);
+setInterval(function(){if(document.hidden)return;hide()},2000);
 })();
 
 
@@ -890,7 +890,7 @@ function add(){
   b.onclick=function(){window.rvBlockedList()};l.appendChild(b);
  }catch(e){}
 }
-setInterval(add,800);
+setInterval(function(){if(document.hidden)return;add()},3000);
 })();
 
 /* v237: apply the Admin-row removal and the Blocked accounts row to the real Settings home (.rvsetlist) */
@@ -908,7 +908,7 @@ function add(){
   if(adm)l.insertBefore(b,adm);else l.appendChild(b);
  }catch(e){}
 }
-setInterval(add,600);
+setInterval(function(){if(document.hidden)return;add()},3000);
 })();
 
 /* v238: "..." menus = small anchored dropdown, rows stacked vertically with icons (all menus use rvPop). Own post: Edit post / Delete post rows directly (no centered modal). */
@@ -1859,7 +1859,7 @@ function flyAv(){var l=log();if(!l)return;var tmps=l.querySelectorAll('[data-mid
  av.style.transition='none';av.style.transform='translate('+dx+'px,'+dy+'px)';
  requestAnimationFrame(function(){requestAnimationFrame(function(){av.style.transition='transform .16s ease-out';av.style.transform='';setTimeout(function(){av.style.transition='';av.style.transform=''},220)})})}
 function wrap(){var o=window.send;if(typeof o!=='function'||o.__rva)return;var w=function(){mark();var r=o.apply(this,arguments);try{flyAv()}catch(e){}return r};w.__rva=1;window.send=w}
-wrap();setInterval(wrap,1500);
+wrap();setInterval(function(){if(document.hidden)return;wrap()},5000);
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&e.target&&e.target.id==='mi')mark()},true);
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#msend,.dmsend,button[onclick^="send("]');if(b)mark()},true);
 function anim(el){if(!el||el.__rva||!el.classList||!el.classList.contains('dmentry')||!el.classList.contains('own'))return;
@@ -1913,7 +1913,7 @@ var MAP={feed:['posts','.card'],jobs:['jl','.card'],network:['pl','.netrow']};
 function sv(){try{var p=typeof page!=='undefined'?page:null;
  if(p==='user'){var a=document.getElementById('app'),t=a?(a.textContent||'').trim():'';if(a&&t&&t!=='...'&&a.querySelector('.card')&&typeof viewId!=='undefined'&&viewId)sessionStorage.setItem('rvst_user_'+viewId,a.innerHTML);return}
  var m=p&&MAP[p];if(!m)return;var c=document.getElementById(m[0]);if(c&&c.querySelector(m[1]))sessionStorage.setItem('rvst_'+p,c.innerHTML)}catch(e){}}
-setInterval(sv,1200);
+setInterval(function(){if(document.hidden)return;sv()},5000);
 var _ou=window.user;
 if(typeof _ou==='function'&&!_ou.rvst){var _wu=function(){var r=_ou.apply(this,arguments);try{var h=typeof viewId!=='undefined'&&viewId?sessionStorage.getItem('rvst_user_'+viewId):null,a=document.getElementById('app');if(h&&a&&(a.textContent||'').trim()==='...')a.innerHTML=h}catch(e){}return r};_wu.rvst=1;window.user=_wu}
 Object.keys(MAP).forEach(function(fn){
@@ -2021,7 +2021,7 @@ setInterval(function(){
   if(document.querySelector('dialog'))return;
   window.msgsPollRefresh();
  }catch(e){}
-},4000);
+},6000);
 var attachedCh=null;
 setInterval(function(){
  try{
@@ -2029,9 +2029,9 @@ setInterval(function(){
   if(ch&&ch!==attachedCh){attachedCh=ch;try{ch.on('broadcast',{event:'newmsg'},function(m){try{if(!m||!m.payload||!me||m.payload.from===me.id)return;window.msgsPollRefresh()}catch(e){}})}catch(e){}}
   if(!ch)attachedCh=null;
  }catch(e){}
-},1200);
+},5000);
 function wrapSend(){var o=window.send;if(typeof o!=='function'||o.__rv331)return;var w=async function(){var r=await o.apply(this,arguments);try{var ch=window.rvTypingTest&&window.rvTypingTest();if(ch)ch.send({type:'broadcast',event:'newmsg',payload:{from:me.id}})}catch(e){}return r};w.__rv331=1;window.send=w}
-wrapSend();setInterval(wrapSend,1500);
+wrapSend();setInterval(function(){if(document.hidden)return;wrapSend()},5000);
 })();
 
 /* v334: Web Push (VAPID) - subscribe + enable-notifications card; zero-cost web push via send-push edge function */
@@ -2109,7 +2109,7 @@ try{
    if(cmp(j.version,av)>0)banner(box,j.version);
   }).catch(function(){});
  }
- setInterval(poll,3000);
+ setInterval(function(){if(document.hidden)return;poll()},60000);
  setTimeout(poll,1200);
  setInterval(poll,300000);
 }catch(e){}
