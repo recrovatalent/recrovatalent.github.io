@@ -123,11 +123,56 @@ window.dmThreadSheet=function(peerId,name){
   try{document.addEventListener('click',function(){setTimeout(mark,600)},true)}catch(e){}
 })();
 
-/* attachments: show the bubble instantly and let the poll pick the sent row up right away */
+/* attachments: optimistic bubble, then the real row appended straight from the database */
 (function(){
   if(window.__rvAttachOpt)return;window.__rvAttachOpt=1;
+  var KEY='sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD',BASE='https://wfznzvctfxddafsiycwv.supabase.co';
   var ar=function(){try{return lang==='ar'}catch(e){return false}};
+  function tok(){try{var k=Object.keys(localStorage).filter(function(x){return /auth-token/.test(x)})[0];var o=JSON.parse(localStorage.getItem(k));return o&&o.access_token}catch(e){return null}}
+  function uid(){var t=tok();if(!t)return null;try{return JSON.parse(atob(t.split('.')[1])).sub}catch(e){return null}}
   function pending(){var fi=document.getElementById('dmfile');var f=(fi&&fi.files&&fi.files[0])||null;if(f)return f;try{if(typeof dmVoice!=='undefined'&&dmVoice)return dmVoice}catch(e){}return null}
+  function hdr(t){return {apikey:KEY,Authorization:'Bearer '+t}}
+  async function lastMsg(me,peer){
+    var f='or=(and(sender_id.eq.'+me+',recipient_id.eq.'+peer+'),and(sender_id.eq.'+peer+',recipient_id.eq.'+me+'))';
+    var r=await fetch(BASE+'/rest/v1/messages?select=*&'+f+'&order=id.desc&limit=1',{headers:hdr(tok())});
+    if(!r.ok)return null;var j=await r.json();return j&&j[0]?j[0]:null;
+  }
+  async function signed(path){
+    try{
+      var r=await fetch(BASE+'/storage/v1/object/sign/recrova-messages/'+path,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},hdr(tok())),body:JSON.stringify({expiresIn:3600})});
+      var j=await r.json();return j&&j.signedURL?(BASE+'/storage/v1/object/sign/recrova-messages/'+path+'?token='+String(j.signedURL).split('token=')[1]):null;
+    }catch(e){return null}
+  }
+  function timeText(iso){try{return new Date(iso).toLocaleTimeString(ar()?'ar-EG':undefined,{hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
+  async function appendReal(me,peer,el){
+    for(var i=0;i<4;i++){
+      var m=await lastMsg(me,peer);
+      if(m&&String(m.sender_id)===String(me)){
+        var art=document.createElement('article');
+        art.className='dmentry own';art.setAttribute('data-mid',String(m.id));
+        var inner='';
+        if(m.attachment_path){
+          var u=await signed(m.attachment_path);
+          var t=(m.attachment_type||'');
+          if(u&&t.indexOf('image/')===0)inner='<img class="dmimage" src="'+u+'" alt="">';
+          else if(u&&t.indexOf('audio/')===0)inner='<audio controls preload="metadata" src="'+u+'" style="max-width:220px"></audio>';
+          else if(u)inner='<a href="'+u+'" target="_blank" rel="noopener">'+((m.attachment_name||'file'))+'</a>';
+        }
+        if(m.body)inner='<div>'+String(m.body).replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})+'</div>'+inner;
+        art.innerHTML='<div class="dmbubble">'+inner+'<small class="dmtime">'+timeText(m.created_at)+'</small></div>';
+        var log=document.querySelector('.dmlog');
+        if(log){
+          log.appendChild(art);
+          try{log.scrollTop=log.scrollHeight}catch(e){}
+          try{if(el&&el.parentNode)el.parentNode.removeChild(el)}catch(e){}
+          try{window.__msgCache=null}catch(e){}
+          return true;
+        }
+      }
+      await new Promise(function(r){setTimeout(r,400)});
+    }
+    return false;
+  }
   function wrap(){
     if(typeof window.send!=='function'||window.send.__rvWrapped)return false;
     var orig=window.send;
@@ -138,74 +183,30 @@ window.dmThreadSheet=function(peerId,name){
       try{url=URL.createObjectURL(file)}catch(e){}
       if(url){
         el=document.createElement('article');
-        el.className='dmentry own';el.setAttribute('data-rvopt','1');el.style.opacity='.65';
-        var inner=(file.type||'').indexOf('image/')===0
-          ?'<img class="dmimage" src="'+url+'" alt="">'
-          :'<audio controls preload="metadata" src="'+url+'" style="max-width:200px"></audio>';
+        el.className='dmentry own';el.setAttribute('data-rvopt','1');el.style.opacity='.7';
+        var isImg=(file.type||'').indexOf('image/')===0;
+        var inner=isImg?'<img class="dmimage" src="'+url+'" alt="" style="width:220px;height:220px;object-fit:cover">':'<audio controls preload="metadata" src="'+url+'" style="max-width:220px"></audio>';
         el.innerHTML='<div class="dmbubble">'+inner+'<small class="dmtime">'+(ar()?'جارٍ الإرسال…':'Sending…')+'</small></div>';
         log.appendChild(el);
         try{log.scrollTop=log.scrollHeight}catch(e){}
         try{window.__msigHold=0}catch(e){}
-        var t0=Date.now();
-        var iv=setInterval(function(){
-          var now=log.querySelectorAll('.dmentry').length;
-          var err=(document.getElementById('dmerr')||{}).textContent||'';
-          if(now>before+1){done()}
-          else if(err&&Date.now()-t0>1500){fail()}
-          else if(Date.now()-t0>20000){done()}
-        },250);
-        function done(){clearInterval(iv);try{el.remove()}catch(e){}try{URL.revokeObjectURL(url)}catch(e){}}
-        function fail(){clearInterval(iv);try{el.style.opacity='1';var t=el.querySelector('.dmtime');if(t)t.textContent=(ar()?'فشل الإرسال':'Send failed');el.setAttribute('data-rvfail','1')}catch(e){}}
       }
       var r=orig.apply(this,arguments);
-      try{try{Promise.resolve(r).then(function(){},function(){}).finally(function(){try{var _fi=document.getElementById('dmfile');if(_fi)_fi.value='';var _lb=document.getElementById('dmfilelabel');if(_lb)_lb.textContent=''}catch(e){}window.__msigHold=0;setTimeout(function(){try{window.msgsPollRefresh&&window.msgsPollRefresh(true)}catch(e){}},150)})}catch(e){}}catch(e){}
+      try{Promise.resolve(r).then(function(){},function(){}).finally(function(){
+        try{var _fi=document.getElementById('dmfile');if(_fi)_fi.value='';var _lb=document.getElementById('dmfilelabel');if(_lb)_lb.textContent=''}catch(e){}
+        window.__msigHold=0;
+        var me=uid(),peer=(typeof chatWith!=='undefined'?chatWith:window.chatWith);
+        if(me&&peer){
+          appendReal(me,peer,el).then(function(ok){
+            if(!ok){try{if(el){el.style.opacity='1';var t=el.querySelector('.dmtime');if(t)t.textContent=(ar()?'لم تُرسل بعد':'Not sent yet')}}catch(e){}}
+          });
+        }
+        try{window.msgsPollRefresh&&window.msgsPollRefresh(true)}catch(e){}
+      })}catch(e){}
       return r;
     };
     w.__rvWrapped=1;window.send=w;
     return true;
   }
   if(!wrap()){var n=0,iv2=setInterval(function(){if(wrap()||++n>40)clearInterval(iv2)},250)}
-})();
-
-/* keep the chat list steady: throttle the poll, skip hidden tabs, preserve scroll across refreshes */
-(function(){
-  if(window.__rvPollGuard)return;window.__rvPollGuard=1;
-  var orig=window.msgsPollRefresh,lastRun=0;
-  if(typeof orig!=='function')return;
-  window.msgsPollRefresh=async function(force){
-    try{
-      if(document.hidden&&!force)return;
-      if(!force&&!(window.__dmPin&&Date.now()-window.__dmPin<4000)&&Date.now()-lastRun<6000)return;
-      lastRun=Date.now();
-      var log=document.querySelector('.dmlog');
-      var st=log?log.scrollTop:0;
-      var atBottom=log?(log.scrollHeight-log.scrollTop-log.clientHeight)<60:false;
-      var r=await orig.apply(this,arguments);
-      var log2=document.querySelector('.dmlog');
-      if(log2){
-        if(atBottom)log2.scrollTop=log2.scrollHeight;
-        else if(st)log2.scrollTop=st;
-      }
-      return r;
-    }catch(e){}
-  };
-})();
-
-/* deep links: keep the app's chatWith in sync with ?chat= so the poll refreshes the open thread */
-(function(){
-  if(window.__rvChatSync)return;window.__rvChatSync=1;
-  function sync(){
-    try{
-      var m=location.search.match(/[?&]chat=([^&]+)/);
-      if(!m)return;
-      var id=decodeURIComponent(m[1]);
-      if(!id)return;
-      if(typeof window.chatWith==='undefined'||!window.chatWith){window.chatWith=id}
-      if(!window.__rvChatTried){window.__rvChatTried=1;try{window.msgsPollRefresh&&window.msgsPollRefresh(true)}catch(e){}}
-    }catch(e){}
-  }
-  sync();
-  setTimeout(sync,800);
-  setTimeout(sync,2000);
-  try{window.addEventListener('popstate',sync)}catch(e){}
 })();
