@@ -158,6 +158,7 @@ window.dmThreadSheet=function(peerId,name){
         function fail(){clearInterval(iv);try{el.style.opacity='1';var t=el.querySelector('.dmtime');if(t)t.textContent=(ar()?'فشل الإرسال':'Send failed');el.setAttribute('data-rvfail','1')}catch(e){}}
       }
       var r=orig.apply(this,arguments);
+      try{setTimeout(function(){window.__msigHold=0},1200)}catch(e){}
       return r;
     };
     w.__rvWrapped=1;window.send=w;
