@@ -512,3 +512,29 @@ document.addEventListener('click',function(e){
     (document.head||document.documentElement).appendChild(s);
   }catch(e){}
 })();
+
+/* feed: paint the last known feed instantly, then swap in fresh data in place */
+(function(){
+  try{
+    var KEY='rvFeed',t=null,obs=null;
+    function save(){
+      try{
+        var el=document.getElementById('posts');
+        if(!el)return;
+        var h=el.innerHTML;
+        if(!h||h.length<200||/^Loading/.test(h)||h.length>400000)return;
+        localStorage.setItem(KEY,h);
+      }catch(e){}
+    }
+    function attach(){
+      var el=document.getElementById('posts');
+      if(!el||el===window.__rvPostsEl)return;
+      window.__rvPostsEl=el;
+      if(obs)obs.disconnect();
+      obs=new MutationObserver(function(){ if(t)clearTimeout(t); t=setTimeout(save,1200); });
+      obs.observe(el,{childList:true});
+    }
+    new MutationObserver(attach).observe(document.documentElement,{childList:true,subtree:true});
+    if(document.readyState!=='loading')attach(); else document.addEventListener('DOMContentLoaded',attach);
+  }catch(e){}
+})();
