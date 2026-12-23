@@ -162,8 +162,8 @@ function sweep(root){
   root=root||document;
   if(!root.querySelectorAll)return;
   qa('.dmlog audio[controls],.dmlog .voicebubble audio',root).forEach(fixAudio);
-  qa('.dmlog a[href] img',root).forEach(function(im){var a=im.closest('a[href]'); if(a)fixImageLink(a)});
-  qa('.dmlog a[href]',root).forEach(function(a){ if(!a.dataset.rvP)fixFileLink(a) });
+  qa('.dmlog .dmbubble a[href] img',root).forEach(function(im){var a=im.closest('a[href]'); if(a)fixImageLink(a)});
+  qa('.dmlog .dmbubble a[href]',root).forEach(function(a){ if(!a.dataset.rvP)fixFileLink(a) });
 }
 
 /* ---------- voice recorder: hold to record, release to lock ---------- */
