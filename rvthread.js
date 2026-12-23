@@ -140,7 +140,7 @@ window.dmThreadSheet=function(peerId,name){
         el=document.createElement('article');
         el.className='dmentry own';el.setAttribute('data-rvopt','1');el.style.opacity='.65';
         var inner=(file.type||'').indexOf('image/')===0
-          ?'<img class="dmimage" src="'+url+'" alt="" style="max-height:160px;width:auto">'
+          ?'<img class="dmimage" src="'+url+'" alt="">'
           :'<audio controls preload="metadata" src="'+url+'" style="max-width:200px"></audio>';
         el.innerHTML='<div class="dmbubble">'+inner+'<small class="dmtime">'+(ar()?'جارٍ الإرسال…':'Sending…')+'</small></div>';
         log.appendChild(el);
@@ -189,4 +189,23 @@ window.dmThreadSheet=function(peerId,name){
       return r;
     }catch(e){}
   };
+})();
+
+/* deep links: keep the app's chatWith in sync with ?chat= so the poll refreshes the open thread */
+(function(){
+  if(window.__rvChatSync)return;window.__rvChatSync=1;
+  function sync(){
+    try{
+      var m=location.search.match(/[?&]chat=([^&]+)/);
+      if(!m)return;
+      var id=decodeURIComponent(m[1]);
+      if(!id)return;
+      if(typeof window.chatWith==='undefined'||!window.chatWith){window.chatWith=id}
+      if(!window.__rvChatTried){window.__rvChatTried=1;try{window.msgsPollRefresh&&window.msgsPollRefresh(true)}catch(e){}}
+    }catch(e){}
+  }
+  sync();
+  setTimeout(sync,800);
+  setTimeout(sync,2000);
+  try{window.addEventListener('popstate',sync)}catch(e){}
 })();
