@@ -140,7 +140,7 @@ window.dmThreadSheet=function(peerId,name){
         el=document.createElement('article');
         el.className='dmentry own';el.setAttribute('data-rvopt','1');el.style.opacity='.65';
         var inner=(file.type||'').indexOf('image/')===0
-          ?'<img class="dmimage" src="'+url+'" alt="">'
+          ?'<img class="dmimage" src="'+url+'" alt="" style="max-height:160px;width:auto">'
           :'<audio controls preload="metadata" src="'+url+'" style="max-width:200px"></audio>';
         el.innerHTML='<div class="dmbubble">'+inner+'<small class="dmtime">'+(ar()?'جارٍ الإرسال…':'Sending…')+'</small></div>';
         log.appendChild(el);
@@ -175,7 +175,7 @@ window.dmThreadSheet=function(peerId,name){
   window.msgsPollRefresh=async function(force){
     try{
       if(document.hidden&&!force)return;
-      if(!force&&Date.now()-lastRun<6000)return;
+      if(!force&&!(window.__dmPin&&Date.now()-window.__dmPin<4000)&&Date.now()-lastRun<6000)return;
       lastRun=Date.now();
       var log=document.querySelector('.dmlog');
       var st=log?log.scrollTop:0;
