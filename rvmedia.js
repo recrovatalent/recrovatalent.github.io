@@ -596,7 +596,7 @@ document.addEventListener('click',function(e){
       try{
         if(!document.documentElement.classList.contains('rvlock'))return;
         var d=document.querySelector('.dmactive');
-        var live=!!d&&d.offsetParent!==null&&getComputedStyle(d).display!=='none';
+        var live=!!d&&getComputedStyle(d).display!=='none'&&getComputedStyle(d).visibility!=='hidden'&&d.getBoundingClientRect().height>40;
         if(!live){
           document.documentElement.classList.remove('rvlock');
           document.body.style.position='';
