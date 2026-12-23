@@ -861,22 +861,25 @@ function placeholder(){var p=pill();if(!p)return;var ta=p.querySelector('#mi');i
 var t=0;function q(){clearTimeout(t);t=setTimeout(placeholder,150)}
 try{new MutationObserver(q).observe(document.body,{childList:true,subtree:true})}catch(e){}
 setInterval(placeholder,900);q();
-/* long-press lock: hold the mic to record, let go to send; a quick tap keeps the old tap-to-record bar */
+/* long-press lock: hold the mic to record (let go to send); while a recording is running, any press on the mic stops it and sends it (manual stop) */
 (function(){
- var HOLD=260,holdT=null,holding=false,guardClick=false;
+ var HOLD=280,holdT=null,holding=false,guardClick=false,wantStop=false;
+ function isRec(){return !!(M.rec&&M.rec.state==='recording')}
+ function stopRec(){wantStop=false;try{if(M.rec&&M.rec.state==='recording')M.rec.stop()}catch(e){}}
+ function unguard(){setTimeout(function(){guardClick=false},450)}
  document.addEventListener('pointerdown',function(e){
   var b=e.target&&e.target.closest?e.target.closest('#dmrecord'):null;if(!b)return;
-  if(M.rec&&M.rec.state==='recording')return;
-  holding=false;clearTimeout(holdT);
+  if(isRec()){e.preventDefault();e.stopPropagation();guardClick=true;stopRec();unguard();return}
+  holding=false;clearTimeout(holdT);wantStop=false;
   holdT=setTimeout(function(){
-   holding=true;guardClick=true;
-   try{window.recordVoice()}catch(err){}
+   holdT=null;holding=true;guardClick=true;
+   try{var p=window.recordVoice();if(p&&p.then)p.then(function(){if(wantStop)stopRec()},function(){})}catch(err){}
    try{if(navigator.vibrate)navigator.vibrate(12)}catch(x){}
   },HOLD);
  },true);
  function endHold(){
   if(holdT){clearTimeout(holdT);holdT=null}
-  if(holding){holding=false;try{if(M.rec&&M.rec.state==='recording')M.rec.stop()}catch(err){}setTimeout(function(){guardClick=false},500)}
+  if(holding){holding=false;if(isRec()){stopRec()}else{wantStop=true}unguard()}
  }
  document.addEventListener('pointerup',endHold,true);
  document.addEventListener('pointercancel',endHold,true);
