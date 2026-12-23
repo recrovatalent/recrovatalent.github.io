@@ -291,3 +291,11 @@ window.dmThreadSheet=function(peerId,name){
   document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(top,250)});
   document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.dmthread'))return;setTimeout(top,200)},true);
 })();
+
+/* no gap under the last message: zero the trailing margin of the final row */
+(function(){try{
+  if(document.getElementById('rvlogpad'))return;
+  var s=document.createElement('style');s.id='rvlogpad';
+  s.textContent='.dmlog>:last-child{margin-bottom:0!important}.dmlog{padding-bottom:0!important}';
+  (document.head||document.documentElement).appendChild(s);
+}catch(e){}})();
