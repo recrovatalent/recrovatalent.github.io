@@ -166,7 +166,7 @@ window.dmThreadSheet=function(peerId,name){
           try{log.scrollTop=log.scrollHeight;window.__dmPin=Date.now()}catch(e){}
           try{if(window.scrollTo&&document.querySelector('.dmlog')&&document.documentElement.scrollHeight>innerHeight){}}catch(e){}
           try{if(el&&el.parentNode)el.parentNode.removeChild(el)}catch(e){}
-          try{[0,60,180,400,900,1600].forEach(function(t){setTimeout(function(){try{log.scrollTop=log.scrollHeight;window.__dmPin=Date.now();window.scrollTo(0,document.documentElement.scrollHeight)}catch(e){}},t)})}catch(e){}
+          try{[0,60,180,400,900,1600].forEach(function(t){setTimeout(function(){try{log.scrollTop=log.scrollHeight;window.__dmPin=Date.now()}catch(e){}},t)})}catch(e){}
           try{window.__msgCache=null}catch(e){}
           return true;
         }
@@ -269,4 +269,25 @@ window.dmThreadSheet=function(peerId,name){
       try{var dt=new DataTransfer();dt.items.add(out);t.files=dt.files;t.dispatchEvent(new Event('change',{bubbles:true}))}catch(x){}
     });
   },true);
+})();
+
+/* messages list should open at the top, not at the newest conversation */
+(function(){
+  if(window.__rvListTop)return;window.__rvListTop=1;
+  function top(){
+    try{
+      if(/[?&]chat=/.test(location.search))return;
+      var sel=['.dmthreads','.card.msgs .dmthreads','.l'];
+      for(var i=0;i<sel.length;i++){
+        var el=document.querySelector(sel[i]);
+        if(el&&el.scrollTop>0){el.scrollTop=0}
+      }
+      var d=document.scrollingElement||document.documentElement;
+      if(!document.querySelector('.dmactive')&&d&&d.scrollTop>0)d.scrollTop=0;
+    }catch(e){}
+  }
+  top();
+  setTimeout(top,300);setTimeout(top,900);setTimeout(top,1800);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(top,250)});
+  document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.dmthread'))return;setTimeout(top,200)},true);
 })();
