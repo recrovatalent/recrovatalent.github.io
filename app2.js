@@ -659,8 +659,7 @@ async function refresh(){
   else if(!typed()&&typeof render==='function'){await render()}
  }catch(e){}
  var w=Math.max(0,700-(Date.now()-t0));setTimeout(function(){reset();busy=false},w)}
-document.addEventListener('touchstart',function(e){on=false;dy=0;if(e.touches.length!==1||!ok())return;y0=e.touches[0].clientY;on=true},{passive:true});
-document.addEventListener('touchmove',function(e){if(!on)return;dy=e.touches[0].clientY-y0;if(dy<=0||(window.scrollY||0)>0){if(dy<=0){on=false;reset()}return}if(e.cancelable)e.preventDefault();pos(dy)},{passive:false});
+/* pull-to-refresh listeners removed: a document-level passive:false touchmove cancelled the browser scroll gesture on mobile. window.rvPull still refreshes. */
 function end(){if(!on)return;on=false;if(dy>=TH)refresh();else reset();dy=0}
 document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',function(){on=false;reset()},{passive:true});
 window.rvPull=refresh;
