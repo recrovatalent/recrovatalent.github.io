@@ -2221,6 +2221,9 @@ html[data-theme="dark"] .rvarrows .rvthumb{background:#8f74ff}
   hosts.push(el);
   function place(){
    try{
+    var mm=document.querySelector('#moremenu');
+    if(mm&&!mm.hidden&&getComputedStyle(mm).display!=='none'){box.style.display='none';return}
+    if(document.querySelector('dialog[open]')){box.style.display='none';return}
     var r=el.getBoundingClientRect();
     if(r.height<60||r.bottom<20||r.top>innerHeight-20){box.style.display='none';return}
     box.style.display='flex';
