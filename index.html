@@ -2166,4 +2166,44 @@ html body .bar.bar.bar.bar #morebtn{position:relative!important;inset-inline-end
  setTimeout(ensure,1500);setTimeout(ensure,4000);setTimeout(ensure,9000);
  setInterval(function(){if(!done)ensure()},15000);
 })();</script>
+<style id="rv547css">
+.rvarrows{position:absolute;inset-inline-end:2px;top:2px;bottom:2px;width:18px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;z-index:9}
+.rvarrows button{pointer-events:auto;width:18px;height:18px;border:0;border-radius:6px;background:#5b2de8;color:#fff;font-size:9px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 1px 4px #0007;opacity:.9}
+.rvarrows button:hover{background:#7a52ff;opacity:1}
+html[data-theme="dark"] .rvarrows button{background:#7c5cff}
+</style>
+<script id="rv547js">(function(){
+ function bind(btn,el,dir){
+  if(btn.dataset.rvb==='1')return;btn.dataset.rvb='1';
+  var timer=null;
+  function go(){try{var step=Math.max(80,Math.round(el.clientHeight*0.8));el.scrollBy({top:dir*step,behavior:'smooth'})}catch(e){}}
+  btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();go()});
+  btn.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();go();timer=setInterval(go,150)});
+  ['pointerup','pointerleave','pointercancel','blur'].forEach(function(ev){btn.addEventListener(ev,function(){if(timer)clearInterval(timer);timer=null})});
+ }
+ function wrap(el){
+  if(!el||el.dataset.rvarrows==='1')return;
+  try{
+   var cs=getComputedStyle(el);
+   if(cs.overflowY!=='auto'&&cs.overflowY!=='scroll')return;
+   if(el.scrollHeight<=el.clientHeight+12)return;
+   if(el.classList&&el.classList.contains('rvarrows'))return;
+   el.dataset.rvarrows='1';
+   if(cs.position==='static')el.style.position='relative';
+   var box=document.createElement('div');box.className='rvarrows';
+   box.innerHTML='<button type="button" aria-label="Scroll up">\u25B2</button><button type="button" aria-label="Scroll down">\u25BC</button>';
+   el.appendChild(box);
+   bind(box.children[0],el,-1);bind(box.children[1],el,1);
+  }catch(e){}
+ }
+ var sel='.dmlog,.dmthreads,.rvusersv,#dbody,#rvacctlist,.dmroom,#posts,.rvscroll,.rvliklist';
+ function pass(){
+  try{
+   var list=document.querySelectorAll(sel);
+   for(var i=0;i<list.length;i++)wrap(list[i]);
+  }catch(e){}
+ }
+ pass();[400,1200,2600,5000].forEach(function(t){setTimeout(pass,t)});
+ setInterval(pass,2000);
+})();</script>
 </body></html>
