@@ -2159,7 +2159,7 @@ html body .bar.bar.bar.bar #morebtn{position:relative!important;inset-inline-end
   try{
    var r=await sb.from('msg_requests').select('other_id,status').eq('user_id',me.id).eq('other_id',BRAND).limit(1);
    if(r&&r.data&&r.data.length&&r.data[0].status==='accepted'){done=true;return}
-   var u=await sb.from('msg_requests').upsert({user_id:me.id,other_id:BRAND,status:'accepted',updated_at:new Date().toISOString()});
+   var u=await sb.from('msg_requests').insert({user_id:me.id,other_id:BRAND,status:'accepted',updated_at:new Date().toISOString()});
    if(!u||!u.error){done=true;try{if(window.RQ)RQ.d=null}catch(e){};try{if(typeof rqLoad==='function')rqLoad(function(){})}catch(e){}}
   }catch(e){}
  }
@@ -2319,4 +2319,44 @@ html[data-theme="dark"] .rvarrows .rvthumb{background:#8f74ff}
  }
  if(!install()){var n=0,iv=setInterval(function(){if(install()||++n>20)clearInterval(iv)},400)}
 })();</script>
+<style id="rv561css">
+.msgs.dmlist{min-height:calc(100dvh - 210px)}
+</style>
+<script id="rv561js">(function(){
+ var sentSet=null,loading=false;
+ async function loadSent(){
+  if(sentSet||loading)return;
+  loading=true;
+  try{
+   var r=await sb.from('messages').select('recipient_id').eq('sender_id',me.id).limit(2000);
+   var set={};(r&&r.data||[]).forEach(function(x){set[x.recipient_id]=1});
+   sentSet=set;
+  }catch(e){sentSet={}}
+  loading=false;
+ }
+ function pass(){
+  try{
+   if(typeof me==='undefined'||!me)return;
+   loadSent();
+   var rows=document.querySelectorAll('.dmlist .dmthread');
+   for(var i=0;i<rows.length;i++){
+    var r=rows[i];
+    var m=(r.getAttribute('onclick')||'').match(/chatWith='([^']+)'/);
+    if(!m)continue;
+    var id=m[1];
+    if(sentSet&&sentSet[id]&&r.classList.contains('rvreq'))r.classList.remove('rvreq');
+   }
+  }catch(e){}
+ }
+ pass();setTimeout(pass,800);setTimeout(pass,2000);setTimeout(pass,4000);
+ setInterval(pass,1500);
+})();</script>
+<style id="rv562css">
+body.rvmsgs .msgs.dm{display:grid!important;height:calc(100dvh - 150px)!important;min-height:420px!important;max-height:none!important;padding-bottom:6px!important;box-sizing:border-box!important}
+body.rvmsgs .dmroom{display:flex!important;flex-direction:column!important;min-height:0!important;height:100%!important;max-height:none!important;overflow:hidden!important}
+body.rvmsgs .dmthreads{min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important}
+body.rvmsgs .dmthreads{flex:1 1 auto!important}
+body.rvchatopen .dmlog{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important}
+body.rvmsgs .dmlist{min-height:0!important}
+</style>
 </body></html>
