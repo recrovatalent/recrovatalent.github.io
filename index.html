@@ -2150,4 +2150,20 @@ html body .bar.bar.bar.bar #morebtn{position:relative!important;inset-inline-end
  document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
  setTimeout(tick,1200);
 })();</script>
+<script id="rv546js">(function(){
+ var BRAND='a0000000-0000-4000-8000-00000000ec01';
+ var done=false;
+ async function ensure(){
+  if(done)return;
+  if(typeof sb==='undefined'||typeof me==='undefined'||!me)return;
+  try{
+   var r=await sb.from('msg_requests').select('other_id,status').eq('user_id',me.id).eq('other_id',BRAND).limit(1);
+   if(r&&r.data&&r.data.length&&r.data[0].status==='accepted'){done=true;return}
+   var u=await sb.from('msg_requests').upsert({user_id:me.id,other_id:BRAND,status:'accepted',updated_at:new Date().toISOString()});
+   if(!u||!u.error){done=true;try{if(window.RQ)RQ.d=null}catch(e){};try{if(typeof rqLoad==='function')rqLoad(function(){})}catch(e){}}
+  }catch(e){}
+ }
+ setTimeout(ensure,1500);setTimeout(ensure,4000);setTimeout(ensure,9000);
+ setInterval(function(){if(!done)ensure()},15000);
+})();</script>
 </body></html>
