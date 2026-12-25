@@ -21,7 +21,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;text-alig
 <footer id="ft"></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-var L=localStorage.lang==='ar'?'ar':'en';
+var L=(function(){var p=(location.search.match(/[?&]lang=(ar|en)/)||[])[1];if(p)return p;var s=null;try{s=localStorage.lang||localStorage.getItem('lang')}catch(e){}if(s==='ar'||s==='en')return s;return (navigator.language||'').toLowerCase().indexOf('ar')===0?'ar':'en'})();
 var EM='recrovatalents@gmail.com';
 var A=[
 {id:'account',t:['Create an account and sign in','إنشاء حساب وتسجيل الدخول'],s:['Sign up with email or Google, then sign in','سجّل بالبريد أو بحساب Google ثم ادخل'],b:[
@@ -60,7 +60,7 @@ var X={en:{h:'Help Center',s:'Guides for using Recrova Talent.',back:'← All ar
 ar:{h:'مركز المساعدة',s:'أدلة لاستخدام Recrova Talent.',back:'← كل المقالات',ct:'تواصل معنا',cs:'أرسل لنا رسالة وسنرد عليك بالبريد. أو راسلنا على ',nm:'اسمك',em:'بريدك الإلكتروني',tp:'الموضوع',msg:'رسالتك',send:'إرسال',sent:'تم إرسال رسالتك. شكراً لك، سنرد عليك بالبريد.',err:'تعذر الإرسال. حاول مرة أخرى أو راسلنا بالبريد.',bad:'اكتب بريداً صحيحاً ورسالة من 5 أحرف على الأقل.',tps:['سؤال','الإبلاغ عن مشكلة','طلب توثيق','أخرى'],home:'العودة إلى Recrova Talent',pv:'سياسة الخصوصية',help:'مركز المساعدة',okT:'تم استلام طلبك بنجاح',okTk:'رقم تذكرتك',again:'إرسال طلب تاني',fu:'رسالتك اتضافت على نفس التذكرة.'}};
 var sb=null;try{sb=supabase.createClient("https://wfznzvctfxddafsiycwv.supabase.co","sb_publishable_5GcNQmqR6f1h8I2TcXYlvw_tN7fs1MD")}catch(e){}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function tg(){L=L==='ar'?'en':'ar';localStorage.lang=L;draw()}
+function tg(){L=L==='ar'?'en':'ar';localStorage.lang=L;try{localStorage.setItem('lang',L)}catch(e){}draw()}
 function draw(){var x=X[L],i=L==='ar'?1:0,h=(location.hash||'').slice(1);document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';document.getElementById('lb').textContent=L==='ar'?'English':'العربية';
 var a=A.filter(function(q){return q.id===h})[0],o='';
 if(a){o='<a class="back" href="#">'+x.back+'</a><div class="card"><h1>'+a.t[i]+'</h1>'+a.b[i]+'</div>';document.title=a.t[i]+' - Recrova Talent'}
