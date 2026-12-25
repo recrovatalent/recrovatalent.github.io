@@ -55,8 +55,8 @@ html[lang=en] .la{display:none}html[lang=ar] .le{display:none}
 <div>© 2026 Recrova Talent</div>
 </footer>
 <script>
-var L=localStorage.lang==='ar'?'ar':'en';
-function tg(){L=L==='ar'?'en':'ar';localStorage.lang=L;draw()}
+var L=(function(){var p=(location.search.match(/[?&]lang=(ar|en)/)||[])[1];if(p)return p;var s=null;try{s=localStorage.lang||localStorage.getItem('lang')}catch(e){}if(s==='ar'||s==='en')return s;return (navigator.language||'').toLowerCase().indexOf('ar')===0?'ar':'en'})();
+function tg(){L=L==='ar'?'en':'ar';localStorage.lang=L;try{localStorage.setItem('lang',L)}catch(e){}draw()}
 function draw(){
 document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
 document.getElementById('lb').textContent=L==='ar'?'English':'العربية';
