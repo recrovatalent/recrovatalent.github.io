@@ -2142,7 +2142,7 @@ html body .bar.bar.bar.bar #morebtn{position:relative!important;inset-inline-end
    var r=await sb.from('messages').select('id').or('sender_id.eq.'+me.id+',recipient_id.eq.'+me.id).order('id',{ascending:false}).limit(1);
    var sig=(r&&r.data&&r.data[0])?r.data[0].id:'none';
    if(last===null){last=sig}
-   else if(sig!==last){last=sig;try{var lg=document.querySelector('.dmlog');var st=lg?lg.scrollTop:null;var near=lg?((lg.scrollHeight-lg.scrollTop-lg.clientHeight)<200):true;msgs();if(lg&&st!==null&&!near){lg.scrollTop=st}}catch(e){}}
+   else if(sig!==last){last=sig;try{var lg=document.querySelector('.dmlog');var st=lg?lg.scrollTop:null;var near=lg?((lg.scrollHeight-lg.scrollTop-lg.clientHeight)<24):true;msgs();if(lg&&st!==null&&!near){lg.scrollTop=st}}catch(e){}}
   }catch(e){}
   busy=false;
  }
