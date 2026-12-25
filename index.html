@@ -2299,4 +2299,24 @@ html[data-theme="dark"] .rvarrows .rvthumb{background:#8f74ff}
 .brandintro .rvbrand .brandmark{margin-inline:auto!important}
 .brandintro .rvbrand .eyebrow{text-align:center!important}
 </style>
+<script id="rv560js">(function(){
+ var MAP=[{re:/helwan/i,logo:'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Capital_University_Logo.png/250px-Capital_University_Logo.png'}];
+ function img(src){return '<span class="edl" style="overflow:hidden"><img src="'+src+'" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:contain" onerror="this.style.display=\'none\'"></span>'}
+ function install(){
+  if(typeof window.eduLogo!=='function')return false;
+  if(window.__rvEduWrapped)return true;
+  var orig=window.eduLogo;
+  window.eduLogo=function(x){
+   try{
+    var name=(x&&(x.school||x.company||x.name))||'';
+    if(/recrova/i.test(name)&&window.RLOGO)return img(window.RLOGO);
+    for(var i=0;i<MAP.length;i++){if(MAP[i].re.test(name))return img(MAP[i].logo)}
+   }catch(e){}
+   return orig.apply(null,arguments);
+  };
+  window.__rvEduWrapped=true;
+  return true;
+ }
+ if(!install()){var n=0,iv=setInterval(function(){if(install()||++n>20)clearInterval(iv)},400)}
+})();</script>
 </body></html>
