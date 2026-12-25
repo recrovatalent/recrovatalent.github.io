@@ -2173,6 +2173,26 @@ html body .bar.bar.bar.bar #morebtn{position:relative!important;inset-inline-end
 .rvarrows button:hover{background:#7a52ff;opacity:1}
 html[data-theme="dark"] .rvarrows button{background:#7c5cff}
 </style>
+<script id="rv553js">(function(){
+ function step(el,dir){try{var s=Math.max(80,Math.round(el.clientHeight*0.8));el.scrollBy({top:dir*s,behavior:'smooth'})}catch(e){}}
+ var hold=null;
+ addEventListener('pointerdown',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('.rvarrows button');
+  if(!b)return;
+  var host=b.parentElement&&b.parentElement.__rvTarget;
+  if(!host)return;
+  e.preventDefault();e.stopPropagation();
+  var dir=+b.dataset.dir||1;
+  step(host,dir);
+  if(hold)clearInterval(hold);
+  hold=setInterval(function(){step(host,dir)},150);
+ },true);
+ ['pointerup','pointercancel','pointerleave'].forEach(function(ev){addEventListener(ev,function(){if(hold){clearInterval(hold);hold=null}},true)});
+ addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('.rvarrows button');
+  if(b){e.preventDefault();e.stopPropagation()}
+ },true);
+})();</script>
 <script id="rv547js">(function(){
  function bind(btn,el,dir){
   if(btn.dataset.rvb==='1')return;btn.dataset.rvb='1';
@@ -2199,7 +2219,8 @@ html[data-theme="dark"] .rvarrows button{background:#7c5cff}
    addEventListener('resize',place);
    setInterval(place,800);
    place();
-   bind(box.children[0],el,-1);bind(box.children[1],el,1);
+   box.__rvTarget=el;
+   box.children[0].dataset.dir='-1';box.children[1].dataset.dir='1';
   }catch(e){}
  }
  var sel='.dmlog,.dmthreads,.rvusersv,#dbody,#rvacctlist,.dmroom,#posts,.rvscroll,.rvliklist';
