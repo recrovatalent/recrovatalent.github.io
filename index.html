@@ -2040,4 +2040,33 @@ html body .bar.bar.bar #morebtn{inset-inline-end:0!important}
 <style id="rv539css">
 html body .bar.bar.bar.bar #morebtn{position:relative!important;inset-inline-end:0!important;margin-inline-end:0!important;margin-right:0!important;margin-left:0!important}
 </style>
+<style id="rv540css">
+input[type=password]::-ms-reveal{display:none}
+</style>
+<script id="rv540js">(function(){
+ function fix(){
+  try{
+   var list=document.querySelectorAll('input[type=email],input[type=password],input[name=email],input[name=password]');
+   for(var i=0;i<list.length;i++){
+    var el=list[i];
+    if(el.dataset.rvaf!=='1'){
+     el.dataset.rvaf='1';
+     el.setAttribute('autocomplete',el.type==='password'?'new-password':'off');
+     el.setAttribute('name','rvf-'+Math.random().toString(36).slice(2,8));
+     el.setAttribute('data-lpignore','true');
+     el.setAttribute('autocapitalize','off');
+     el.setAttribute('spellcheck','false');
+     el.setAttribute('readonly','readonly');
+     el.addEventListener('focus',function(){this.removeAttribute('readonly')});
+    }
+    if(el.dataset.rvcleared!=='1'&&document.activeElement!==el&&!el.readOnly){
+     if(el.value)el.value='';
+     el.dataset.rvcleared='1';
+    }
+   }
+  }catch(e){}
+ }
+ fix();setTimeout(fix,200);setTimeout(fix,900);setTimeout(fix,2000);
+ setInterval(fix,1500);
+})();</script>
 </body></html>
