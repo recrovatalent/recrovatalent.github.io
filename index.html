@@ -2168,7 +2168,7 @@ html body .bar.bar.bar.bar #morebtn{position:relative!important;inset-inline-end
 })();</script>
 <style id="rv547css">
 .rvarrows-host{position:relative!important}
-.rvarrows{position:absolute;inset-inline-end:2px;top:2px;bottom:2px;width:18px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;z-index:9}
+.rvarrows{width:18px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;z-index:9}
 .rvarrows button{pointer-events:auto;width:18px;height:18px;border:0;border-radius:6px;background:#5b2de8;color:#fff;font-size:9px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 1px 4px #0007;opacity:.9}
 .rvarrows button:hover{background:#7a52ff;opacity:1}
 html[data-theme="dark"] .rvarrows button{background:#7c5cff}
@@ -2190,10 +2190,15 @@ html[data-theme="dark"] .rvarrows button{background:#7c5cff}
    if(el.scrollHeight<=el.clientHeight+12)return;
    if(el.classList&&el.classList.contains('rvarrows'))return;
    el.dataset.rvarrows='1';
-   el.classList.add('rvarrows-host');
-   var box=document.createElement('div');box.className='rvarrows';
+   var box=document.createElement('div');box.className='rvarrows rvfixed';
+   box.style.position='fixed';
    box.innerHTML='<button type="button" aria-label="Scroll up">\u25B2</button><button type="button" aria-label="Scroll down">\u25BC</button>';
-   el.appendChild(box);
+   document.body.appendChild(box);
+   function place(){try{var r=el.getBoundingClientRect();if(r.height<40||r.bottom<0||r.top>innerHeight){box.style.display='none';return}box.style.display='flex';box.style.top=(r.top+2)+'px';box.style.left=(r.right-20)+'px';box.style.height=(r.height-4)+'px'}catch(e){}}
+   el.addEventListener('scroll',place,{passive:true});
+   addEventListener('resize',place);
+   setInterval(place,800);
+   place();
    bind(box.children[0],el,-1);bind(box.children[1],el,1);
   }catch(e){}
  }
