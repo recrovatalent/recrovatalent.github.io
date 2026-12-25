@@ -2167,6 +2167,7 @@ html body .bar.bar.bar.bar #morebtn{position:relative!important;inset-inline-end
  setInterval(function(){if(!done)ensure()},15000);
 })();</script>
 <style id="rv547css">
+.rvarrows-host{position:relative!important}
 .rvarrows{position:absolute;inset-inline-end:2px;top:2px;bottom:2px;width:18px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;z-index:9}
 .rvarrows button{pointer-events:auto;width:18px;height:18px;border:0;border-radius:6px;background:#5b2de8;color:#fff;font-size:9px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 1px 4px #0007;opacity:.9}
 .rvarrows button:hover{background:#7a52ff;opacity:1}
@@ -2189,7 +2190,7 @@ html[data-theme="dark"] .rvarrows button{background:#7c5cff}
    if(el.scrollHeight<=el.clientHeight+12)return;
    if(el.classList&&el.classList.contains('rvarrows'))return;
    el.dataset.rvarrows='1';
-   if(cs.position==='static')el.style.position='relative';
+   el.classList.add('rvarrows-host');
    var box=document.createElement('div');box.className='rvarrows';
    box.innerHTML='<button type="button" aria-label="Scroll up">\u25B2</button><button type="button" aria-label="Scroll down">\u25BC</button>';
    el.appendChild(box);
