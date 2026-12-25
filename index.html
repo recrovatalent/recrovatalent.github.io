@@ -1946,4 +1946,15 @@ html[data-theme=dark] .rvimp{color:#a9a4c9}
  setInterval(pass,1200);
  addEventListener('input',function(e){var t=e.target;if(t&&t.tagName==='TEXTAREA')rsz(t)},true);
 })();</script>
+<style id="rv526css">
+html,body,#app,body *{-webkit-user-select:text!important;-moz-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
+</style>
+<script id="rv526js">(function(){
+ addEventListener('contextmenu',function(e){
+  var t=e.target;
+  if(t&&t.nodeType===1&&/^(INPUT|TEXTAREA)$/.test(t.tagName))return;
+  if(t&&t.isContentEditable)return;
+  e.stopPropagation();
+ },true);
+})();</script>
 </body></html>
