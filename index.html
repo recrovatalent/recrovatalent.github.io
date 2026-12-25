@@ -2073,7 +2073,12 @@ html body .bar.bar.bar.bar #morebtn{position:relative!important;inset-inline-end
    if(isAppearance&&row){row.style.display='none'}
    if(isRoot){
     var card=document.querySelector('#app .card');
-    if(card&&!card.querySelector('.rvown-settings-entry')){
+    if(card){
+     var native=card.querySelector('.rvonbrow');
+     var mine=card.querySelector('.rvown-settings-entry');
+     if(native){if(mine)mine.remove()}
+    }
+    if(card&&!card.querySelector('.rvown-settings-entry')&&!card.querySelector('.rvonbrow')){
      var b=document.createElement('button');
      b.className='rvown-settings-entry';
      b.setAttribute('onclick','rvOnbOpen()');
