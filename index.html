@@ -2131,4 +2131,23 @@ html body .bar.bar.bar.bar #morebtn{position:relative!important;inset-inline-end
  z-index:4!important;
 }
 </style>
+<script id="rv545js">(function(){
+ function onMsgs(){try{return typeof page!=='undefined'&&page==='msgs'}catch(e){return false}}
+ var last=null,busy=false;
+ async function tick(){
+  if(busy||document.hidden||!onMsgs())return;
+  if(typeof me==='undefined'||!me||typeof sb==='undefined'||!sb)return;
+  busy=true;
+  try{
+   var r=await sb.from('messages').select('id').or('sender_id.eq.'+me.id+',recipient_id.eq.'+me.id).order('id',{ascending:false}).limit(1);
+   var sig=(r&&r.data&&r.data[0])?r.data[0].id:'none';
+   if(last===null){last=sig}
+   else if(sig!==last){last=sig;try{msgs()}catch(e){}}
+  }catch(e){}
+  busy=false;
+ }
+ setInterval(tick,4000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+ setTimeout(tick,1200);
+})();</script>
 </body></html>
