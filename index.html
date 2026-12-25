@@ -2177,8 +2177,8 @@ html[data-theme="dark"] .rvarrows button{background:#7c5cff}
   if(btn.dataset.rvb==='1')return;btn.dataset.rvb='1';
   var timer=null;
   function go(){try{var step=Math.max(80,Math.round(el.clientHeight*0.8));el.scrollBy({top:dir*step,behavior:'smooth'})}catch(e){}}
-  btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();go()});
-  btn.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();go();timer=setInterval(go,150)});
+  btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();go()},true);
+  btn.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();go();timer=setInterval(go,150)},true);
   ['pointerup','pointerleave','pointercancel','blur'].forEach(function(ev){btn.addEventListener(ev,function(){if(timer)clearInterval(timer);timer=null})});
  }
  function wrap(el){
