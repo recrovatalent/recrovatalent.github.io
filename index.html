@@ -2087,4 +2087,28 @@ html body .bar.bar.bar.bar #morebtn{position:relative!important;inset-inline-end
  pass();setTimeout(pass,400);setTimeout(pass,1200);setTimeout(pass,2500);
  setInterval(pass,1200);
 })();</script>
+<style id="rv543css">
+.rvstats{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 0 6px}
+.rvstats .rvimp{margin:0!important;padding:0!important;order:2}
+.rvstats .rvlikedby{margin:0!important;order:1}
+</style>
+<script id="rv543js">(function(){
+ function pack(){
+  try{
+   var bars=document.querySelectorAll('.actbar');
+   for(var i=0;i<bars.length;i++){
+    var bar=bars[i],card=bar.closest('.card');
+    if(!card)continue;
+    var imp=card.querySelector('.rvimp'),lk=card.querySelector('.rvlikedby');
+    if(!imp&&!lk)continue;
+    var wrap=card.querySelector('.rvstats');
+    if(!wrap){wrap=document.createElement('div');wrap.className='rvstats';bar.parentNode.insertBefore(wrap,bar.nextSibling)}
+    if(imp&&imp.parentNode!==wrap)wrap.appendChild(imp);
+    if(lk&&lk.parentNode!==wrap)wrap.appendChild(lk);
+   }
+  }catch(e){}
+ }
+ pack();setTimeout(pack,500);setTimeout(pack,1500);setTimeout(pack,3000);
+ setInterval(pack,1200);
+})();</script>
 </body></html>
