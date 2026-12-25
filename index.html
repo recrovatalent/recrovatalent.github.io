@@ -2278,6 +2278,16 @@ html[data-theme="dark"] .rvarrows .rvthumb{background:#8f74ff}
  addEventListener('pointerdown',press,true);
  addEventListener('mousedown',press,true);
  ['pointerup','pointercancel','pointerleave','mouseup'].forEach(function(ev){addEventListener(ev,function(){if(hold){clearInterval(hold);hold=null}},true)});
- addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('.rvarrows button');if(b){e.preventDefault();e.stopPropagation()}},true);
+ var lastPress=0;
+ addEventListener('pointerdown',function(){lastPress=Date.now()},true);
+ addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('.rvarrows button');
+  if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  if(Date.now()-lastPress<500)return;
+  var host=b.parentElement&&b.parentElement.__target;
+  if(!host)return;
+  step(host,b.getAttribute('aria-label')==='Scroll up'?-1:1);
+ },true);
 })();</script>
 </body></html>
