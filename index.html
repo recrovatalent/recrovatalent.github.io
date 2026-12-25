@@ -441,7 +441,7 @@ function gPostRow(p){return `<div class="card" style="cursor:pointer" onclick="l
 function gJobRow(j){return `<div class="card" style="cursor:pointer" onclick="gOpenJob('${esc(j.title).replace(/'/g,'')}')"><b>${esc(j.title)}</b><div class="muted">${esc(j.company_name||'')} · ${esc(j.location||'')} · ${esc(j.job_type||'')}</div>${salaryText(j)?`<div><b>${salaryText(j)}</b></div>`:''}</div>`}
 function gOpenJob(title){go('jobs');setTimeout(()=>{const q=$('q');if(q){q.value=title;loadJobs()}},400)}
 async function runSearch(){const g=window.gs,box=$('gres');if(!box)return;const q=gcl(g.q),ar=lang==='ar';const hasF=g.otw||gcl(g.comp)||g.when!=='any'||gcl(g.loc)||g.jt!=='any';if(!q&&!hasF&&g.tab==='all'){rvRes(box,`${shHTML()}`);return}if(q.length>=2){clearTimeout(window.shT);window.shT=setTimeout(()=>shAdd({k:'q',v:q}),1500)}const tok=(window.rvTok=(window.rvTok||0)+1);box.classList.add('rvbusy');const tab=g.tab,lim=tab==='all'?(q?8:4):25;const [pe,co,po,jo]=await Promise.all([tab==='all'||tab==='people'?gPeople(q,'person',lim):[],tab==='all'||tab==='companies'?gPeople(q,'company',lim):[],tab==='all'||tab==='posts'?gPosts(q,lim):[],tab==='all'||tab==='jobs'?gJobs(q,lim):[]]);if(tok!==window.rvTok)return;if(tab==='all'&&q){const rk=window.rvRank||(()=>0),ql=q.toLowerCase(),L=ar?{p:'شخص',c:'شركة',j:'وظيفة',o:'منشور'}:{p:'Person',c:'Company',j:'Job',o:'Post'};const it=[...pe.map(x=>({s:rk(x,q)+20,l:L.p,h:gPersonRow(x)})),...co.map(x=>({s:rk(x,q)+10,l:L.c,h:gPersonRow(x)})),...jo.map(x=>{const t=(x.title||'').toLowerCase();return {s:t===ql?250:t.startsWith(ql)?150:t.includes(ql)?60:20,l:L.j,h:gJobRow(x)}}),...po.map(x=>({s:5,l:L.o,h:gPostRow(x)}))].sort((x,y)=>y.s-x.s);rvRes(box,it.map(x=>`<div class="card mixrow"><span class="tag" style="margin-bottom:6px;display:inline-block">${x.l}</span>${x.h}</div>`).join('')||`<p class="muted">${ar?'لا نتائج':'No results'}</p>`);return}const sec=(k,title,arr,fn)=>arr.length?`<div class="card"><h3>${title}</h3>${arr.map(fn).join('')}${tab==='all'?`<a href="#" onclick="gs.tab='${k}';search();return false">${ar?'عرض الكل':'See all'}</a>`:''}</div>`:'';let h=sec('people',ar?'أشخاص':'People',pe,gPersonRow)+sec('companies',ar?'شركات':'Companies',co,gPersonRow)+(po.length?`<div>${tab==='all'?`<h3>${ar?'منشورات':'Posts'}</h3>`:''}${po.map(gPostRow).join('')}${tab==='all'?`<a href="#" onclick="gs.tab='posts';search();return false">${ar?'عرض الكل':'See all'}</a>`:''}</div>`:'')+(jo.length?`<div>${tab==='all'?`<h3>${ar?'وظائف':'Jobs'}</h3>`:''}${jo.map(gJobRow).join('')}${tab==='all'?`<a href="#" onclick="gs.tab='jobs';search();return false">${ar?'عرض الكل':'See all'}</a>`:''}</div>`:'');rvRes(box,h||`<p class="muted">${ar?'لا نتائج':'No results'}</p>`)}
-function appearanceSettings(){const ar=lang==='ar',m=localStorage.getItem('rt_theme')||'system';const opts=[['light',ar?'فاتح':'Light'],['dark',ar?'داكن':'Dark'],['system',ar?'النظام':'System (follow phone)']];$('app').innerHTML=`<button class="btn o" onclick="settingsRoot()">${ar?'رجوع إلى الإعدادات':'Back to Settings'}</button><div class="card"><h2>${ar?'المظهر':'Appearance'}</h2><div class="settingslist">${opts.map(o=>`<button onclick="setTheme('${o[0]}')">${m===o[0]?'● ':'○ '}${o[1]}</button>`).join('')}</div><p class="muted">${ar?'يُحفظ على هذا الجهاز.':'Saved on this device.'}</p></div>`;window.scrollTo(0,0)}
+function appearanceSettings(){const ar=lang==='ar',m=localStorage.getItem('rt_theme')||'system';const opts=[['light',ar?'فاتح':'Light'],['dark',ar?'داكن':'Dark'],['system',ar?'حسب الجهاز':'System (follow device)']];$('app').innerHTML=`<button class="btn o" onclick="settingsRoot()">${ar?'رجوع إلى الإعدادات':'Back to Settings'}</button><div class="card"><h2>${ar?'المظهر':'Appearance'}</h2><div class="settingslist">${opts.map(o=>`<button onclick="setTheme('${o[0]}')">${m===o[0]?'● ':'○ '}${o[1]}</button>`).join('')}</div><p class="muted">${ar?'يُحفظ على هذا الجهاز.':'Saved on this device.'}</p></div>`;window.scrollTo(0,0)}
 function setTheme(m){localStorage.setItem('rt_theme',m);applyTheme();appearanceSettings()}
 async function blockedSettings(){const ar=lang==='ar';$('app').innerHTML=`<button class="btn o" onclick="settingsRoot()">${ar?'رجوع إلى الإعدادات':'Back to Settings'}</button><div class="card"><h2>${ar?'الأشخاص المحظورون':'Blocked people'}</h2><div id="blockedlist">...</div></div>`;const {data,error}=await sb.from('user_blocks').select('blocked_id').eq('blocker_id',me.id);const box=$('blockedlist');if(error){box.textContent=error.message;return}const ids=(data||[]).map(x=>x.blocked_id);if(!ids.length){box.innerHTML=`<p class="muted">${ar?'لا يوجد أشخاص محظورون.':'You have not blocked anyone.'}</p>`;return}const {data:ps}=await sb.from('profiles').select('id,name,headline,avatar_path,photo_frame,verified').in('id',ids);box.innerHTML=(ps||[]).map(p=>`<div class="row" style="align-items:center;gap:10px;margin:10px 0"><span class="av">${avatar(p)}</span><div style="flex:1"><b>${lk(p.id,p.name,p.verified)}</b><div class="muted">${esc(p.headline||'')}</div></div><button class="btn o" onclick="unblockFromList('${p.id}')">${ar?'إلغاء الحظر':'Unblock'}</button></div>`).join('')}
 async function unblockFromList(id){const r=await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id);if(r.error)return alert(r.error.message);blockedSettings()}
@@ -2060,5 +2060,31 @@ html body .bar.bar.bar.bar #morebtn{position:relative!important;inset-inline-end
  clearAll();
  [120,400,900,1600,2600,4000].forEach(function(t){setTimeout(clearAll,t)});
  var n=0,iv=setInterval(function(){clearAll();if(++n>24)clearInterval(iv)},250);
+})();</script>
+<script id="rv542js">(function(){
+ function ar(){return (document.documentElement.lang||'').indexOf('ar')===0}
+ function h2(){var h=document.querySelector('#app h2');return h?(h.textContent||'').trim():''}
+ function pass(){
+  try{
+   var h=h2();
+   var isAppearance=(h==='Appearance'||h==='المظهر');
+   var isRoot=(h==='Settings'||h==='الإعدادات');
+   var row=document.querySelector('.rvonbrow');
+   if(isAppearance&&row){row.style.display='none'}
+   if(isRoot){
+    var card=document.querySelector('#app .card');
+    if(card&&!card.querySelector('.rvown-settings-entry')){
+     var b=document.createElement('button');
+     b.className='rvown-settings-entry';
+     b.setAttribute('onclick','rvOnbOpen()');
+     b.innerHTML=(ar()?'أكمل إعداد بروفايلك':'Complete your profile setup')+' <span style="float:inline-end">\u203A</span>';
+     var first=card.querySelector('button');
+     if(first)first.before(b);else card.appendChild(b);
+    }
+   }
+  }catch(e){}
+ }
+ pass();setTimeout(pass,400);setTimeout(pass,1200);setTimeout(pass,2500);
+ setInterval(pass,1200);
 })();</script>
 </body></html>
