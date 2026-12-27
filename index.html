@@ -3828,16 +3828,41 @@ html body .rvlikedby .rvlbb{flex:none!important;margin-inline-end:1px!important}
 </style><style id="rv692css">
 html body .actbar .act svg,#app .actbar .act svg{width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important;min-height:22px!important;max-height:22px!important;flex:none!important;display:block!important}
 html body .actbar .act i{width:22px!important;height:22px!important;min-width:22px!important;flex:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
-</style><script id="rv695guard">(function(){try{
- var of=window.render;
- if(typeof of!=="function"||of.rv695)return;
- function guardRender(){
-   try{if(window.__rvAuthOK===false){try{return authView()}catch(e){}}}catch(e){}
-   return of.apply(this,arguments);
+</style><script id="rv696guard">(function(){
+ var busy=false;
+ function isAuthShown(){try{var a=document.getElementById("app");if(!a)return true;return !!(a.querySelector(".auth")||a.querySelector(".authshell"))}catch(e){return true}}
+ function check(){
+   try{
+     if(busy)return;
+     if(window.__rvAuthOK!==false)return;
+     if(typeof sb==="undefined"||!sb.auth)return;
+     busy=true;
+     Promise.resolve(sb.auth.getSession()).then(function(r){
+       var ss=r&&r.data&&r.data.session;
+       if(ss){window.__rvAuthOK=true;return;}
+       if(!isAuthShown()&&typeof authView==="function"){try{authView()}catch(e){}}
+     }).catch(function(){}).then(function(){busy=false});
+   }catch(e){busy=false}
  }
- guardRender.rv695=1;window.render=guardRender;
- if(typeof sb!=="undefined"&&sb.auth){
-   try{sb.auth.getSession().then(function(r){var ss=r&&r.data&&r.data.session;window.__rvAuthOK=!!ss;}).catch(function(){});}catch(e){}
-   try{sb.auth.onAuthStateChange(function(ev,ss){window.__rvAuthOK=!!ss;if(!ss){try{me=null}catch(e){}try{render()}catch(e){}}});}catch(e){}
+ function install(){
+   try{
+     if(window.render&&!window.render.rv696){
+       var of=window.render;
+       function gr(){try{if(window.__rvAuthOK===false){try{return authView()}catch(e){}}}catch(e){}return of.apply(this,arguments)}
+       gr.rv696=1;window.render=gr;
+     }
+     if(typeof sb!=="undefined"&&sb.auth&&!window.__rvGuardBound){
+       window.__rvGuardBound=1;
+       try{sb.auth.getSession().then(function(r){var ss=r&&r.data&&r.data.session;window.__rvAuthOK=!!ss;}).catch(function(){});}catch(e){}
+       try{sb.auth.onAuthStateChange(function(ev,ss){window.__rvAuthOK=!!ss;if(!ss){try{render()}catch(e){}}else{setTimeout(check,0)}});}catch(e){}
+     }
+     return !!(window.render&&window.render.rv696&&window.__rvGuardBound);
+   }catch(e){return false}
  }
-}catch(e){}})();</script></body></html>
+ var n=0,iv=setInterval(function(){n++;if(install()||n>60)clearInterval(iv)},250);
+ setTimeout(install,0);
+ addEventListener("popstate",function(){setTimeout(check,150)});
+ addEventListener("hashchange",function(){setTimeout(check,150)});
+ document.addEventListener("click",function(){setTimeout(check,500)},true);
+ setInterval(check,2000);
+})();</script></body></html>
