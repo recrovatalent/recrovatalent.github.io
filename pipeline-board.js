@@ -133,6 +133,33 @@
     drag: 'M9 5h2v2H9V5zm4 0h2v2h-2V5zM9 9h2v2H9V9zm4 0h2v2h-2V9zm-4 4h2v2H9v-2zm4 0h2v2h-2v-2z'
   };
 
+  // The built-in stages are stored in the database in Arabic. Show them in the
+  // site language; a stage the poster created keeps exactly what they typed.
+  var STAGE_KEY = {
+    'جديد': 'new', 'new': 'new', 'applied': 'new',
+    'فرز': 'screen', 'screening': 'screen', 'قيد المراجعة': 'screen',
+    'مراجعة': 'review', 'review': 'review', 'under review': 'review',
+    'مقابلة': 'interview', 'interview': 'interview',
+    'عرض': 'offer', 'offer': 'offer', 'عرض وظيفي': 'offer', 'job offer': 'offer',
+    'مقبول': 'hired', 'تم التعيين': 'hired', 'hired': 'hired', 'accepted': 'hired',
+    'مرفوض': 'rejected', 'rejected': 'rejected'
+  };
+  var STAGE_TEXT = {
+    new: { ar: 'جديد', en: 'New' },
+    screen: { ar: 'فرز', en: 'Screening' },
+    review: { ar: 'مراجعة', en: 'Review' },
+    interview: { ar: 'مقابلة', en: 'Interview' },
+    offer: { ar: 'عرض', en: 'Offer' },
+    hired: { ar: 'تم التعيين', en: 'Hired' },
+    rejected: { ar: 'مرفوض', en: 'Rejected' }
+  };
+  function stageLabel(stage, lang) {
+    var raw = stage && stage.name != null ? String(stage.name).trim() : '';
+    if (!raw) return '';
+    var key = STAGE_KEY[raw.toLowerCase()] || STAGE_KEY[raw];
+    return key && STAGE_TEXT[key] ? STAGE_TEXT[key][lang === 'en' ? 'en' : 'ar'] : raw;
+  }
+
   function initials(name) {
     var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
     if (!parts.length) return '?';
@@ -384,12 +411,12 @@
       var col = el('section', 'rvpb-col');
       col.setAttribute('role', 'listitem');
       col.setAttribute('data-stage-id', String(stage.id));
-      col.setAttribute('aria-label', stage.name);
+      col.setAttribute('aria-label', stageLabel(stage, lang));
 
       var head = el('header', 'rvpb-col-h');
       var dot = el('span', 'rvpb-col-dot');
       dot.setAttribute('data-kind', stage.kind || 'active');
-      var name = el('span', 'rvpb-col-name', stage.name);
+      var name = el('span', 'rvpb-col-name', stageLabel(stage, lang));
       var count = el('span', 'rvpb-col-count', '0');
       count.setAttribute('aria-hidden', 'true');
       head.appendChild(dot);
@@ -411,7 +438,7 @@
       pill.setAttribute('role', 'tab');
       pill.setAttribute('data-stage-id', String(stage.id));
       pill.setAttribute('aria-selected', 'false');
-      pill.appendChild(el('span', 'rvpb-pill-name', stage.name));
+      pill.appendChild(el('span', 'rvpb-pill-name', stageLabel(stage, lang)));
       var pcount = el('span', 'rvpb-pill-count', '0');
       pill.appendChild(pcount);
       pill.addEventListener('click', function () { setActive(stage.id); });
@@ -571,7 +598,7 @@
     function paintChip(card, stage) {
       var chip = card.querySelector('.rvpb-chip-stage');
       if (!chip) return;
-      chip.textContent = stage.name;
+      chip.textContent = stageLabel(stage, lang);
       chip.setAttribute('data-kind', stage.kind || 'active');
     }
 
@@ -658,7 +685,7 @@
       recount(to);
       card.classList.add('is-moved');
       setTimeout(function () { card.classList.remove('is-moved'); }, 900);
-      announce(fmt(t.moved, { name: app.name || '', stage: to.stage.name }));
+      announce(fmt(t.moved, { name: app.name || '', stage: stageLabel(to.stage, lang) }));
       board.stats.moves++;
       if (opts.onMove) opts.onMove({ applicationId: app.id, fromStageId: prevStageId, toStageId: toStageId });
 
@@ -867,7 +894,7 @@
         var dot = el('span', 'rvpb-col-dot');
         dot.setAttribute('data-kind', stage.kind || 'active');
         b.appendChild(dot);
-        b.appendChild(el('span', 'rvpb-sheet-name', stage.name));
+        b.appendChild(el('span', 'rvpb-sheet-name', stageLabel(stage, lang)));
         if (cur) b.appendChild(el('span', 'rvpb-sheet-cur', t.current));
         b.addEventListener('click', function () {
           closeSheet();
