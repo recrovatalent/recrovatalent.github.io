@@ -3504,64 +3504,7 @@ document.addEventListener("click",function(ev){
  var t=0;function soon(){clearTimeout(t);t=setTimeout(pass,120)}
  try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
  pass();setTimeout(pass,400);setTimeout(pass,1200);setTimeout(pass,2500);
-})();</script><script id="rv641js">(function(){
- var K="rvlastscreen";
- function settled(){
-   try{return document.body.classList.contains("booted")&&!document.querySelector(".rvbsk");}catch(e){return false}
- }
- function save(){
-   try{
-     if(typeof page==="undefined")return;
-     var app=document.getElementById("app");
-     if(!app)return;
-     var h=app.innerHTML;
-     if(!h||h.length<400)return;
-     var hd="";
-     sessionStorage.setItem(K,JSON.stringify({p:page,h:h,hd:hd,y:window.scrollY,t:Date.now()}));
-   }catch(e){}
- }
- window.addEventListener("pagehide",save);
- window.addEventListener("beforeunload",save);
- document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")save();});
- function cached(){
-   try{
-     var c=JSON.parse(sessionStorage.getItem(K)||"null");
-     if(!c||!c.h||Date.now()-c.t>6*3600*1000)return null;
-     return c;
-   }catch(e){return null}
- }
- function paint(c){
-   try{
-     var app=document.getElementById("app");
-     if(!app)return false;
-     if(document.body.classList.contains("booted"))return false;
-     /* header markup is NOT restored: it would drop the app's own listeners on the messages/bell buttons */
-     app.innerHTML=c.h;
-     document.body.classList.add("booted");
-     window.__rvPainted=1;
-     setTimeout(function(){try{window.scrollTo(0,c.y||0)}catch(e){}},0);
-     return true;
-   }catch(e){return false}
- }
- var c0=cached();
- if(c0){paint(c0);}
- function wrapSkel(){
-   try{
-     if(window.__rvSkelWrapped)return;
-     var sk=window.rvBootSkel;
-     if(typeof sk!=="function")return;
-     window.rvBootSkel=function(){
-       if(window.__rvPainted){return;}
-       var cc=cached();
-       if(cc&&paint(cc))return;
-       return sk.apply(this,arguments);
-     };
-     window.__rvSkelWrapped=1;
-   }catch(e){}
- }
- wrapSkel();
- setTimeout(wrapSkel,50);setTimeout(wrapSkel,400);setTimeout(wrapSkel,1500);
-})();</script><style id="rv642guard">html body:not(.booted) #app>*{visibility:hidden!important}html body:not(.booted) #app{background:transparent!important}</style><style id="rv646css">html body.rvchatfix .dm.dmactive{padding-bottom:0!important;height:var(--rvchatmax,calc(100dvh - 136px))!important;max-height:var(--rvchatmax,calc(100dvh - 136px))!important;margin-bottom:0!important}html body.rvchatfix .dm.dmactive .dmlog{padding-bottom:16px!important}html body.rvchatfix .dm.dmactive .rvcomp{position:sticky!important;bottom:0!important}@media (max-width:899px){.rvarrows{display:none!important;visibility:hidden!important;pointer-events:none!important}html body .dmlog::-webkit-scrollbar,html body ::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}html body .dmlog{scrollbar-width:none!important;-ms-overflow-style:none!important}}@media (hover:none),(pointer:coarse){.rvarrows{display:none!important;visibility:hidden!important;pointer-events:none!important}}</style><script id="rv646js">(function(){
+})();</script><script id="rv655no-cache">/* cached paint removed: a cached header cannot be restored without dropping the app listeners, and a half-built header is worse than the splash */</script><style id="rv642guard">html body:not(.booted) #app>*{visibility:hidden!important}html body:not(.booted) #app{background:transparent!important}</style><style id="rv646css">html body.rvchatfix .dm.dmactive{padding-bottom:0!important;height:var(--rvchatmax,calc(100dvh - 136px))!important;max-height:var(--rvchatmax,calc(100dvh - 136px))!important;margin-bottom:0!important}html body.rvchatfix .dm.dmactive .dmlog{padding-bottom:16px!important}html body.rvchatfix .dm.dmactive .rvcomp{position:sticky!important;bottom:0!important}@media (max-width:899px){.rvarrows{display:none!important;visibility:hidden!important;pointer-events:none!important}html body .dmlog::-webkit-scrollbar,html body ::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}html body .dmlog{scrollbar-width:none!important;-ms-overflow-style:none!important}}@media (hover:none),(pointer:coarse){.rvarrows{display:none!important;visibility:hidden!important;pointer-events:none!important}}</style><script id="rv646js">(function(){
  var lastT="";
  function log(){try{return document.querySelector("body.rvchatfix .dm.dmactive .dmlog")}catch(e){return null}}
  function fit(force){
