@@ -12,6 +12,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Restore original launcher icons
+        run: |
+          python3 - <<'PYEOF'
+          import base64, pathlib
+          root = pathlib.Path('app-android/app/src/main/res')
+          for line in pathlib.Path('app-android/icons.b64').read_text().splitlines():
+              if not line.strip():
+                  continue
+              d, n, b64 = line.split(' ', 2)
+              p = root / ('mipmap-' + d) / 'ic_launcher.png'
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_bytes(base64.b64decode(b64))
+              print('wrote', p, p.stat().st_size)
+          adaptive = root / 'mipmap-anydpi-v26' / 'ic_launcher.xml'
+          if adaptive.exists():
+              adaptive.unlink()
+              print('removed', adaptive)
+          PYEOF
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
