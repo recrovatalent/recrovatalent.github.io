@@ -4455,4 +4455,73 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     openMenu(id);
   }, true);
+})();</script><script id="rv740js">(function(){
+  var ADMIN='95ab8503-f329-4731-ade5-73e034d6b6a0';
+  function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
+  function isAdmin(){ try{ return !!(typeof me!=='undefined' && me && me.id===ADMIN); }catch(e){ return false; } }
+  function toast(m){ try{ if(typeof rvToast==='function'){ rvToast(m); return; } }catch(e){} }
+  function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
+  function shell(){
+    var old=document.getElementById('rvadmin'); if(old) old.remove();
+    var d=document.createElement('div'); d.id='rvadmin';
+    d.style.cssText='position:fixed;inset:0;z-index:2147483200;background:'+(document.documentElement.getAttribute('data-theme')==='dark'?'#14112b':'#f7f5fb')+';overflow:auto;padding:16px 14px 120px';
+    d.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><button id="rvadmclose" class="btn o" style="height:34px">'+(ar()?'إغلاق':'Close')+'</button><b style="font-size:16px">'+(ar()?'لوحة الإدارة':'Admin panel')+'</b></div><div id="rvadmbody"></div>';
+    document.body.appendChild(d);
+    document.getElementById('rvadmclose').onclick=function(){ d.remove(); };
+    return d;
+  }
+  async function load(){
+    var body=document.getElementById('rvadmbody'); if(!body) return;
+    body.innerHTML='<div class="card muted">'+ (ar()?'جار التحميل…':'Loading…') +'</div>';
+    var reps=[], hid=[];
+    try{ var r1=await sb.from('post_reports').select('id,post_id,reporter_id,reason,created_at,reviewed_at').order('created_at',{ascending:false}).limit(100); reps=(r1&&r1.data)||[]; }catch(e){}
+    try{ var r2=await sb.from('posts').select('id,body,author_id,hidden_at,archived_at').not('hidden_at','is',null).order('id',{ascending:false}).limit(100); hid=(r2&&r2.data)||[]; }catch(e){}
+    var byPost={};
+    reps.forEach(function(r){ (byPost[r.post_id]=byPost[r.post_id]||[]).push(r); });
+    var h='';
+    h+='<div class="card"><h3 style="margin:0 0 8px">'+(ar()?'المنشورات المخفية':'Hidden posts')+' ('+hid.length+')</h3>';
+    h+= hid.length? hid.map(function(p){
+      return '<div style="border-top:1px solid #e6e1f3;padding:10px 0"><div style="font-size:13px;opacity:.85">#'+p.id+' · '+esc((p.body||'').slice(0,140))+'</div>'+
+        '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn o" data-act="unhide" data-id="'+p.id+'">'+(ar()?'استعادة':'Restore')+'</button>'+
+        '<button class="btn o" data-act="del" data-id="'+p.id+'" style="color:#b3261e">'+(ar()?'حذف':'Delete')+'</button></div></div>';
+    }).join('') : '<div class="muted">'+(ar()?'لا شيء':'Nothing here')+'</div>';
+    h+='</div>';
+    h+='<div class="card"><h3 style="margin:0 0 8px">'+(ar()?'البلاغات':'Reports')+' ('+reps.length+')</h3>';
+    h+= reps.length? reps.map(function(r){
+      return '<div style="border-top:1px solid #e6e1f3;padding:10px 0;font-size:13px">'+
+        '<div>#'+r.id+' · '+(ar()?'منشور':'post')+' #'+r.post_id+' · '+(r.reviewed_at?(ar()?'تمت المراجعة':'reviewed'):(ar()?'بانتظار المراجعة':'pending'))+'</div>'+
+        '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn o" data-act="hide" data-id="'+r.post_id+'">'+(ar()?'إخفاء المنشور':'Hide post')+'</button>'+
+        '<button class="btn o" data-act="review" data-id="'+r.id+'">'+(ar()?'تمت المراجعة':'Mark reviewed')+'</button></div></div>';
+    }).join('') : '<div class="muted">'+(ar()?'لا بلاغات':'No reports')+'</div>';
+    h+='</div>';
+    body.innerHTML=h;
+    body.querySelectorAll('button[data-act]').forEach(function(b){
+      b.onclick=async function(){
+        var act=b.getAttribute('data-act'), id=Number(b.getAttribute('data-id'));
+        b.disabled=true;
+        try{
+          if(act==='unhide'){ await sb.from('posts').update({hidden_at:null,hidden_reason:null,archived_at:null}).eq('id',id); }
+          else if(act==='hide'){ await sb.from('posts').update({hidden_at:new Date().toISOString(),hidden_reason:'admin',archived_at:new Date().toISOString()}).eq('id',id); }
+          else if(act==='review'){ await sb.from('post_reports').update({reviewed_at:new Date().toISOString(),reviewed_by:(me&&me.id)}).eq('id',id); }
+          else if(act==='del'){ await sb.from('posts').delete().eq('id',id); }
+        }catch(e){}
+        await load();
+      };
+    });
+  }
+  function addMenuEntry(){
+    try{
+      if(!isAdmin()) return;
+      var m=document.getElementById('moremenu'); if(!m) return;
+      if(m.querySelector('[data-rvadmin]')) return;
+      var b=document.createElement('button'); b.setAttribute('data-rvadmin','1');
+      b.innerHTML='<span>'+(ar()?'لوحة الإدارة':'Admin panel')+'</span>';
+      b.onclick=function(){ try{ if(typeof closeMenu==='function') closeMenu(); }catch(e){} var mm=document.getElementById('moremenu'); if(mm) mm.hidden=true; open(); };
+      m.appendChild(b);
+    }catch(e){}
+  }
+  function open(){ if(!isAdmin()) return; shell(); load(); }
+  window.rvAdminPanel=open;
+  setInterval(addMenuEntry, 2500);
+  setTimeout(addMenuEntry, 1500);
 })();</script></body></html>
