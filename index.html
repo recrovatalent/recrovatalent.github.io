@@ -3611,7 +3611,7 @@ document.addEventListener("click",function(ev){
  logoFix();
  setTimeout(logoFix,600);setTimeout(logoFix,1600);setTimeout(logoFix,3000);
 })();</script><style id="rv652css">html body #nav{position:fixed!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:12px!important;right:12px!important;z-index:30!important;margin:0!important}html body header .logo img{max-height:38px!important;max-width:38px!important;object-fit:contain!important}</style><style id="rv664css">
-#rvappver{position:fixed;left:0;right:0;bottom:calc(88px + env(safe-area-inset-bottom,0px));text-align:center;font:500 10px system-ui;color:#8f8fa8;z-index:24;pointer-events:none;letter-spacing:.2px}
+#rvappver{position:fixed;left:0;right:0;bottom:calc(100px + env(safe-area-inset-bottom,0px));text-align:center;font:500 10px system-ui;color:#8f8fa8;z-index:24;pointer-events:none;letter-spacing:.2px}
 html.rvdark #rvappver{color:#7c7c96}
 #rvupd{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(8,8,20,.55);padding:18px}
 #rvupd .u{background:#fff;color:#171727;border-radius:16px;max-width:330px;width:100%;padding:18px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
@@ -3642,9 +3642,9 @@ html.rvdark #rvupd .u{background:#221a3f;color:#f2eefb}
    try{
      var h=[].slice.call(document.querySelectorAll("#app h2")).filter(function(x){var t=(x.textContent||"").trim();return t==="Settings"||t==="الإعدادات"})[0];
      if(!h)return;
-     var main=document.querySelector("#app main");
+     var main=h.parentNode.parentNode;
      if(!main)return;
-     if(main.querySelector(".rvsetver"))return;
+     if(document.querySelector(".rvsetver"))return;
      var card=document.createElement("div");card.className="card rvsetver";
      card.innerHTML='<span>'+T("النسخة","Version")+'</span><span class="v">'+APP+'</span>';
      main.appendChild(card);
