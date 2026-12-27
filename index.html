@@ -4524,8 +4524,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=750">
-<script src="pipeline-board.js?v=750"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=751">
+<script src="pipeline-board.js?v=751"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -4533,8 +4533,9 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
       var el=document.getElementById('pipeline');
       if(!el) return;
       if(!window.RVPipelineBoard) return;
-      if(el.getAttribute('data-rvpb')===String(jobId)) return;
+      if(el.getAttribute('data-rvpb')===String(jobId) && el.getAttribute('data-rvlang')===langNow()) return;
       el.setAttribute('data-rvpb', String(jobId));
+      el.setAttribute('data-rvlang', langNow());
       el.innerHTML='';
       var board = window.RVPipelineBoard.create({
         el: el,
@@ -4567,7 +4568,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   setInterval(function(){
     try{
       var el=document.getElementById('pipeline');
-      if(el && !el.getAttribute('data-rvpb') && window.__rvJobId) mount(window.__rvJobId);
+      if(el && window.__rvJobId && (el.getAttribute('data-rvpb')!==String(window.__rvJobId) || el.getAttribute('data-rvlang')!==langNow())) mount(window.__rvJobId);
     }catch(e){}
   }, 2000);
 })();</script><script id="rv742js">(function(){
@@ -4577,8 +4578,9 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     try{
       var el=document.getElementById('pipeline');
       if(!el || !window.RVPipelineBoard) return;
-      if(el.getAttribute('data-rvpb')===String(jobId)) return;
+      if(el.getAttribute('data-rvpb')===String(jobId) && el.getAttribute('data-rvlang')===langNow()) return;
       el.setAttribute('data-rvpb', String(jobId));
+      el.setAttribute('data-rvlang', langNow());
       el.innerHTML='';
       var board=window.RVPipelineBoard.create({
         el: el, jobId: Number(jobId), lang: langNow(),
@@ -4611,12 +4613,12 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
         el=document.createElement('div'); el.id='pipeline';
         card.parentNode.insertBefore(el, card);
       }
-      if(lastJob && !el.getAttribute('data-rvpb')) mount(lastJob);
+      if(lastJob && (el.getAttribute('data-rvpb')!==String(lastJob) || el.getAttribute('data-rvlang')!==langNow())) mount(lastJob);
     }catch(e){}
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv750js">(function(){
+})();</script><script id="rv751js">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
