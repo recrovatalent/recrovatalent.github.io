@@ -3057,6 +3057,7 @@ html body .dmlog::-webkit-scrollbar,html body .dmthreads::-webkit-scrollbar,html
   return null;
  }
  function place(){
+  if(window.__rv735) return;
   try{
    var n=document.querySelector('nav'); if(!n)return;
    var vw=window.innerWidth||document.documentElement.clientWidth;
@@ -4331,4 +4332,4 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     }catch(e){ return true; }
   }
   if(!install()){ var n=0; var iv=setInterval(function(){ n++; if(install()||n>60) clearInterval(iv); }, 250); }
-})();</script></body></html>
+})();</script><script id="rv735js">window.__rv735=true;</script><style id="rv735css">html body #nav,html body nav#nav{left:12px!important;right:12px!important;width:auto!important;max-width:none!important;box-sizing:border-box!important}</style></body></html>
