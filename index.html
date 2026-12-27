@@ -4084,7 +4084,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
 "sex"
 ]
 </script>
-<script id="rv725js">(function(){
+<script id="rv727js">(function(){
   var EN = ["fuck", "fucking", "fucked", "fucker", "motherfucker", "shit", "shitty", "bullshit", "bitch", "bitches", "cunt", "dick", "cock", "pussy", "asshole", "bastard", "whore", "slut", "nigger", "nigga", "faggot", "retard", "porn", "porno", "nudes", "xxx"];
   var AR = ["شرموط", "شرموطة", "شراميط", "قحبة", "قحب", "عرص", "عرصة", "عرصات", "خول", "خولات", "متناك", "متناكة", "نيك", "ينيك", "نياك", "منيك", "زبي", "زب", "طيز", "طيزك", "كس", "كسك", "كسها", "عاهر", "عاهرة", "عاهرات", "لبوة", "لبوه", "خرا", "خرية", "سكس", "سيكس", "ايروتيك", "بورن"];
   var SET = {};
@@ -4120,7 +4120,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     if(!t) return null;
     var parts = t.split(' ');
     for (var k=0;k<parts.length;k++){ if(SET[parts[k]]) return parts[k]; }
-    if(parts.length<=4){
+    if(parts.length<=4 || t.length<=40){
       var flat = collapse(text);
       if(flat && SET_FLAT[flat]) return SET_FLAT[flat];
     }
