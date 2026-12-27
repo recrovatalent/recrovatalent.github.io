@@ -3774,4 +3774,27 @@ html body #rvfoot{margin-top:0!important}
  }
  deco();
  try{new MutationObserver(deco).observe(document.body,{childList:true,subtree:true})}catch(e){}
+})();</script><script id="rv682js">(function(){
+ var orig=null;
+ function apply(){
+  try{
+   var n=document.getElementById('nav');if(!n)return;
+   if(window.innerWidth>=900){
+    if(orig===null)orig=n.getAttribute('style');
+    var s=n.style;
+    s.setProperty('left','0','important');s.setProperty('right','0','important');
+    s.setProperty('inset-inline-start','0','important');s.setProperty('inset-inline-end','0','important');
+    s.setProperty('bottom','0','important');s.setProperty('width','100%','important');
+    s.setProperty('max-width','none','important');s.setProperty('transform','none','important');
+    s.setProperty('border-radius','0','important');s.setProperty('justify-content','center','important');
+    s.setProperty('gap','10px','important');s.setProperty('padding-bottom','10px','important');
+    [].slice.call(n.children).forEach(function(c){c.style.setProperty('flex','0 0 auto','important');c.style.setProperty('min-width','132px','important');c.style.setProperty('max-width','132px','important')});
+    document.body.style.setProperty('padding-bottom','88px','important');
+   }else if(orig!==null){
+    n.setAttribute('style',orig);orig=null;
+    document.body.style.removeProperty('padding-bottom');
+   }
+  }catch(e){}
+ }
+ apply();window.addEventListener('resize',apply);setInterval(apply,800);
 })();</script></body></html>
