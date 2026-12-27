@@ -3735,4 +3735,19 @@ html body #nav{display:none!important}
 }
 html body #rvfoot{margin-top:0!important}
 </style>
-<style id="rv676css">#rvveil{display:none!important;visibility:hidden!important;pointer-events:none!important}html.rvsplash,html.rvsplash body{overflow:auto!important}</style></body></html>
+<style id="rv676css">#rvveil{display:none!important;visibility:hidden!important;pointer-events:none!important}html.rvsplash,html.rvsplash body{overflow:auto!important}</style><script id="rv677js">(function(){
+ function kill(){
+  try{
+   var v=document.getElementById('rvveil');
+   if(!v)return;
+   v.style.setProperty('display','none','important');
+   v.style.setProperty('visibility','hidden','important');
+   v.style.setProperty('pointer-events','none','important');
+   v.setAttribute('aria-hidden','true');
+  }catch(e){}
+ }
+ kill();
+ try{new MutationObserver(kill).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})}catch(e){}
+ document.addEventListener('DOMContentLoaded',kill);
+ [0,60,200,500,1200,2500].forEach(function(t){setTimeout(kill,t)});
+})();</script></body></html>
