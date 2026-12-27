@@ -4270,4 +4270,27 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     return true;
   }
   if(!wrap()){ var n=0; var iv=setInterval(function(){ n++; if(wrap()||n>80) clearInterval(iv); }, 250); }
+})();</script><style id="rv732css">html body .card .rvstats{overflow:visible!important;text-overflow:clip!important}html body .rvimp,html body .card .rvstats .rvimp{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}html body .actcounts{overflow:visible!important}</style><script id="rv732js">(function(){
+  function fix(){
+    try{
+      var els=document.querySelectorAll('.rvimp, .actcounts, .rvstats');
+      for(var i=0;i<els.length;i++){
+        var e=els[i];
+        e.style.setProperty('overflow','visible','important');
+        e.style.setProperty('text-overflow','clip','important');
+        if(e.classList.contains('rvimp')){ e.style.setProperty('white-space','nowrap','important'); e.style.setProperty('flex','0 0 auto','important'); e.style.setProperty('max-width','none','important'); }
+      }
+      var all=document.querySelectorAll('div,span,small');
+      for(var j=0;j<all.length;j++){
+        var t=all[j].textContent||'';
+        if(t.length<40 && /impression|ظهور/.test(t) && all[j].children.length===0){
+          all[j].style.setProperty('overflow','visible','important');
+          all[j].style.setProperty('text-overflow','clip','important');
+          all[j].style.setProperty('white-space','nowrap','important');
+          all[j].style.setProperty('max-width','none','important');
+        }
+      }
+    }catch(e){}
+  }
+  fix(); setTimeout(fix,800); setTimeout(fix,2000); setInterval(fix,2500);
 })();</script></body></html>
