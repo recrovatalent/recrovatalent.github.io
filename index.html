@@ -3789,7 +3789,7 @@ html body #rvfoot{margin-top:0!important}
     set(n,'left','0px');set(n,'right','0px');set(n,'inset-inline-start','0px');set(n,'inset-inline-end','0px');
     set(n,'bottom','0px');set(n,'width','100%');set(n,'max-width','none');set(n,'transform','none');
     set(n,'border-radius','0px');set(n,'justify-content','center');set(n,'gap','10px');set(n,'padding-bottom','10px');
-    set(n,'background','#1c1933');set(n,'background-image','none');set(n,'backdrop-filter','none');
+    set(n,'background',(document.documentElement.getAttribute('data-theme')==='dark')?'#1c1933':'#ffffff');set(n,'background-image','none');set(n,'backdrop-filter','none');
     [].slice.call(n.children).forEach(function(c){set(c,'flex','0 0 auto');set(c,'min-width','132px');set(c,'max-width','132px')});
     if(document.body.style.getPropertyValue('padding-bottom')!=='88px')document.body.style.setProperty('padding-bottom','88px','important');
    }else if(orig!==null){
@@ -3800,6 +3800,7 @@ html body #rvfoot{margin-top:0!important}
  }
  apply();window.addEventListener('resize',apply);
  try{new MutationObserver(apply).observe(document.body,{childList:true,subtree:false})}catch(e){}
+ try{new MutationObserver(apply).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
  setInterval(apply,1200);
 })();</script><style id="rv686css">
 body:has(.rvlik){overflow:hidden!important;overscroll-behavior:contain!important}
