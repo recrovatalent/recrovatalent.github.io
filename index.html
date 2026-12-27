@@ -3902,15 +3902,15 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
  addEventListener("hashchange",function(){setTimeout(check,150)});
  document.addEventListener("click",function(){setTimeout(check,500)},true);
  setInterval(check,2000);
-})();</script><style id="rv697css">html body #rvsplash,html body div#rvsplash{background:#ffffff!important;background-image:linear-gradient(170deg,#ffffff,#f5f2fd)!important}html.rvdark body #rvsplash,html.rvdark body div#rvsplash{background:#2b1266!important;background-image:none!important}</style><script id="rv721js">(function(){
+})();</script><style id="rv697css">html body #rvsplash,html body div#rvsplash{background:#ffffff!important;background-image:linear-gradient(170deg,#ffffff,#f5f2fd)!important}html.rvdark body #rvsplash,html.rvdark body div#rvsplash{background:#2b1266!important;background-image:none!important}</style><script id="rv722js">(function(){
   function navBtn(){ return document.querySelector('nav#nav button[data-p="alerts"]') || document.querySelector('#nav button[data-p="alerts"]'); }
   function topBtn(){ return document.getElementById('topalerts'); }
   function setBadge(n){
     try{
       var b = navBtn();
       if(b){
-        var old = b.querySelector('b.rvbcount');
-        if(n>0){ if(!old){ old=document.createElement('b'); old.className='rvbcount'; old.style.cssText='background:#dc2626;color:#fff;border-radius:10px;padding:0 6px;font-size:11px'; b.appendChild(old); } old.textContent=String(n); }
+        var old = b.querySelector('b.rvcount721');
+        if(n>0){ if(!old){ old=document.createElement('b'); old.className='rvcount721'; old.style.cssText='background:#dc2626;color:#fff;border-radius:10px;padding:0 6px;font-size:11px;margin-inline-start:4px'; b.appendChild(old); } old.textContent=String(n); }
         else if(old){ old.parentNode.removeChild(old); }
       }
       var t = topBtn();
@@ -3921,20 +3921,29 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
       }
     }catch(e){}
   }
+  window.rvSetAlertsBadge = setBadge;
+  async function count(){
+    try{
+      if(typeof sb==='undefined' || typeof me==='undefined' || !me) return null;
+      var c = await sb.from('notifications').select('*',{count:'exact',head:true}).eq('user_id',me.id).eq('read',false).neq('kind','message');
+      return (c && typeof c.count==='number') ? c.count : 0;
+    }catch(e){ return null; }
+  }
+  async function refreshBadge(){ var n=await count(); if(n!==null) setBadge(n); return n; }
+  window.rvRefreshAlertsBadge = refreshBadge;
   async function sync(){
     try{
       if(typeof sb==='undefined' || typeof me==='undefined' || !me) return;
       await sb.from('notifications').update({read:true}).eq('user_id',me.id).eq('read',false).neq('kind','message');
-      var c = await sb.from('notifications').select('*',{count:'exact',head:true}).eq('user_id',me.id).eq('read',false).neq('kind','message');
-      var n = (c && typeof c.count==='number') ? c.count : 0;
-      try{ unread=n; }catch(e){}
-      setBadge(n);
+      var n = await count();
+      if(n!==null) setBadge(n);
+      try{ unread=(n||0); }catch(e){}
       var rows=document.querySelectorAll('.newalert');
       for(var i=0;i<rows.length;i++) rows[i].classList.remove('newalert');
       var br=document.querySelectorAll('#rvbell .rvbr.un');
       for(var j=0;j<br.length;j++) br[j].classList.remove('un');
       var bc=document.querySelector('#rvbell .rvbcount');
-      if(bc && n===0 && bc.parentNode) bc.parentNode.removeChild(bc);
+      if(bc && !n && bc.parentNode) bc.parentNode.removeChild(bc);
       return n;
     }catch(e){ return null; }
   }
@@ -3945,11 +3954,13 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     if(t && t.id==='rvbmk'){ e.stopPropagation(); e.stopImmediatePropagation(); e.preventDefault(); sync(); }
   }, true);
   function wrapGo(){
-    if(typeof window.go!=='function' || window.go.__rv721) return false;
+    if(typeof window.go!=='function' || window.go.__rv722) return false;
     var g=window.go;
     var w=function(){ var a=arguments; var r=g.apply(this,a); try{ if(a && a[0]==='alerts'){ setTimeout(function(){ sync(); }, 700); } }catch(e){} return r; };
-    w.__rv721=true; window.go=w; return true;
+    w.__rv722=true; window.go=w; return true;
   }
   if(!wrapGo()){ var tries=0; var iv=setInterval(function(){ tries++; if(wrapGo()||tries>40) clearInterval(iv); },250); }
-  try{ if(typeof page!=='undefined' && page==='alerts'){ setTimeout(sync, 600); } }catch(e){}
+  setTimeout(function(){ refreshBadge(); }, 2500);
+  setInterval(function(){ try{ if(document.visibilityState==='visible') refreshBadge(); }catch(e){} }, 20000);
+  try{ if(typeof page!=='undefined' && page==='alerts'){ setTimeout(sync, 800); } }catch(e){}
 })();</script></body></html>
