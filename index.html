@@ -4614,7 +4614,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv744js">(function(){
+})();</script><script id="rv745js">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
@@ -4726,6 +4726,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
       var anchor=document.getElementById('pipeline');
       var looksLikeApplicants = !!anchor || !!app.querySelector('.aptabs') || /المتقدمون|Applicants/.test((app.querySelector('h2')||{}).textContent||'');
       if(!looksLikeApplicants) return;
+      if(anchor && anchor.getAttribute('data-rvpb')) job=Number(anchor.getAttribute('data-rvpb'));
       if(!document.getElementById('rvats')) panel();
       var el=document.getElementById('pipeline');
       if(!el && job){
