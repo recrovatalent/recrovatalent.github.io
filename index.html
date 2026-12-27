@@ -1937,7 +1937,7 @@ function build(host,id,n){
    var bar=host.parentNode.querySelector('.actbar');
    var ref=bar?bar:host;
    if(ref.parentNode)ref.parentNode.insertBefore(d,ref.nextSibling);
-   try{
+   var doFit=function(){ try{
      if(sp.scrollWidth>sp.clientWidth+1){
        var fw=nm.split(/\s+/)[0];
        sp.textContent=full(fw);
@@ -1945,7 +1945,8 @@ function build(host,id,n){
          sp.textContent = mine ? (ar?('أعجبك أنت و'+(others)+' آخرين'):('Liked by you and '+others+' others')) : (ar?('أعجب بـ '+(others)+' آخرين'):('Liked by '+others+' others'));
        }
      }
-   }catch(e){}
+   }catch(e){} };
+   doFit(); setTimeout(doFit,60); setTimeout(doFit,400);
   });
  }catch(e){}
 }
@@ -4216,7 +4217,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     return true;
   }
   if(!install()){ var n=0; var iv=setInterval(function(){ n++; if(install()||n>60) clearInterval(iv); }, 250); }
-})();</script><style id="rv729css">html body .card .rvstats{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important;min-width:0!important}html body .card .rvstats .rvimp{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}html body .card .rvstats .rvlikedby{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important}html body .rvlikedby .rvlbtext{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}</style><script id="rv728js">(function(){
+})();</script><style id="rv731css">html body .card .rvstats{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 10px!important;min-width:0!important}html body .card .rvstats .rvimp{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}html body .card .rvstats .rvlikedby{flex:1 1 100%!important;width:100%!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important}html body .rvlikedby .rvlbtext{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}</style><script id="rv728js">(function(){
   function msg(){
     var ar=true;
     try{ ar = (typeof lang!=='undefined' ? lang!=='en' : true); }catch(e){}
