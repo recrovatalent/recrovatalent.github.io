@@ -3102,6 +3102,21 @@ html body .dmlog::-webkit-scrollbar,html body .dmthreads::-webkit-scrollbar,html
   var n=Math.max(1,count-1);
   return ar?('أعجب بـ '+list[0]+' و'+n+' آخرين'):('Liked by '+list[0]+' and '+n+' others');
  }
+ function firstWord(n){ return String(n||'').trim().split(/\s+/)[0]||''; }
+ function labelShort(names,me,count){
+  var ar=isAr();
+  var others=names.filter(function(x){return x.id!==me});
+  var mine=names.some(function(x){return x.id===me});
+  var list=others.map(function(x){return firstWord(x.name)});
+  if(mine){
+   if(!list.length) return ar?'أعجبك هذا':'Liked by you';
+   if(count>2){ var r=Math.max(1,count-2); return ar?('أعجبك أنت و'+list[0]+' و'+r+' آخرين'):('Liked by you, '+list[0]+' and '+r+' others'); }
+   return ar?('أعجبك أنت و'+list[0]):('Liked by you and '+list[0]);
+  }
+  if(!list.length) return ar?(count+' إعجاب'):(count+(count===1?' like':' likes'));
+  if(count>1){ var n=Math.max(1,count-1); return ar?('أعجب بـ '+list[0]+' و'+n+' آخرين'):('Liked by '+list[0]+' and '+n+' others'); }
+  return ar?('أعجب بـ '+list[0]):('Liked by '+list[0]);
+ }
  function render(postId,count,host){
   sb.from('likes').select('user_id,profiles(name)').eq('post_id',postId).limit(12).then(function(r){
    var rows=(r&&r.data)||[];
@@ -3130,6 +3145,15 @@ html body .dmlog::-webkit-scrollbar,html body .dmthreads::-webkit-scrollbar,html
    }
    var t=box.querySelector('.rvlbtext');
    if(t&&t.textContent!==text)t.textContent=text;
+   try{
+     if(t && t.scrollWidth > t.clientWidth+1){
+       t.textContent = labelShort(names, meId(), count);
+       if(t.scrollWidth > t.clientWidth+1){
+         var arx=isAr();
+         t.textContent = arx ? ('أعجبك أنت و'+count+' آخرين') : ('Liked by you and '+count+' others');
+       }
+     }
+   }catch(e){}
    box.style.display=(count>0)?'':'none';
   }).catch(function(){});
  }
@@ -4175,7 +4199,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     return true;
   }
   if(!install()){ var n=0; var iv=setInterval(function(){ n++; if(install()||n>60) clearInterval(iv); }, 250); }
-})();</script><style id="rv724css">html body .card .rvstats{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important;min-width:0!important}html body .card .rvstats .rvimp{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}html body .card .rvstats .rvlikedby{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important}html body .rvlikedby .rvlbtext{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}</style><script id="rv728js">(function(){
+})();</script><style id="rv729css">html body .card .rvstats{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important;min-width:0!important}html body .card .rvstats .rvimp{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}html body .card .rvstats .rvlikedby{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important}html body .rvlikedby .rvlbtext{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}</style><script id="rv728js">(function(){
   function msg(){
     var ar=true;
     try{ ar = (typeof lang!=='undefined' ? lang!=='en' : true); }catch(e){}
