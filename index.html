@@ -4406,4 +4406,53 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
       else toast(ar()?'تعذر فتح القائمة':'Could not open the menu');
     }catch(e){}
   };
+})();</script><script id="rv739js">(function(){
+  function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
+  function toast(msg){
+    try{ if(typeof rvToast==='function'){ rvToast(msg); return; } }catch(e){}
+    try{
+      var d=document.createElement('div'); d.textContent=msg;
+      d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:110px;z-index:2147483100;background:#1c1933;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35)';
+      document.body.appendChild(d);
+      setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 3800);
+    }catch(e){}
+  }
+  async function reportPost(id){
+    try{
+      if(typeof sb==='undefined' || typeof me==='undefined' || !me){ toast(ar()?'سجّل الدخول أولاً':'Sign in first'); return; }
+      var r = await sb.from('post_reports').insert({post_id:Number(id), reporter_id: me.id, reason:'user'});
+      if(r && r.error){
+        if(String(r.error.code)==='23505'){ toast(ar()?'تم الإبلاغ عن هذا المنشور بالفعل':'You already reported this post'); return; }
+        toast((ar()?'تعذر إرسال البلاغ: ':'Could not send the report: ')+(r.error.message||'')); return;
+      }
+      toast(ar()?'تم إرسال البلاغ للمراجعة':'Report sent for review');
+    }catch(e){ toast(ar()?'تعذر إرسال البلاغ':'Could not send the report'); }
+  }
+  window.rvReportPost = reportPost;
+  async function openMenu(id){
+    var mine=false;
+    try{
+      var q = await sb.from('posts').select('author_id').eq('id',Number(id)).single();
+      if(q && q.data && typeof me!=='undefined' && me) mine = (q.data.author_id===me.id);
+    }catch(e){}
+    var items=[];
+    items.push([ ar()?'نسخ رابط المنشور':'Copy post link', function(){
+      try{ navigator.clipboard.writeText(location.origin+location.pathname+'?post='+id); }catch(e){}
+      toast(ar()?'تم نسخ الرابط':'Link copied');
+    }]);
+    if(!mine) items.push([ ar()?'الإبلاغ عن المنشور':'Report post', function(){ reportPost(id); } ]);
+    else items.push([ ar()?'حذف المنشور':'Delete post', function(){ try{ if(typeof delPost==='function' && confirm(ar()?'حذف المنشور؟':'Delete this post?')) delPost(Number(id)); }catch(e){} } ]);
+    if(typeof sheet==='function') sheet(items); else toast(ar()?'تعذر فتح القائمة':'Could not open the menu');
+  }
+  window.rvPostMenu = openMenu;
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    if(!t || !t.closest) return;
+    var b=t.closest('.postmenu-btn,[data-postmenu]');
+    if(!b) return;
+    var id=b.getAttribute('data-postmenu');
+    if(!id) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    openMenu(id);
+  }, true);
 })();</script></body></html>
