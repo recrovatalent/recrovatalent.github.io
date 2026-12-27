@@ -3610,4 +3610,64 @@ document.addEventListener("click",function(ev){
  }
  logoFix();
  setTimeout(logoFix,600);setTimeout(logoFix,1600);setTimeout(logoFix,3000);
-})();</script><style id="rv652css">html body #nav{position:fixed!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:12px!important;right:12px!important;z-index:30!important;margin:0!important}html body header .logo img{max-height:38px!important;max-width:38px!important;object-fit:contain!important}</style></body></html>
+})();</script><style id="rv652css">html body #nav{position:fixed!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:12px!important;right:12px!important;z-index:30!important;margin:0!important}html body header .logo img{max-height:38px!important;max-width:38px!important;object-fit:contain!important}</style><style id="rv664css">
+#rvappver{position:fixed;left:0;right:0;bottom:calc(88px + env(safe-area-inset-bottom,0px));text-align:center;font:500 10px system-ui;color:#8f8fa8;z-index:24;pointer-events:none;letter-spacing:.2px}
+html.rvdark #rvappver{color:#7c7c96}
+#rvupd{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(8,8,20,.55);padding:18px}
+#rvupd .u{background:#fff;color:#171727;border-radius:16px;max-width:330px;width:100%;padding:18px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+html.rvdark #rvupd .u{background:#221a3f;color:#f2eefb}
+#rvupd h3{margin:0 0 6px;font-size:16px}
+#rvupd p{margin:0 0 14px;font-size:13px;line-height:1.45;opacity:.85}
+#rvupd .row{display:flex;gap:8px}
+#rvupd a.b,#rvupd button.b{flex:1;display:block;text-align:center;border:0;border-radius:11px;padding:11px 10px;font:600 13px system-ui;background:#5B2DE8;color:#fff;text-decoration:none}
+#rvupd button.o{flex:0 0 auto;background:transparent;color:inherit;opacity:.7;font-weight:500}
+.rvsetver{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid rgba(128,128,160,.22);margin-top:10px;font-size:14px}
+.rvsetver .v{opacity:.75;font-size:13px}
+.rvsetver a{color:#5B2DE8;font-weight:600;text-decoration:none}
+</style><script id="rv664js">(function(){
+ function isAr(){try{var d=document.documentElement;if((d.lang||"").toLowerCase().indexOf("ar")===0)return true;if(d.getAttribute("dir")==="rtl")return true}catch(e){}return false}
+ function T(a,b){return isAr()?a:b}
+ function ver(){var u="",q="",s="";try{u=(navigator.userAgent.match(/RecrovaApp\/([0-9.]+)/)||[])[1]||""}catch(e){}
+  try{q=(location.search.match(/[?&]appv=([0-9.]+)/)||[])[1]||""}catch(e){}
+  try{s=sessionStorage.getItem("rvappv")||""}catch(e){}
+  var v=u||q||s;if(q){try{sessionStorage.setItem("rvappv",q)}catch(e){}}
+  return v||null}
+ function cmp(a,b){var A=String(a).split(".").map(Number),B=String(b).split(".").map(Number);for(var i=0;i<3;i++){var x=A[i]||0,y=B[i]||0;if(x!==y)return x>y?1:-1}return 0}
+ var APP=ver();if(!APP)return;
+ function bottomLine(){
+   if(document.getElementById("rvappver"))return;
+   var d=document.createElement("div");d.id="rvappver";d.textContent=T("الإصدار ","Version ")+APP;document.body.appendChild(d);
+ }
+ function settingsRow(){
+   try{
+     var h=[].slice.call(document.querySelectorAll("#app .card h2")).filter(function(x){var t=(x.textContent||"").trim();return t==="Settings"||t==="الإعدادات"})[0];
+     if(!h)return;
+     var card=h.parentNode;
+     if(card.querySelector(".rvsetver"))return;
+     var row=document.createElement("div");row.className="rvsetver";
+     row.innerHTML='<span>'+T("النسخة","Version")+'</span><span class="v">'+APP+'</span>';
+     card.appendChild(row);
+   }catch(e){}
+ }
+ function updateBox(latest,code){
+   if(document.getElementById("rvupd"))return;
+   var w=document.createElement("div");w.id="rvupd";
+   w.innerHTML='<div class="u"><h3>'+T("تحديث متوفر","Update available")+'</h3><p>'+T("فيه نسخة أحدث ("+latest+"). نزّلها وثبّتها فوق القديمة.","A newer version ("+latest+") is ready. Download it and install over the old one.")+'</p><div class="row"><a class="b" target="_blank" rel="noopener" href="'+'https://recrovatalent.github.io/download.html'+'">'+T("تنزيل التحديث","Download update")+'</a><button class="o" type="button">'+T("لاحقًا","Later")+'</button></div></div>';
+   w.querySelector("button.o").addEventListener("click",function(){try{w.remove()}catch(e){}});
+   w.addEventListener("click",function(ev){if(ev.target===w){try{w.remove()}catch(e){}}});
+   document.body.appendChild(w);
+ }
+ function check(){
+   try{
+     fetch("https://recrovatalent.github.io/version.json?cb="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+       if(!j||!j.version)return;
+       if(cmp(j.version,APP)>0)updateBox(j.version,j.versionCode);
+     }).catch(function(){});
+   }catch(e){}
+ }
+ function pass(){bottomLine();settingsRow()}
+ pass();
+ try{new MutationObserver(pass).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ setInterval(pass,1500);
+ setTimeout(check,2500);
+})();</script></body></html>
