@@ -36,7 +36,7 @@
 
   position: relative;
   display: block;
-  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+  font-family: inherit;
   font-size: 14px;
   color: var(--rvpb-ink);
   background: var(--rvpb-page);
@@ -724,3 +724,13 @@
   cursor: pointer;
 }
 .rvpb .rvpb-note-save:disabled { opacity: .45; cursor: default; }
+
+/* stage labels follow the site's own small labels */
+.rvpb .rvpb-chip,
+.rvpb .rvpb-pill-name,
+.rvpb .rvpb-col-name,
+.rvpb .rvpb-sheet-name,
+.rvpb .rvpb-note-b,
+.rvpb .rvpb-note-m {
+  font-family: inherit;
+}
