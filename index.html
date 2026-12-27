@@ -3516,7 +3516,6 @@ document.addEventListener("click",function(ev){
      var h=app.innerHTML;
      if(!h||h.length<400)return;
      var hd="";
-     try{if(settled()){var hh=document.querySelector("header");if(hh)hd=hh.innerHTML;}}catch(e){}
      sessionStorage.setItem(K,JSON.stringify({p:page,h:h,hd:hd,y:window.scrollY,t:Date.now()}));
    }catch(e){}
  }
@@ -3535,7 +3534,7 @@ document.addEventListener("click",function(ev){
      var app=document.getElementById("app");
      if(!app)return false;
      if(document.body.classList.contains("booted"))return false;
-     if(c.hd){try{var hh=document.querySelector("header");if(hh)hh.innerHTML=c.hd;}catch(e){}}
+     /* header markup is NOT restored: it would drop the app's own listeners on the messages/bell buttons */
      app.innerHTML=c.h;
      document.body.classList.add("booted");
      window.__rvPainted=1;
