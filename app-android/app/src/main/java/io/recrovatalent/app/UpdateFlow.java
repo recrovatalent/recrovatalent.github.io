@@ -163,7 +163,8 @@ class UpdateFlow {
     }
 
     void showProgress(int pct, String label) {
-        if (!act.isFinishing()) buildSheet();
+        if (act.isFinishing()) return;
+        buildSheet();
         if (sheet.getParent() == null && act.getWindow() != null) {
             ((ViewGroup) act.getWindow().getDecorView()).addView(sheet,
                     new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -176,7 +177,8 @@ class UpdateFlow {
     }
 
     void showFailure(String reason) {
-        if (!act.isFinishing()) buildSheet();
+        if (act.isFinishing()) return;
+        buildSheet();
         if (sheet.getParent() == null && act.getWindow() != null) {
             ((ViewGroup) act.getWindow().getDecorView()).addView(sheet,
                     new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
