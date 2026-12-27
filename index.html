@@ -4614,7 +4614,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv746js">(function(){
+})();</script><script id="rv747js">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
@@ -4670,7 +4670,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     if(r.error){ out('<span style="color:#b3261e">'+esc(r.error.message)+'</span>'); return; }
     var rows=r.data||[];
     if(!rows.length){ out('<span class="muted">'+(ar()?'لا نتائج':'No results')+'</span>'); return; }
-    out(rows.map(function(x){ return rowHtml(x.application_id, x.score, esc((x.headline||''))); }).join(''));
+    out(rows.map(function(x){ var hl=esc(x.headline||'').replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>'); return rowHtml(x.application_id, x.score, hl); }).join(''));
   }
   async function doRank(){
     if(!job) return;
