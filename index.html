@@ -3657,36 +3657,34 @@ document.addEventListener("click",function(ev){
  setTimeout(loadMine,1200);setTimeout(loadMine,3500);setTimeout(loadMine,7000);
  setInterval(refresh,6000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
-})();</script><style id="rv651css">html body #comments-37 .commentrow,html body .commentrow{margin-bottom:6px!important}html body .commentrow+.muted,html body .commentrow+a.muted{margin-top:0!important}html body #rvdockcover{z-index:19!important}</style><script id="rv651js">(function(){
+})();</script><style id="rv651css">html body #comments-37 .commentrow,html body .commentrow{margin-bottom:6px!important}html body .commentrow+.muted,html body .commentrow+a.muted{margin-top:0!important}</style><script id="rv652js">(function(){
  function fitFrames(){
    try{
      [].slice.call(document.querySelectorAll('.frameword')).forEach(function(el){
        var host=el.parentElement;if(!host)return;
        var avail=(host.clientWidth||40)-2;
-       el.style.overflow='visible';el.style.whiteSpace='nowrap';el.style.maxWidth='none';
-       el.style.fontSize='5px';
+       if(avail<8)return;
+       el.style.setProperty('overflow','visible','important');
+       el.style.setProperty('white-space','nowrap','important');
+       el.style.setProperty('max-width','none','important');
+       el.style.setProperty('font-size','5px','important');
        var w=el.scrollWidth||0;
-       if(w>avail&&w>0){el.style.fontSize=Math.max(2.6,5*avail/w).toFixed(2)+'px'}
+       if(w>avail&&w>0){el.style.setProperty('font-size',Math.max(2.6,5*avail/w).toFixed(2)+'px','important')}
      });
    }catch(e){}
  }
- function dockCover(){
+ var t=0;
+ function soon(){clearTimeout(t);t=setTimeout(fitFrames,120)}
+ try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ addEventListener('resize',soon);
+ function logoFix(){
    try{
-     var d=document.getElementById('nav');
-     var el=document.getElementById('rvdockcover');
-     if(!d){if(el)el.style.display='none';return}
-     if(!el){el=document.createElement('div');el.id='rvdockcover';document.body.appendChild(el)}
-     var r=d.getBoundingClientRect();
-     if(r.height<20||r.top>innerHeight-10||getComputedStyle(d).display==='none'){el.style.display='none';return}
-     var bg=getComputedStyle(document.body).backgroundColor;
-     if(!bg||bg==='rgba(0, 0, 0, 0)')bg=getComputedStyle(document.documentElement).backgroundColor;
-     el.style.cssText='position:fixed;left:0;right:0;bottom:0;height:'+Math.round(innerHeight-r.top+2)+'px;background:'+bg+';z-index:19;pointer-events:none;display:block';
+     [].slice.call(document.querySelectorAll('header .logo img')).forEach(function(img){
+       if(!img.getAttribute('src')&&window.RLOGO){img.src=window.RLOGO;img.style.objectFit='contain'}
+     });
    }catch(e){}
  }
- function pass(){fitFrames();dockCover()}
- var t=0;
- function soon(){clearTimeout(t);t=setTimeout(pass,120)}
- try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
- addEventListener('resize',soon);addEventListener('scroll',soon,{passive:true});
- pass();setTimeout(pass,300);setTimeout(pass,900);setTimeout(pass,1800);setInterval(pass,1500);
-})();</script></body></html>
+ function pass(){fitFrames();logoFix()}
+ fitFrames();logoFix();
+ setTimeout(pass,300);setTimeout(pass,900);setTimeout(pass,1800);setTimeout(pass,3000);setInterval(pass,1500);
+})();</script><style id="rv652css">html body #nav{position:fixed!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:12px!important;right:12px!important;z-index:30!important;margin:0!important}html body header .logo img{max-height:38px!important;max-width:38px!important;object-fit:contain!important}</style></body></html>
