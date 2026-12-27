@@ -1151,9 +1151,9 @@ html body.rvthread .rvcomp{position:sticky!important;bottom:calc(12px + env(safe
  var t0=performance.now(),done=false;
  function lift(){if(done)return;done=true;try{window.__rvSplashGone=Math.round(performance.now())}catch(e){}try{s.classList.add('bye');s.style.setProperty('opacity','0','important');s.style.setProperty('pointer-events','none','important');setTimeout(function(){try{s.remove()}catch(e){}},420)}catch(e){}}
  function ready(){try{if(document.body.classList.contains('booted')){var a=document.getElementById('app');if(a&&a.innerHTML.length>200){lift();return true}}}catch(e){}return false}
- var HOLD=1000;
+ var HOLD=380;
  function cardOut(){try{var c=s.querySelector(".rvfc");if(c)c.style.setProperty("animation","rvflipout .42s cubic-bezier(.5,0,.8,.4) forwards","important")}catch(e){}}
- var iv=setInterval(function(){var t=performance.now()-t0;if(ready()){clearInterval(iv);lift();return}if(t>HOLD){clearInterval(iv);cardOut();setTimeout(lift,60);var iv2=setInterval(function(){if(ready()){clearInterval(iv2);lift()}},40);setTimeout(function(){clearInterval(iv2)},4000)}},40);
+ var iv=setInterval(function(){var t=performance.now()-t0;var shell=!!document.querySelector("header")&&(!!document.getElementById("app")&&document.getElementById("app").querySelector(".rvskel"));if(ready()){clearInterval(iv);lift();return}if(t>=HOLD&&shell){clearInterval(iv);cardOut();setTimeout(lift,90);return}if(t>2500){clearInterval(iv);cardOut();setTimeout(lift,60);var iv2=setInterval(function(){if(ready()){clearInterval(iv2);lift()}},40);setTimeout(function(){clearInterval(iv2)},4000)}},40);
  ['touchstart','wheel','keydown','pointerdown'].forEach(function(ev){window.addEventListener(ev,function(){if(performance.now()-t0>700)lift()},{passive:true,once:true})});
 })();</script><script id="rvsplashcap">
 (function(){
@@ -3780,6 +3780,7 @@ html body #rvfoot{margin-top:0!important}
  function apply(){
   try{
    var n=document.getElementById('nav');if(!n)return;
+   if(!document.body.classList.contains('booted')){n.style.setProperty('display','flex','important');n.style.setProperty('opacity','1','important')}
    if(window.innerWidth>=900){
     if(orig===null)orig=n.getAttribute('style');
     set(n,'left','0px');set(n,'right','0px');set(n,'inset-inline-start','0px');set(n,'inset-inline-end','0px');
@@ -3797,4 +3798,26 @@ html body #rvfoot{margin-top:0!important}
  apply();window.addEventListener('resize',apply);
  try{new MutationObserver(apply).observe(document.body,{childList:true,subtree:false})}catch(e){}
  setInterval(apply,1200);
+})();</script><style id="rv684css">html.rvshell body:not(.booted)>*:not(script):not(style):not(#rvflip):not(#rvsplash):not(header):not(#nav):not(#app){visibility:hidden!important}html.rvshell body:not(.booted) header .bar>*:not(.logo){visibility:visible!important}html.rvshell body:not(.booted) #app::before{display:none!important}html.rvshell body:not(.booted) #app>.rvskel{visibility:visible!important}html.rvshell body:not(.booted) #nav{display:flex!important;opacity:1!important;transform:none!important}html body.booted .rvskel{display:none!important}.rvskel .sk{background:rgba(255,255,255,.055);border-radius:9px;display:block}.rvskel .skc{padding:14px}</style><script id="rv684js">(function(){
+ try{document.documentElement.classList.add('rvshell')}catch(e){}
+ function feedSk(){return '<div class="card rvskel" data-sk="1"><div class="skc"><div class="sk" style="height:46px;width:100%"></div><div class="sk" style="height:16px;width:38%;margin-top:14px"></div><div class="sk" style="height:150px;width:100%;margin-top:14px"></div></div></div>'}
+ function sideSk(){return '<div class="card rvside rvskel" data-sk="1"><div class="skc"><div class="sk" style="height:64px;width:64px;border-radius:50%;margin:0 auto"></div><div class="sk" style="height:14px;width:60%;margin:14px auto 0"></div><div class="sk" style="height:12px;width:80%;margin:10px auto 0"></div><div class="sk" style="height:12px;width:70%;margin:8px auto 0"></div></div></div>'}
+ var done=false;
+ function build(){
+  if(done)return;
+  var app=document.getElementById('app');
+  if(!app)return;
+  if(document.body.classList.contains('booted')){done=true;return}
+  if(app.querySelector('.rvskel'))return;
+  var wide=window.innerWidth>=900;
+  var html='';
+  if(wide)html+='<div class="card rvside rvl rvskel" data-sk="1"><div class="skc"><div class="sk" style="height:56px;width:56px;border-radius:50%"></div><div class="sk" style="height:13px;width:70%;margin-top:12px"></div><div class="sk" style="height:11px;width:50%;margin-top:9px"></div></div></div>';
+  html+=feedSk();
+  if(wide)html+='<div class="card rvside rvr rvskel" data-sk="1"><div class="skc"><div class="sk" style="height:13px;width:55%"></div><div class="sk" style="height:11px;width:80%;margin-top:10px"></div><div class="sk" style="height:11px;width:65%;margin-top:8px"></div><div class="sk" style="height:11px;width:75%;margin-top:8px"></div></div></div>';
+  app.insertAdjacentHTML('beforeend',html);
+ }
+ function clearSk(){[].slice.call(document.querySelectorAll('.rvskel')).forEach(function(e){e.remove()})}
+ var iv=setInterval(function(){build();if(document.body.classList.contains('booted')){clearSk();done=true;clearInterval(iv)}},60);
+ setTimeout(function(){clearInterval(iv);if(document.body.classList.contains('booted'))clearSk()},9000);
+ window.addEventListener('resize',function(){if(!document.body.classList.contains('booted')){clearSk();done=false;build()}});
 })();</script></body></html>
