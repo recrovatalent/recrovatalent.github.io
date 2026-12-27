@@ -3570,7 +3570,14 @@ document.addEventListener("click",function(ev){
      var r=d.getBoundingClientRect();
      if(r.top<0||r.top>innerHeight-160)return;
      var h=Math.round(innerHeight-r.top);
-     if(h>120)document.documentElement.style.setProperty("--rvchatmax",h+"px");
+     if(h>120){
+       document.documentElement.style.setProperty("--rvchatmax",h+"px");
+       d.style.setProperty("height",h+"px","important");
+       d.style.setProperty("max-height",h+"px","important");
+       d.style.setProperty("top","auto","important");
+       d.style.setProperty("bottom","auto","important");
+       d.style.setProperty("padding-bottom","0","important");
+     }
      var tid=(typeof chatWith!=="undefined"&&chatWith)?String(chatWith):"";
      var l=log();
      if(l&&(force||tid!==lastT)){l.scrollTop=l.scrollHeight;lastT=tid;}
