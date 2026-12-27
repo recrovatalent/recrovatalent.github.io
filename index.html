@@ -4524,8 +4524,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css">
-<script src="pipeline-board.js"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=749">
+<script src="pipeline-board.js?v=749"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -4541,6 +4541,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
         jobId: jobId,
         lang: langNow(),
         source: window.RVPipelineBoard.supabaseSource(sb),
+        meId: (function(){ try { return (typeof me!=='undefined' && me && me.id) ? me.id : null; }catch(e){ return null; } })(),
         avatarUrl: function(a){ try{ return (a && a.avatar_path && typeof imageURL==='function') ? imageURL(a.avatar_path) : null; }catch(e){ return null; } },
         onCv: function(app){ try{ if(app && app.cv_path){ sb.storage.from('recrova-cvs').createSignedUrl(app.cv_path, 900).then(function(r){ if(r && r.data && r.data.signedUrl) window.open(r.data.signedUrl,'_blank'); }); } }catch(e){} }
       });
@@ -4582,6 +4583,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
       var board=window.RVPipelineBoard.create({
         el: el, jobId: Number(jobId), lang: langNow(),
         source: window.RVPipelineBoard.supabaseSource(sb),
+        meId: (function(){ try { return (typeof me!=='undefined' && me && me.id) ? me.id : null; }catch(e){ return null; } })(),
         avatarUrl: function(a){ try{ return (a && a.avatar_path && typeof imageURL==='function') ? imageURL(a.avatar_path) : null; }catch(e){ return null; } },
         onCv: function(app){ try{ if(app && app.cv_path){ sb.storage.from('recrova-cvs').createSignedUrl(app.cv_path,900).then(function(r){ if(r&&r.data&&r.data.signedUrl) window.open(r.data.signedUrl,'_blank'); }); } }catch(e){} }
       });
@@ -4614,7 +4616,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv748js">(function(){
+})();</script><script id="rv749js">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
