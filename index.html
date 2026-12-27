@@ -4293,4 +4293,20 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     }catch(e){}
   }
   fix(); setTimeout(fix,800); setTimeout(fix,2000); setInterval(fix,2500);
+})();</script><script id="rv733js">(function(){
+  function onFeed(){
+    try{ if(typeof page!=='undefined' && page) return page==='feed'; }catch(e){}
+    var q=location.search||''; var h=location.hash||'';
+    return /screen=feed/.test(q) || h==='#feed' || (q===''&&h==='');
+  }
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    var logo = t && t.closest ? t.closest('header .logo') : null;
+    if(!logo) return;
+    if(onFeed()){
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      try{ if(typeof feed==='function'){ feed(); return; } }catch(err){}
+      try{ if(typeof go==='function') go('feed'); }catch(err){}
+    }
+  }, true);
 })();</script></body></html>
