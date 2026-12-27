@@ -3446,8 +3446,9 @@ document.addEventListener("click",function(ev){
  function pass(){
    try{
      [].slice.call(document.querySelectorAll('.actcounts .lkct')).forEach(function(b){
-       if(b.hasAttribute('onclick'))b.removeAttribute('onclick');
-       b.style.cursor='default';
+       var lid=b.getAttribute('data-likes');
+       if(lid&&!b.hasAttribute('onclick'))b.setAttribute('onclick','rvLikers('+lid+')');
+       b.style.cursor='pointer';
      });
      [].slice.call(document.querySelectorAll('.rvlikedby')).forEach(function(el){
        if(el.dataset.rvlk)return;
@@ -3587,4 +3588,57 @@ document.addEventListener("click",function(ev){
  setTimeout(function(){fit(true)},60);setTimeout(function(){fit(true)},300);setTimeout(function(){fit(true)},900);setTimeout(function(){fit(true)},1600);
  document.addEventListener("click",function(){setTimeout(function(){fit(false)},150)},true);
  setInterval(function(){fit(false)},1200);
+})();</script><style id="rv649css">html body .actcounts .lkct{min-height:44px!important;min-width:44px!important;padding:0 10px!important;cursor:pointer!important;border-radius:12px!important}html body .actcounts .lkct:active{background:rgba(255,255,255,.06)!important}</style><script id="rv649js">(function(){
+ var mine=null,busy=false;
+ function myId(){try{return me&&me.id}catch(e){return null}}
+ function cards(){return [].slice.call(document.querySelectorAll('.actcounts .lkct[data-likes]'))}
+ function barOf(b){var c=b.closest('.card');return c?c.querySelector('.actbar .act[onclick^="like("]'):null}
+ function paint(){
+   if(!mine)return;
+   cards().forEach(function(b){
+     var id=b.getAttribute('data-likes'),btn=barOf(b);if(!btn)return;
+     var on=!!mine[id];
+     btn.classList.toggle('on',on);
+     btn.setAttribute('onclick','like('+id+','+on+')');
+   });
+ }
+ async function loadMine(){
+   try{
+     var u=myId();if(!u)return;
+     var r=await sb.from('likes').select('post_id').eq('user_id',u);
+     mine={};(r.data||[]).forEach(function(x){mine[x.post_id]=1});
+     window.__myLikes=mine;paint();
+   }catch(e){}
+ }
+ async function refresh(){
+   if(document.hidden||busy)return;busy=true;
+   try{
+     var ids=cards().map(function(b){return b.getAttribute('data-likes')}).filter(Boolean);
+     if(ids.length){
+       var r=await sb.from('likes').select('post_id,user_id').in('post_id',ids);
+       var rows=r.data||[],cnt={},u2=myId();mine=mine||{};
+       rows.forEach(function(x){cnt[x.post_id]=(cnt[x.post_id]||0)+1;if(u2&&x.user_id===u2)mine[x.post_id]=1});
+       cards().forEach(function(b){
+         var id=b.getAttribute('data-likes'),n=cnt[id]||0;
+         b.dataset.n=n;b.innerHTML=n?((window.RVTHUMB||'\ud83d\udc4d')+' '+n):'';
+       });
+       paint();
+     }
+   }catch(e){}
+   busy=false;
+ }
+ document.addEventListener('pointerdown',function(ev){
+   var t=ev.target;
+   var b=t&&t.closest?t.closest('.actbar .act'):null;
+   if(!b)return;
+   var m=/like\((\d+),(true|false)\)/.exec(b.getAttribute('onclick')||'');if(!m)return;
+   var id=m[1],cur=m[2]==='true',next=!cur;
+   b.classList.toggle('on',next);
+   mine=mine||{};if(next)mine[id]=1;else delete mine[id];
+   var host=b.closest('.card'),lk=host?host.querySelector('.actcounts .lkct'):null;
+   if(lk){var n=Math.max(0,(+lk.dataset.n||0)+(next?1:-1));lk.dataset.n=n;lk.innerHTML=n?((window.RVTHUMB||'\ud83d\udc4d')+' '+n):'';}
+ },true);
+ setTimeout(loadMine,1500);setTimeout(loadMine,4000);
+ setInterval(refresh,6000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
 })();</script></body></html>
