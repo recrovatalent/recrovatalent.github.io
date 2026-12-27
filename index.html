@@ -3621,7 +3621,7 @@ html.rvdark #rvupd .u{background:#221a3f;color:#f2eefb}
 #rvupd .row{display:flex;gap:8px}
 #rvupd a.b,#rvupd button.b{flex:1;display:block;text-align:center;border:0;border-radius:11px;padding:11px 10px;font:600 13px system-ui;background:#5B2DE8;color:#fff;text-decoration:none}
 #rvupd button.o{flex:0 0 auto;background:transparent;color:inherit;opacity:.7;font-weight:500}
-.rvsetver{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid rgba(128,128,160,.22);margin-top:10px;font-size:14px}
+.rvsetver{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;margin-top:10px}
 .rvsetver .v{opacity:.75;font-size:13px}
 .rvsetver a{color:#5B2DE8;font-weight:600;text-decoration:none}
 </style><script id="rv664js">(function(){
@@ -3640,13 +3640,14 @@ html.rvdark #rvupd .u{background:#221a3f;color:#f2eefb}
  }
  function settingsRow(){
    try{
-     var h=[].slice.call(document.querySelectorAll("#app .card h2")).filter(function(x){var t=(x.textContent||"").trim();return t==="Settings"||t==="الإعدادات"})[0];
+     var h=[].slice.call(document.querySelectorAll("#app h2")).filter(function(x){var t=(x.textContent||"").trim();return t==="Settings"||t==="الإعدادات"})[0];
      if(!h)return;
-     var card=h.parentNode;
-     if(card.querySelector(".rvsetver"))return;
-     var row=document.createElement("div");row.className="rvsetver";
-     row.innerHTML='<span>'+T("النسخة","Version")+'</span><span class="v">'+APP+'</span>';
-     card.appendChild(row);
+     var main=document.querySelector("#app main");
+     if(!main)return;
+     if(main.querySelector(".rvsetver"))return;
+     var card=document.createElement("div");card.className="card rvsetver";
+     card.innerHTML='<span>'+T("النسخة","Version")+'</span><span class="v">'+APP+'</span>';
+     main.appendChild(card);
    }catch(e){}
  }
  function updateBox(latest,code){
