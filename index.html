@@ -3505,6 +3505,9 @@ document.addEventListener("click",function(ev){
  pass();setTimeout(pass,400);setTimeout(pass,1200);setTimeout(pass,2500);
 })();</script><script id="rv641js">(function(){
  var K="rvlastscreen";
+ function settled(){
+   try{return document.body.classList.contains("booted")&&!document.querySelector(".rvbsk");}catch(e){return false}
+ }
  function save(){
    try{
      if(typeof page==="undefined")return;
@@ -3512,7 +3515,9 @@ document.addEventListener("click",function(ev){
      if(!app)return;
      var h=app.innerHTML;
      if(!h||h.length<400)return;
-     sessionStorage.setItem(K,JSON.stringify({p:page,h:h,y:window.scrollY,t:Date.now()}));
+     var hd="";
+     try{if(settled()){var hh=document.querySelector("header");if(hh)hd=hh.innerHTML;}}catch(e){}
+     sessionStorage.setItem(K,JSON.stringify({p:page,h:h,hd:hd,y:window.scrollY,t:Date.now()}));
    }catch(e){}
  }
  window.addEventListener("pagehide",save);
@@ -3525,17 +3530,21 @@ document.addEventListener("click",function(ev){
      return c;
    }catch(e){return null}
  }
- var c=cached();
- if(c){
+ function paint(c){
    try{
      var app=document.getElementById("app");
-     if(app&&!document.body.classList.contains("booted")){
-       app.innerHTML=c.h;
-       document.body.classList.add("booted");
-       window.__rvPainted=1;
-     }
-   }catch(e){}
+     if(!app)return false;
+     if(document.body.classList.contains("booted"))return false;
+     if(c.hd){try{var hh=document.querySelector("header");if(hh)hh.innerHTML=c.hd;}catch(e){}}
+     app.innerHTML=c.h;
+     document.body.classList.add("booted");
+     window.__rvPainted=1;
+     setTimeout(function(){try{window.scrollTo(0,c.y||0)}catch(e){}},0);
+     return true;
+   }catch(e){return false}
  }
+ var c0=cached();
+ if(c0){paint(c0);}
  function wrapSkel(){
    try{
      if(window.__rvSkelWrapped)return;
@@ -3544,14 +3553,7 @@ document.addEventListener("click",function(ev){
      window.rvBootSkel=function(){
        if(window.__rvPainted){return;}
        var cc=cached();
-       if(cc){
-         try{
-           var app=document.getElementById("app");
-           if(app){app.innerHTML=cc.h;document.body.classList.add("booted");window.__rvPainted=1;
-             setTimeout(function(){try{window.scrollTo(0,cc.y||0)}catch(e){}},0);
-             return;}
-         }catch(e){}
-       }
+       if(cc&&paint(cc))return;
        return sk.apply(this,arguments);
      };
      window.__rvSkelWrapped=1;
