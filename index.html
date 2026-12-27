@@ -4614,7 +4614,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv743js">(function(){
+})();</script><script id="rv744js">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
@@ -4633,7 +4633,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
       '</div><div id="rvatsout" style="margin-top:10px;font-size:13px"></div>';
     var host=document.getElementById('pipeline');
     if(host && host.parentNode) host.parentNode.insertBefore(p, host);
-    else { var app=document.getElementById('app'); var card=app&&app.querySelector('.card'); if(card&&card.parentNode) card.parentNode.insertBefore(p,card); }
+    else { var app=document.getElementById('app'); var card=app&&app.querySelector('.card'); if(card&&card.parentNode) card.parentNode.insertBefore(p,card); else if(app) app.insertBefore(p, app.firstChild); }
     document.getElementById('rvatsgo').onclick=doSearch;
     document.getElementById('rvatsrank').onclick=doRank;
     document.getElementById('rvatsidx').onclick=doIndex;
@@ -4722,7 +4722,10 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   function inject(){
     try{
       var app=document.getElementById('app');
-      if(!app || !app.querySelector('.aptabs')) return;
+      if(!app) return;
+      var anchor=document.getElementById('pipeline');
+      var looksLikeApplicants = !!anchor || !!app.querySelector('.aptabs') || /المتقدمون|Applicants/.test((app.querySelector('h2')||{}).textContent||'');
+      if(!looksLikeApplicants) return;
       if(!document.getElementById('rvats')) panel();
       var el=document.getElementById('pipeline');
       if(!el && job){
