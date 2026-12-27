@@ -10,8 +10,8 @@ android {
         applicationId "io.recrovatalent.app"
         minSdk 26
         targetSdk 34
-        versionCode 7
-        versionName "1.0.7"
+        versionCode 8
+        versionName "1.0.8"
     }
 
     buildFeatures {
@@ -31,4 +31,8 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
 }

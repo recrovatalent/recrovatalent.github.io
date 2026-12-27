@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ system launch screen: brand colour only, no app-icon tile.
+         The flip-card launch screen is drawn by MainActivity right after it. -->
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/rvnavy</item>
+        <item name="android:statusBarColor">@color/rvnavy</item>
+        <item name="android:navigationBarColor">@color/rvnavy</item>
+        <item name="android:windowSplashScreenBackground">@color/rvnavy</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_blank</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
+    </style>
+</resources>
