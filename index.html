@@ -1578,7 +1578,37 @@ addEventListener('scroll',function(){if(open)place()},{passive:true});
  },8000);
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){try{if(!ch||ch.state!=='joined')sub()}catch(e){}}});
 })();</script>
-<style id="rvpostchoicecss">
+<script id="rv711js">(function(){
+ var ch=null,busy=false,last=0,tmr=null,resub=0;
+ function refresh(){
+  try{
+   if(typeof page==='undefined'||page!=='jobs')return;
+   if(!document.getElementById('jl'))return;
+   if(busy)return;
+   busy=true;
+   Promise.resolve().then(function(){return loadJobs()}).catch(function(){}).then(function(){setTimeout(function(){busy=false},800)});
+  }catch(e){}
+ }
+ function queue(){
+  var now=Date.now();
+  if(now-last<500){clearTimeout(tmr);tmr=setTimeout(queue,500);return}
+  last=now;refresh();
+ }
+ function sub(){
+  try{
+   if(typeof sb==='undefined'||!sb)return setTimeout(sub,3000);
+   if(ch){try{sb.removeChannel(ch)}catch(e){}}
+   ch=sb.channel('rvjobs-'+Math.random().toString(36).slice(2));
+   ch.on('postgres_changes',{event:'*',schema:'public',table:'jobs'},queue);
+   ch.subscribe(function(st){if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){setTimeout(sub,5000)}});
+  }catch(e){setTimeout(sub,5000)}
+ }
+ sub();
+ setInterval(function(){
+  try{if(!ch||ch.state!=='joined'){if(Date.now()-resub>8000){resub=Date.now();sub()}}}catch(e){}
+ },12000);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){try{if(!ch||ch.state!=='joined')sub()}catch(e){}}});
+})();</script><style id="rvpostchoicecss">
 #rvpc{position:fixed;inset:0;z-index:2147483000;display:none;align-items:flex-end;justify-content:center;background:#0d0726b3;padding:0}
 #rvpc.on{display:flex}
 #rvpc .sheet{width:min(460px,100%);background:#fff;color:#12104F;border-radius:20px 20px 0 0;padding:14px;display:grid;gap:10px;box-shadow:0 -12px 40px #00000040}
