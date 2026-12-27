@@ -1149,9 +1149,9 @@ html body.rvthread .rvcomp{position:sticky!important;bottom:calc(12px + env(safe
  if(seen){s.remove();return}
  try{localStorage.setItem('rvsplashseen','1')}catch(e){}
  var t0=performance.now(),done=false;
- function lift(){if(done)return;done=true;try{s.classList.add('bye');s.style.setProperty('opacity','0','important');s.style.setProperty('pointer-events','none','important');setTimeout(function(){try{s.remove()}catch(e){}},420)}catch(e){}}
+ function lift(){if(done)return;done=true;try{window.__rvSplashGone=Math.round(performance.now())}catch(e){}try{s.classList.add('bye');s.style.setProperty('opacity','0','important');s.style.setProperty('pointer-events','none','important');setTimeout(function(){try{s.remove()}catch(e){}},420)}catch(e){}}
  function ready(){try{if(document.body.classList.contains('booted')){var a=document.getElementById('app');if(a&&a.innerHTML.length>200){lift();return true}}}catch(e){}return false}
- var HOLD=1400;
+ var HOLD=1000;
  function cardOut(){try{var c=s.querySelector(".rvfc");if(c)c.style.setProperty("animation","rvflipout .42s cubic-bezier(.5,0,.8,.4) forwards","important")}catch(e){}}
  var iv=setInterval(function(){var t=performance.now()-t0;if(ready()){clearInterval(iv);lift();return}if(t>HOLD){clearInterval(iv);cardOut();setTimeout(lift,60);var iv2=setInterval(function(){if(ready()){clearInterval(iv2);lift()}},40);setTimeout(function(){clearInterval(iv2)},4000)}},40);
  ['touchstart','wheel','keydown','pointerdown'].forEach(function(ev){window.addEventListener(ev,function(){if(performance.now()-t0>700)lift()},{passive:true,once:true})});
