@@ -3009,6 +3009,7 @@ html body .dmlog::-webkit-scrollbar,html body .dmthreads::-webkit-scrollbar,html
   try{
    var n=document.querySelector('nav'); if(!n)return;
    var vw=window.innerWidth||document.documentElement.clientWidth;
+   if(vw>=900){lastL=null;lastW=null;return}
    var w=Math.min(560,Math.max(240,vw-24));
    var centre=vw/2;
    var r=colRect();
