@@ -165,19 +165,20 @@ public class MainActivity extends Activity {
         cover.setBackgroundColor(dark ? PURPLE_DEEP : LIGHT_BG);
         cover.setClickable(true);
 
-        splashCard = new FrameLayout(this);
+        FrameLayout card = new FrameLayout(this);
         GradientDrawable oval = new GradientDrawable();
         oval.setShape(GradientDrawable.OVAL);
         oval.setColor(dark ? LIGHT_BG : LIGHT_CIRCLE);
-        splashCard.setBackground(oval);
+        card.setBackground(oval);
+        splashCard = card;
 
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.rv_logo);
         FrameLayout.LayoutParams logoLp = new FrameLayout.LayoutParams(dp(96), dp(96), Gravity.CENTER);
-        splashCard.addView(logo, logoLp);
+        card.addView(logo, logoLp);
 
         FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(dp(118), dp(118), Gravity.CENTER);
-        cover.addView(splashCard, cardLp);
+        cover.addView(card, cardLp);
         return cover;
     }
 
