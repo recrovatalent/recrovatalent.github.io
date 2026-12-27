@@ -3828,4 +3828,16 @@ html body .rvlikedby .rvlbb{flex:none!important;margin-inline-end:1px!important}
 </style><style id="rv692css">
 html body .actbar .act svg,#app .actbar .act svg{width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important;min-height:22px!important;max-height:22px!important;flex:none!important;display:block!important}
 html body .actbar .act i{width:22px!important;height:22px!important;min-width:22px!important;flex:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
-</style></body></html>
+</style><script id="rv695guard">(function(){try{
+ var of=window.render;
+ if(typeof of!=="function"||of.rv695)return;
+ function guardRender(){
+   try{if(window.__rvAuthOK===false){try{return authView()}catch(e){}}}catch(e){}
+   return of.apply(this,arguments);
+ }
+ guardRender.rv695=1;window.render=guardRender;
+ if(typeof sb!=="undefined"&&sb.auth){
+   try{sb.auth.getSession().then(function(r){var ss=r&&r.data&&r.data.session;window.__rvAuthOK=!!ss;}).catch(function(){});}catch(e){}
+   try{sb.auth.onAuthStateChange(function(ev,ss){window.__rvAuthOK=!!ss;if(!ss){try{me=null}catch(e){}try{render()}catch(e){}}});}catch(e){}
+ }
+}catch(e){}})();</script></body></html>
