@@ -47,6 +47,19 @@
       current: 'الحالية',
       unrated: 'غير مقيّم',
       rated: 'التقييم',
+      rate: 'تقييم',
+      rateTitle: 'تقييم المتقدم وملاحظاته',
+      secRate: 'التقييم',
+      secNotes: 'ملاحظات',
+      secStage: 'نقل إلى مرحلة',
+      noNotes: 'لا توجد ملاحظات بعد',
+      notePlaceholder: 'اكتب ملاحظة قصيرة عن المتقدم',
+      noteSave: 'حفظ الملاحظة',
+      noteSaving: 'جارٍ الحفظ',
+      noteSaved: 'تم حفظ الملاحظة',
+      errNote: 'تعذر حفظ الملاحظة',
+      errRate: 'تعذر حفظ التقييم',
+      starTitle: 'تقييم {n} من 5',
       retry: 'إعادة المحاولة',
       errMove: 'تعذر نقل المتقدم',
       errLoad: 'تعذر تحميل المتقدمين',
@@ -68,6 +81,19 @@
       current: 'current',
       unrated: 'Not rated',
       rated: 'Rating',
+      rate: 'Rate',
+      rateTitle: 'Rate this applicant and add notes',
+      secRate: 'Rating',
+      secNotes: 'Notes',
+      secStage: 'Move to stage',
+      noNotes: 'No notes yet',
+      notePlaceholder: 'Write a short note about this applicant',
+      noteSave: 'Save note',
+      noteSaving: 'Saving',
+      noteSaved: 'Note saved',
+      errNote: 'Could not save the note',
+      errRate: 'Could not save the rating',
+      starTitle: 'Rate {n} of 5',
       retry: 'Retry',
       errMove: 'Could not move the applicant',
       errLoad: 'Could not load applicants',
@@ -144,7 +170,7 @@
         });
       },
       applicants: function (jobId) {
-        var cols = 'id,applicant_id,created_at,stage_id,stage_changed_at,cv_path,status,profiles(name,headline,verified,avatar_path,photo_frame),application_ratings(score)';
+        var base = 'id,applicant_id,created_at,stage_id,stage_changed_at,cv_path,status,profiles(name,headline,verified,avatar_path,photo_frame)';
         function run(select) {
           return Promise.resolve(
             sb.from('applications')
@@ -154,19 +180,26 @@
               .order('id', { ascending: false })
           );
         }
-        return run(cols).then(function (r) {
-          // if the ratings embed is not available on this project, load without it
-          if (r.error) {
-            return run('id,applicant_id,created_at,stage_id,stage_changed_at,cv_path,status,profiles(name,headline,verified,avatar_path,photo_frame)')
-              .then(function (r2) {
-                if (r2.error) throw r2.error;
-                return (r2.data || []).map(function (a) { return normalise(a, null); });
-              });
-          }
-          return (r.data || []).map(function (a) {
-            var rt = a.application_ratings;
-            if (Array.isArray(rt)) rt = rt[0];
-            return normalise(a, rt ? rt.score : null);
+        function pick(a) {
+          var rt = a.application_ratings;
+          if (Array.isArray(rt)) rt = rt[0];
+          var nt = a.application_notes, n = 0;
+          if (Array.isArray(nt) && nt.length) n = Number((nt[0] && nt[0].count) || 0);
+          return normalise(a, rt ? rt.score : null, n);
+        }
+        return run(base + ',application_ratings(score),application_notes(count)').then(function (r) {
+          if (!r.error) return (r.data || []).map(pick);
+          // a project without the notes embed still gets ratings
+          return run(base + ',application_ratings(score)').then(function (r2) {
+            if (!r2.error) return (r2.data || []).map(function (a) {
+              var rt = a.application_ratings;
+              if (Array.isArray(rt)) rt = rt[0];
+              return normalise(a, rt ? rt.score : null, 0);
+            });
+            return run(base).then(function (r3) {
+              if (r3.error) throw r3.error;
+              return (r3.data || []).map(function (a) { return normalise(a, null, 0); });
+            });
           });
         });
       },
@@ -182,6 +215,43 @@
           return r.data;
         });
       },
+      rate: function (appId, score, byId) {
+        return withUser(byId).then(function (uid) {
+          return Promise.resolve(
+            sb.from('application_ratings')
+              .upsert({ application_id: Number(appId), score: Number(score), rated_by: uid }, { onConflict: 'application_id' })
+              .select('application_id,score')
+              .single()
+          ).then(function (r) {
+            if (r.error) throw r.error;
+            return Number(r.data.score);
+          });
+        });
+      },
+      notes: function (appId) {
+        return Promise.resolve(
+          sb.from('application_notes')
+            .select('id,body,created_at,author_id,profiles(name)')
+            .eq('application_id', Number(appId))
+            .order('created_at', { ascending: false })
+        ).then(function (r) {
+          if (r.error) throw r.error;
+          return r.data || [];
+        });
+      },
+      addNote: function (appId, body, byId) {
+        return withUser(byId).then(function (uid) {
+          return Promise.resolve(
+            sb.from('application_notes')
+              .insert({ application_id: Number(appId), body: String(body), author_id: uid })
+              .select('id,body,created_at,author_id,profiles(name)')
+              .single()
+          ).then(function (r) {
+            if (r.error) throw r.error;
+            return r.data;
+          });
+        });
+      },
       cvUrl: function (app) {
         return Promise.resolve(sb.storage.from('recrova-cvs').createSignedUrl(app.cv_path, 300)).then(function (r) {
           if (r.error) throw r.error;
@@ -190,7 +260,14 @@
       }
     };
 
-    function normalise(a, rating) {
+    function withUser(byId) {
+      if (byId) return Promise.resolve(byId);
+      return Promise.resolve(sb.auth.getUser()).then(function (r) {
+        return (r && r.data && r.data.user) ? r.data.user.id : null;
+      });
+    }
+
+    function normalise(a, rating, notes) {
       var p = a.profiles || {};
       return {
         id: Number(a.id),
@@ -203,6 +280,7 @@
         cv_path: a.cv_path || null,
         status: a.status || null,
         rating: rating == null ? null : Number(rating),
+        notes: notes == null ? 0 : Number(notes),
         applied_at: a.created_at || null
       };
     }
@@ -219,6 +297,7 @@
     var t = L[lang];
     var dir = opts.dir || (lang === 'ar' ? 'rtl' : 'ltr');
     var source = opts.source || (opts.supabase ? supabaseSource(opts.supabase) : null);
+    var meId = opts.meId || (opts.me && opts.me.id) || null;
     if (!source) throw new Error('createPipelineBoard needs source or supabase');
 
     var board = {
@@ -418,10 +497,15 @@
       main.appendChild(sub);
 
       var score = app.rating == null ? null : Math.round(Number(app.rating));
-      var stars = el('span', 'rvpb-stars' + (score ? ' is-rated' : ''), score ? starsText(score) : '\u2014');
+      var stars = el('button', 'rvpb-stars' + (score ? ' is-rated' : ''), score ? starsText(score) : '\u2014');
+      stars.type = 'button';
       stars.setAttribute('dir', 'ltr');
-      stars.setAttribute('title', score ? t.rated + ' ' + score + '/5' : t.unrated);
-      stars.setAttribute('aria-label', score ? t.rated + ' ' + score + '/5' : t.unrated);
+      stars.setAttribute('title', score ? t.rated + ' ' + score + '/5' : t.rateTitle);
+      stars.setAttribute('aria-label', score ? t.rated + ' ' + score + '/5' : t.rateTitle);
+      stars.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openSheet(card, 'rate');
+      });
 
       var foot = el('div', 'rvpb-c-foot');
       var stageChip = el('span', 'rvpb-chip rvpb-chip-stage', '');
@@ -438,6 +522,15 @@
           openCv(app);
         });
         foot.appendChild(cv);
+      }
+
+      if (app.notes > 0) {
+        var nd = el('span', 'rvpb-notedot');
+        nd.setAttribute('title', t.secNotes + ' ' + app.notes);
+        nd.setAttribute('aria-label', t.secNotes + ' ' + app.notes);
+        nd.appendChild(svg(ICON.doc, 11));
+        nd.appendChild(el('span', null, String(app.notes)));
+        foot.appendChild(nd);
       }
 
       var mv = el('button', 'rvpb-move');
@@ -616,14 +709,57 @@
 
     var sheet = null;
 
-    function openSheet(card) {
+    // ---- applicant sheet: rating, notes, stage move (tap, keyboard, a11y)
+
+    var sheet = null;
+    var rateBusy = false;
+
+    function fmtDate(iso) {
+      if (!iso) return '';
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      try {
+        return d.toLocaleDateString(lang === 'ar' ? 'ar' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch (e) { return d.toISOString().slice(0, 10); }
+    }
+
+    function noteNode(row) {
+      var w = el('div', 'rvpb-note');
+      var p = row && row.profiles;
+      if (Array.isArray(p)) p = p[0];
+      var who = (p && p.name) || '';
+      var when = fmtDate(row && row.created_at);
+      w.appendChild(el('div', 'rvpb-note-m', who ? who + ' - ' + when : when));
+      w.appendChild(el('div', 'rvpb-note-b', (row && row.body) || ''));
+      return w;
+    }
+
+    function paintNoteDot(card, n) {
+      if (!card) return;
+      var d = card.querySelector('.rvpb-notedot');
+      if (!d) {
+        if (!n) return;
+        var foot = card.querySelector('.rvpb-c-foot');
+        if (!foot) return;
+        d = el('span', 'rvpb-notedot');
+        d.appendChild(svg(ICON.doc, 11));
+        d.appendChild(el('span', null, '0'));
+        foot.insertBefore(d, card.querySelector('.rvpb-move') || null);
+      }
+      var num = d.querySelector('span');
+      if (num) num.textContent = String(n);
+      d.setAttribute('title', t.secNotes + ' ' + n);
+      d.setAttribute('aria-label', t.secNotes + ' ' + n);
+    }
+
+    function openSheet(card, focusSec) {
       if (sheet) return;
       var app = card._app;
       var back = el('div', 'rvpb-sheet-back');
       var s = el('div', 'rvpb-sheet');
       s.setAttribute('role', 'dialog');
       s.setAttribute('aria-modal', 'true');
-      s.setAttribute('aria-label', t.moveTitle);
+      s.setAttribute('aria-label', t.rateTitle);
 
       var head = el('div', 'rvpb-sheet-h');
       head.appendChild(el('b', null, app.name || ''));
@@ -633,6 +769,94 @@
       head.appendChild(x);
       s.appendChild(head);
 
+      // ---- rating
+      var rateSec = el('div', 'rvpb-sec');
+      rateSec.appendChild(el('div', 'rvpb-sec-t', t.secRate));
+      var row = el('div', 'rvpb-rate');
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', t.secRate);
+      var starBtns = [];
+      var paintStars = function (v) {
+        starBtns.forEach(function (b) {
+          b.classList.toggle('is-on', v != null && Number(v) >= Number(b.getAttribute('data-score')));
+        });
+      };
+      for (var i = 1; i <= 5; i++) {
+        var sb2 = el('button', 'rvpb-rate-star', '\u2605');
+        sb2.type = 'button';
+        sb2.setAttribute('data-score', String(i));
+        sb2.setAttribute('aria-label', fmt(t.starTitle, { n: i }));
+        sb2.addEventListener('click', (function (n) {
+          return function () { setScore(app, card, n, paintStars); };
+        }(i)));
+        starBtns.push(sb2);
+        row.appendChild(sb2);
+      }
+      paintStars(app.rating);
+      rateSec.appendChild(row);
+      s.appendChild(rateSec);
+
+      // ---- notes
+      var noteSec = el('div', 'rvpb-sec');
+      noteSec.appendChild(el('div', 'rvpb-sec-t', t.secNotes));
+      var nlist = el('div', 'rvpb-notes');
+      var nempty = el('div', 'rvpb-note-empty', t.noNotes);
+      nlist.appendChild(nempty);
+      noteSec.appendChild(nlist);
+
+      var ta = el('textarea', 'rvpb-note-in');
+      ta.setAttribute('rows', '3');
+      ta.setAttribute('maxlength', '4000');
+      ta.setAttribute('placeholder', t.notePlaceholder);
+      ta.setAttribute('aria-label', t.notePlaceholder);
+      noteSec.appendChild(ta);
+
+      var saveBtn = el('button', 'rvpb-note-save', t.noteSave);
+      saveBtn.type = 'button';
+      saveBtn.disabled = true;
+      noteSec.appendChild(saveBtn);
+      s.appendChild(noteSec);
+
+      var saving = false;
+      var syncSave = function () { saveBtn.disabled = saving || !ta.value.trim(); };
+      ta.addEventListener('input', syncSave);
+
+      saveBtn.addEventListener('click', function () {
+        var body = ta.value.trim();
+        if (!body || saving || !source.addNote) return;
+        saving = true;
+        syncSave();
+        saveBtn.textContent = t.noteSaving;
+        Promise.resolve(source.addNote(app.id, body, meId)).then(function (r) {
+          saving = false;
+          saveBtn.textContent = t.noteSave;
+          ta.value = '';
+          syncSave();
+          if (nempty.parentNode) nempty.parentNode.removeChild(nempty);
+          nlist.insertBefore(noteNode(r), nlist.firstChild);
+          app.notes = (app.notes || 0) + 1;
+          paintNoteDot(card, app.notes);
+          announce(t.noteSaved);
+        }).catch(function (err) {
+          saving = false;
+          saveBtn.textContent = t.noteSave;
+          syncSave();
+          showError((err && err.message ? err.message + ' - ' : '') + t.errNote, null);
+          if (opts.onError) opts.onError(err);
+        });
+      });
+
+      if (source.notes) {
+        Promise.resolve(source.notes(app.id)).then(function (rows) {
+          if (!rows || !rows.length) return;
+          if (nempty.parentNode) nempty.parentNode.removeChild(nempty);
+          rows.forEach(function (r) { nlist.appendChild(noteNode(r)); });
+        }).catch(function () {});
+      }
+
+      // ---- stage move
+      var stageSec = el('div', 'rvpb-sec rvpb-sec-stage');
+      stageSec.appendChild(el('div', 'rvpb-sec-t', t.secStage));
       var list = el('div', 'rvpb-sheet-list');
       board.stages.forEach(function (stage) {
         var cur = stage.id === card._stageId;
@@ -651,7 +875,9 @@
         });
         list.appendChild(b);
       });
-      s.appendChild(list);
+      stageSec.appendChild(list);
+      s.appendChild(stageSec);
+
       back.appendChild(s);
       root.appendChild(back);
       sheet = back;
@@ -659,8 +885,29 @@
       x.addEventListener('click', closeSheet);
       back.addEventListener('pointerdown', function (e) { if (e.target === back) closeSheet(); });
       document.addEventListener('keydown', onSheetKey, true);
-      var first = list.querySelector('.rvpb-sheet-item:not(.is-cur)') || x;
-      first.focus();
+      if (focusSec === 'rate') {
+        var pick = starBtns[Math.max(0, Math.min(4, (Number(app.rating) || 0) - 1))];
+        (pick || starBtns[0]).focus();
+      } else {
+        var first = list.querySelector('.rvpb-sheet-item:not(.is-cur)') || x;
+        first.focus();
+      }
+    }
+
+    function setScore(app, card, n, paintStars) {
+      if (!source.rate || rateBusy) return;
+      rateBusy = true;
+      Promise.resolve(source.rate(app.id, n, meId)).then(function (val) {
+        rateBusy = false;
+        app.rating = val;
+        paintStars(val);
+        board.setRating(app.id, val);   // paints that one card; nothing is rebuilt
+        announce(t.rated + ' ' + val + '/5');
+      }).catch(function (err) {
+        rateBusy = false;
+        showError((err && err.message ? err.message + ' - ' : '') + t.errRate, null);
+        if (opts.onError) opts.onError(err);
+      });
     }
 
     function onSheetKey(e) {
