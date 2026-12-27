@@ -4,7 +4,7 @@ var mine=false;
 try{var rq=await sb.from("reposts").select("post_id").eq("post_id",id).eq("user_id",me.id).limit(1);mine=!!(rq&&rq.data&&rq.data.length)}catch(e){}
 var origPop=window.rvPop;
 window.rvPop=function(anchor,items){window.rvPop=origPop;var out=[];
- if(mine)out.push([ar?"\u062d\u0630\u0641 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0646\u0634\u0631":"Delete repost",function(){try{window.repost(id,true)}catch(e){}}]);
+ if(mine)out.push([ar?"\u062d\u0630\u0641 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0646\u0634\u0631":"Delete repost",function(){try{window.repost(id,true);var n=0;(function chk(){var b=document.querySelector('button[onclick^="repost('+id+',"]');if(b&&!b.classList.contains("on")){var card=b.closest(".card");if(card){[].slice.call(card.querySelectorAll(".repostline")).forEach(function(l){var el=l.querySelector("[onclick]");var oc=el?(el.getAttribute("onclick")||""):"";if(oc.indexOf(me.id)>=0)l.remove()})}return}if(n++<25)setTimeout(chk,300)})()}catch(e){}}]);
  items.forEach(function(it){
   if(/\u062a\u0639\u062f\u064a\u0644 \u0623\u0648 \u062d\u0630\u0641 \u0627\u0644\u0645\u0646\u0634\u0648\u0631|Edit or delete post/.test(it[0])){var go1=it[1];
    out.push([ar?"\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0645\u0646\u0634\u0648\u0631":"Edit post",function(){go1();setTimeout(function(){var ds=document.querySelectorAll("dialog.cropdialog");var d=ds[ds.length-1];var b=d&&d.querySelector("#editpost");if(b)b.click()},30)}]);
