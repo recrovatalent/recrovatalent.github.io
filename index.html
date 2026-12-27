@@ -3362,7 +3362,7 @@ document.addEventListener("click",function(ev){
  var wantFull={};
  document.addEventListener("click",function(ev){
    try{
-     var b=ev.target&&ev.target.closest?ev.target.closest('button[onclick^="comments("]'):null;
+     var b=ev.target&&ev.target.closest?ev.target.closest('[onclick^="comments("]'):null;
      if(!b)return;
      var m=/comments\((\d+)\)/.exec(b.getAttribute("onclick")||"");
      if(!m)return;
