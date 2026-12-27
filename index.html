@@ -4614,7 +4614,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv745js">(function(){
+})();</script><script id="rv746js">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
@@ -4745,4 +4745,13 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }, true);
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 2000);
+  setInterval(function(){
+    try{
+      if(typeof window.applicants==='function' && !window.applicants.__rv746){
+        var o=window.applicants;
+        var w=async function(id){ var r=await o.apply(this,arguments); job=Number(id); inject(); return r; };
+        w.__rv746=1; window.applicants=w;
+      }
+    }catch(e){}
+  }, 500);
 })();</script></body></html>
