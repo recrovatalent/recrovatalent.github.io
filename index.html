@@ -3963,7 +3963,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   setTimeout(function(){ refreshBadge(); }, 2500);
   setInterval(function(){ try{ if(document.visibilityState==='visible') refreshBadge(); }catch(e){} }, 20000);
   try{ if(typeof page!=='undefined' && page==='alerts'){ setTimeout(sync, 800); } }catch(e){}
-})();</script><script id="rv723js">(function(){
+})();</script><script id="rv725js">(function(){
   var EN = ["fuck", "fucking", "fucked", "fucker", "motherfucker", "shit", "shitty", "bullshit", "bitch", "bitches", "cunt", "dick", "cock", "pussy", "asshole", "bastard", "whore", "slut", "nigger", "nigga", "faggot", "retard", "porn", "porno", "nudes", "xxx"];
   var AR = ["شرموط", "شرموطة", "شراميط", "قحبة", "قحب", "عرص", "عرصة", "عرصات", "خول", "خولات", "متناك", "متناكة", "نيك", "ينيك", "نياك", "منيك", "زبي", "زب", "طيز", "طيزك", "كس", "كسك", "كسها", "عاهر", "عاهرة", "عاهرات", "لبوة", "لبوه", "خرا", "خرية", "سكس", "سيكس", "ايروتيك", "بورن"];
   var SET = {};
@@ -3977,11 +3977,27 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   for (var i=0;i<EN.length;i++) SET[norm(EN[i])]=EN[i];
   for (var j=0;j<AR.length;j++) SET[norm(AR[j])]=AR[j];
+  var DIG = {'0':'و','1':'ا','2':'ء','3':'ع','4':'ش','5':'خ','6':'ط','7':'ح','8':'ق','9':'ص'};
+  function collapse(x){
+    var t = String(x==null?'':x).toLowerCase();
+    t = t.replace(/[0-9]/g, function(c){ return DIG[c]||''; });
+    t = t.replace(/[\u0640\u064B-\u0652\u0670]/g,'');
+    t = t.replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627');
+    t = t.replace(/\u0649/g,'\u064A').replace(/\u0626/g,'\u064A').replace(/\u0624/g,'\u0648').replace(/\u0629/g,'\u0647');
+    t = t.replace(/[^\p{L}\p{N}]+/gu,'');
+    return t;
+  }
+  var FLAT = [];
+  for (var f in SET){ if(SET.hasOwnProperty(f)){ var c=collapse(f); if(c.length>=3) FLAT.push([c, SET[f]]); } }
   function check(text){
     var t = norm(text);
     if(!t) return null;
     var parts = t.split(' ');
     for (var k=0;k<parts.length;k++){ if(SET[parts[k]]) return parts[k]; }
+    var flat = collapse(text);
+    if(flat.length>=3){
+      for (var q=0;q<FLAT.length;q++){ if(flat.indexOf(FLAT[q][0])>=0) return FLAT[q][1]; }
+    }
     return null;
   }
   window.rvBadWordCheck = check;
