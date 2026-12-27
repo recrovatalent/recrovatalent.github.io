@@ -1915,20 +1915,37 @@ function isAr(){var l=(document.documentElement.getAttribute('lang')||'').toLowe
 function build(host,id,n){
  if(host.dataset.rvlb)return;host.dataset.rvlb='1';
  try{
-  sb.from('likes').select('user_id,profiles(name)').eq('post_id',id).limit(1).then(function(r){
-   var row=(r&&r.data||[])[0];if(!row)return;
-   var nm=((row.profiles&&row.profiles.name)||'').trim();if(!nm)return;
+  sb.from('likes').select('user_id,profiles(name)').eq('post_id',id).limit(4).then(function(r){
+   var rows=(r&&r.data||[]);if(!rows.length)return;
+   var myid=(typeof me!=='undefined'&&me&&me.id)||null;
+   var mine=rows.some(function(x){return x.user_id===myid});
+   var first=rows.filter(function(x){return x.user_id!==myid})[0]||rows[0];
+   var nm=((first.profiles&&first.profiles.name)||'').trim();if(!nm)return;
    var d=document.createElement('div');d.className='rvlikedby';
    var ic=document.createElement('span');ic.className='rvlbb';ic.innerHTML=window.RVTHUMB;
-   var sp=document.createElement('span');
+   var sp=document.createElement('span');sp.className='rvlbtext';
    var ar=isAr();
-   sp.textContent=ar?('أعجب بـ '+nm+(n>1?(' و'+(n-1)+((n-1)===1?' آخر':' آخرين')):'')):('Liked by '+nm+(n>1?(' and '+(n-1)+((n-1)===1?' other':' others')):''));
+   var others=n-(mine?1:0);
+   function full(name){
+     if(mine){ return ar?('أعجبك أنت و'+name+(others>1?(' و'+(others-1)+' آخرين'):'')):('Liked by you and '+name+(others>1?(' and '+(others-1)+' others'):'')); }
+     return ar?('أعجب بـ '+name+(others>1?(' و'+(others-1)+' آخرين'):'')):('Liked by '+name+(others>1?(' and '+(others-1)+' others'):''));
+   }
+   sp.textContent=full(nm);
    d.appendChild(ic);d.appendChild(sp);
    d.style.cursor='pointer';d.title=ar?'اعرض مين عمل لايك':'See who reacted';
    d.onclick=function(){try{if(window.rvLikers)rvLikers(Number(id))}catch(e){}};
    var bar=host.parentNode.querySelector('.actbar');
    var ref=bar?bar:host;
    if(ref.parentNode)ref.parentNode.insertBefore(d,ref.nextSibling);
+   try{
+     if(sp.scrollWidth>sp.clientWidth+1){
+       var fw=nm.split(/\s+/)[0];
+       sp.textContent=full(fw);
+       if(sp.scrollWidth>sp.clientWidth+1){
+         sp.textContent = mine ? (ar?('أعجبك أنت و'+(others)+' آخرين'):('Liked by you and '+others+' others')) : (ar?('أعجب بـ '+(others)+' آخرين'):('Liked by '+others+' others'));
+       }
+     }
+   }catch(e){}
   });
  }catch(e){}
 }
