@@ -4175,4 +4175,57 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     return true;
   }
   if(!install()){ var n=0; var iv=setInterval(function(){ n++; if(install()||n>60) clearInterval(iv); }, 250); }
-})();</script><style id="rv724css">html body .card .rvstats{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important;min-width:0!important}html body .card .rvstats .rvimp{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}html body .card .rvstats .rvlikedby{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important}html body .rvlikedby .rvlbtext{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}</style></body></html>
+})();</script><style id="rv724css">html body .card .rvstats{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important;min-width:0!important}html body .card .rvstats .rvimp{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}html body .card .rvstats .rvlikedby{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important}html body .rvlikedby .rvlbtext{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}</style><script id="rv728js">(function(){
+  function msg(){
+    var ar=true;
+    try{ ar = (typeof lang!=='undefined' ? lang!=='en' : true); }catch(e){}
+    return ar ? 'تم رفض الصورة: تحتوي على محتوى غير مسموح. اختر صورة أخرى.' : 'Image rejected: it contains content that is not allowed. Please choose another image.';
+  }
+  function toast(t){
+    try{ if(typeof rvToast==='function'){ rvToast(t); return; } }catch(e){}
+    try{ if(typeof toast==='function'){ toast(t); return; } }catch(e){}
+    try{
+      var d=document.createElement('div'); d.textContent=t;
+      d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:110px;z-index:2147483100;background:#1c1933;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35)';
+      document.body.appendChild(d);
+      setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 4200);
+    }catch(e){}
+  }
+  async function check(file){
+    try{
+      if(!file || !/^image\//.test(file.type||'')) return {ok:true};
+      var bmp = await createImageBitmap(file);
+      var s=64, c=document.createElement('canvas'); c.width=s; c.height=s;
+      var ctx=c.getContext('2d'); ctx.drawImage(bmp,0,0,s,s);
+      var d=ctx.getImageData(0,0,s,s).data;
+      var skin=0, total=s*s, px=0;
+      for(var i=0;i<d.length;i+=4){
+        var r=d[i], g=d[i+1], b=d[i+2];
+        px++;
+        if(r>95 && g>40 && b>20 && (Math.max(r,g,b)-Math.min(r,g,b))>15 && Math.abs(r-g)>15 && r>g && r>b) skin++;
+      }
+      var frac = px ? skin/px : 0;
+      return {ok: frac <= 0.55, fraction: Math.round(frac*100)/100};
+    }catch(e){ return {ok:true, error:String(e)}; }
+  }
+  window.rvImageCheck = check;
+  function wrap(){
+    if(typeof window.putFile!=='function' || window.putFile.__rv728) return false;
+    var op = window.putFile;
+    var w = async function(f){
+      var res = await check(f);
+      if(res && res.ok===false){
+        var m = msg();
+        try{ var pe=document.getElementById('posterr'); if(pe) pe.textContent = m; }catch(e){}
+        toast(m);
+        var err = new Error(m); err.rvImageRejected = true; err.fraction = res.fraction;
+        throw err;
+      }
+      return op.apply(this, arguments);
+    };
+    w.__rv728 = true;
+    window.putFile = w;
+    return true;
+  }
+  if(!wrap()){ var n=0; var iv=setInterval(function(){ n++; if(wrap()||n>80) clearInterval(iv); }, 250); }
+})();</script></body></html>
