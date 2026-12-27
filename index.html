@@ -3657,26 +3657,23 @@ document.addEventListener("click",function(ev){
  setTimeout(loadMine,1200);setTimeout(loadMine,3500);setTimeout(loadMine,7000);
  setInterval(refresh,6000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
-})();</script><style id="rv651css">html body #comments-37 .commentrow,html body .commentrow{margin-bottom:6px!important}html body .commentrow+.muted,html body .commentrow+a.muted{margin-top:0!important}</style><script id="rv652js">(function(){
+})();</script><style id="rv651css">html body #comments-37 .commentrow,html body .commentrow{margin-bottom:6px!important}html body .commentrow+.muted,html body .commentrow+a.muted{margin-top:0!important}</style><script id="rv654js">(function(){
  function fitFrames(){
    try{
      [].slice.call(document.querySelectorAll('.frameword')).forEach(function(el){
-       var host=el.parentElement;if(!host)return;
-       var avail=(host.clientWidth||40)-2;
-       if(avail<8)return;
-       el.style.setProperty('overflow','visible','important');
-       el.style.setProperty('white-space','nowrap','important');
-       el.style.setProperty('max-width','none','important');
        el.style.setProperty('font-size','5px','important');
-       var w=el.scrollWidth||0;
-       if(w>avail&&w>0){el.style.setProperty('font-size',Math.max(2.6,5*avail/w).toFixed(2)+'px','important')}
+       el.style.setProperty('letter-spacing','.1px','important');
+       el.style.setProperty('white-space','nowrap','important');
+       el.style.setProperty('overflow','visible','important');
+       el.style.setProperty('max-width','none','important');
+       el.style.setProperty('width','max-content','important');
+       el.style.setProperty('left','50%','important');
+       el.style.setProperty('right','auto','important');
+       el.style.setProperty('transform','translateX(-50%)','important');
+       el.style.setProperty('text-align','center','important');
      });
    }catch(e){}
  }
- var t=0;
- function soon(){clearTimeout(t);t=setTimeout(fitFrames,120)}
- try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
- addEventListener('resize',soon);
  function logoFix(){
    try{
      [].slice.call(document.querySelectorAll('header .logo img')).forEach(function(img){
@@ -3685,6 +3682,8 @@ document.addEventListener("click",function(ev){
    }catch(e){}
  }
  function pass(){fitFrames();logoFix()}
- fitFrames();logoFix();
+ pass();
+ var t=0;function soon(){clearTimeout(t);t=setTimeout(pass,120)}
+ try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
  setTimeout(pass,300);setTimeout(pass,900);setTimeout(pass,1800);setTimeout(pass,3000);setInterval(pass,1500);
 })();</script><style id="rv652css">html body #nav{position:fixed!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:12px!important;right:12px!important;z-index:30!important;margin:0!important}html body header .logo img{max-height:38px!important;max-width:38px!important;object-fit:contain!important}</style></body></html>
