@@ -4309,4 +4309,26 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
       try{ if(typeof go==='function') go('feed'); }catch(err){}
     }
   }, true);
+})();</script><script id="rv734js">(function(){
+  function install(){
+    var app=document.getElementById('app');
+    if(!app || app.__rv734) return !!app;
+    try{
+      var d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+      if(!d || !d.set) return true;
+      var last=null;
+      Object.defineProperty(app,'innerHTML',{
+        configurable:true,
+        get:function(){ return d.get.call(this); },
+        set:function(v){
+          var cur=d.get.call(this);
+          if(cur===v){ return; }
+          d.set.call(this,v);
+        }
+      });
+      app.__rv734=1;
+      return true;
+    }catch(e){ return true; }
+  }
+  if(!install()){ var n=0; var iv=setInterval(function(){ n++; if(install()||n>60) clearInterval(iv); }, 250); }
 })();</script></body></html>
