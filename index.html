@@ -327,7 +327,7 @@ var _nb=n.querySelectorAll("button[data-p]"),_ok=_nb.length===items.length;if(_o
 let deferredPrompt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 async function installApp(){if(window.deferredPrompt){try{deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null}catch(e){}}else{window.open('help.html#app','_self')}}
-function menuSVG(p){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`}function toggleMore(){const m=$("moremenu");m.hidden=!m.hidden;m.innerHTML=`<div class="menutitle">${esc(prof?.name||'Recrova')}</div><button onclick="go('profile')">${navIcon('profile')}<span>${t('My Profile')}</span><span class="chevron">›</span></button><button onclick="go('settings')">${menuSVG('<path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/>')}<span>${t('Settings')}</span><span class="chevron">›</span></button><button onclick="installApp();$('moremenu').hidden=true">${menuSVG('<path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/>')}<span>${lang==='ar'?'تثبيت التطبيق':'Install app'}</span><span class="chevron">›</span></button><button onclick="savedPosts();$('moremenu').hidden=true">${menuSVG('<path d="M6 3h12v18l-6-4-6 4z"/>')}<span>${lang==='ar'?'المحفوظات':'Saved posts'}</span></button><button class="logoutitem" onclick="logout()">${menuSVG('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')}<span>${t('Log out')}</span></button>`}
+function menuSVG(p){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`}function toggleMore(){const m=$("moremenu");m.hidden=!m.hidden;m.innerHTML=`<div class="menutitle">${esc(prof?.name||'Recrova')}</div><button onclick="go('profile')">${navIcon('profile')}<span>${t('My Profile')}</span><span class="chevron">›</span></button><button onclick="go('settings')">${menuSVG('<path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/>')}<span>${t('Settings')}</span><span class="chevron">›</span></button><button onclick="installApp();$('moremenu').hidden=true">${menuSVG('<path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/>')}<span>${lang==='ar'?'تثبيت التطبيق':'Install app'}</span><span class="chevron">›</span></button><button onclick="savedPosts();$('moremenu').hidden=true">${menuSVG('<path d="M6 3h12v18l-6-4-6 4z"/>')}<span>${lang==='ar'?'المحفوظات':'Saved posts'}</span></button>${(window.__rvAdminOn?`<button onclick="if(window.rvAdminPanel)window.rvAdminPanel();$('moremenu').hidden=true">${menuSVG('<path d="M12 2 4 6v6c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V6z"/>')}<span>${lang==='ar'?'لوحة الإدارة':'Admin panel'}</span><span class="chevron">›</span></button>`:'')}<button class="logoutitem" onclick="logout()">${menuSVG('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')}<span>${t('Log out')}</span></button>`}
 function go(p){if(page==='msgs'&&p!=='msgs'&&dmRecorder?.state==='recording'){dmRecorder.onstop=()=>dmStream?.getTracks().forEach(t=>t.stop());dmRecorder.stop();dmStream?.getTracks().forEach(t=>t.stop())}window.onlySaved=false;if(p==='search'){if(page==='search'){var _q0=$('gq');if(_q0){_q0.focus();var _v=_q0.value;_q0.setSelectionRange(_v.length,_v.length)}return}var _y0=window.scrollY;page=p;if(p!="user"){viewId=null}render();window.scrollTo(0,_y0);var _q1=$('gq');if(_q1){_q1.focus();try{_q1.setSelectionRange(_q1.value.length,_q1.value.length)}catch(e){}}return}page=p;try{document.body.classList.toggle("rvmsgs",p==="msgs")}catch(e){}if(p!="user"){viewId=null;history.replaceState(null,"",location.pathname)}render();var _ap=$("app");_ap.classList.remove("rvpg");void _ap.offsetWidth;_ap.classList.add("rvpg")}
 async function logout(){$("moremenu").hidden=true;await sb.auth.signOut();me=null;prof=null;render()}
 function rememberScreen(extra={}){if(page==='search')return;try{const p=new URLSearchParams(location.search);if(!p.has('profile')&&!p.has('post')){p.set('screen',page);if(page==='msgs'&&chatWith)p.set('chat',chatWith);else p.delete('chat');if(page!=='settings')p.delete('section');for(const [k,v]of Object.entries(extra)){if(v===null)p.delete(k);else p.set(k,v)}history.replaceState(null,'',location.pathname+'?'+p.toString()+location.hash)}}catch(e){}}
@@ -4510,15 +4510,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     });
   }
   function addMenuEntry(){
-    try{
-      if(!isAdmin()) return;
-      var m=document.getElementById('moremenu'); if(!m) return;
-      if(m.querySelector('[data-rvadmin]')) return;
-      var b=document.createElement('button'); b.setAttribute('data-rvadmin','1');
-      b.innerHTML='<span>'+(ar()?'لوحة الإدارة':'Admin panel')+'</span>';
-      b.onclick=function(){ try{ if(typeof closeMenu==='function') closeMenu(); }catch(e){} var mm=document.getElementById('moremenu'); if(mm) mm.hidden=true; open(); };
-      m.appendChild(b);
-    }catch(e){}
+    try{ window.__rvAdminOn = isAdmin(); }catch(e){}
   }
   function open(){ if(!isAdmin()) return; shell(); load(); }
   window.rvAdminPanel=open;
@@ -4618,7 +4610,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv751js">(function(){
+})();</script><script id="rv752js">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
