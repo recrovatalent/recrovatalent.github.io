@@ -3529,7 +3529,7 @@ document.addEventListener("click",function(ev){
  if(c){
    try{
      var app=document.getElementById("app");
-     if(app&&app.innerHTML.length<400){
+     if(app&&!document.body.classList.contains("booted")){
        app.innerHTML=c.h;
        document.body.classList.add("booted");
        window.__rvPainted=1;
