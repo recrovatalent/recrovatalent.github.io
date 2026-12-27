@@ -4332,4 +4332,30 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     }catch(e){ return true; }
   }
   if(!install()){ var n=0; var iv=setInterval(function(){ n++; if(install()||n>60) clearInterval(iv); }, 250); }
-})();</script><script id="rv735js">window.__rv735=true;</script><style id="rv735css">html body #nav,html body nav#nav{left:12px!important;right:12px!important;width:auto!important;max-width:none!important;box-sizing:border-box!important}</style></body></html>
+})();</script><script id="rv735js">window.__rv735=true;</script><style id="rv735css">html body #nav,html body nav#nav{left:12px!important;right:12px!important;width:auto!important;max-width:none!important;box-sizing:border-box!important}</style><style id="rv736css">html body #app > button.rvback,html body #app button.rvback{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:34px!important;min-height:34px!important;max-height:34px!important;padding:0 12px!important;margin:0 0 10px!important;border-radius:10px!important;border:1px solid #d9d2ee!important;background:#fff!important;color:#5b2de8!important;font-size:13px!important;font-weight:600!important;line-height:1!important;gap:6px!important;white-space:nowrap!important;box-sizing:border-box!important;position:static!important;transform:none!important;vertical-align:top!important}html body #app button.rvback::before{content:"\2190";font-size:15px;line-height:1}html[dir="rtl"] body #app button.rvback::before{content:"\2192"}html[data-theme="dark"] body #app button.rvback{background:#241f45!important;border-color:#3a3364!important;color:#b69cff!important}</style><script id="rv736js">(function(){
+  function isBack(b){
+    var cls=(b.className&&b.className.toString?b.className.toString():'').toLowerCase();
+    var txt=(b.textContent||'').replace(/\s+/g,' ').trim();
+    if(/rvback/.test(cls)) return false;
+    if(/back|rvbk|rvbck|settingsback/.test(cls)) return true;
+    if(/^(\u2192|\u2190|\u203a|\u2039|\u00ab|\u00bb)\s*(رجوع|back)/i.test(txt)) return true;
+    if(/^(رجوع|back)(\s|$)/i.test(txt)) return true;
+    return false;
+  }
+  function normalise(){
+    try{
+      var btns=document.querySelectorAll('#app > button, #app button');
+      for(var i=0;i<btns.length;i++){
+        var b=btns[i];
+        if(!isBack(b)) continue;
+        b.className='btn o rvback';
+        var t=(b.textContent||'').replace(/^[\s\u2192\u2190\u203a\u2039\u00ab\u00bb]+/,'').trim();
+        if(t && b.textContent!==t) b.textContent=t;
+      }
+    }catch(e){}
+  }
+  normalise();
+  setTimeout(normalise,600); setTimeout(normalise,1500); setTimeout(normalise,3000);
+  setInterval(normalise,2000);
+  try{ new MutationObserver(function(){ normalise(); }).observe(document.getElementById('app')||document.body,{childList:true,subtree:true}); }catch(e){}
+})();</script></body></html>
