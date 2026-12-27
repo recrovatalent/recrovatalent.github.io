@@ -3284,6 +3284,8 @@ function route(btn,fromAvatar){
   if(kind==="application"||kind==="job"){closePanel();if(window.go)go("jobs");return true}
   if(kind==="like"||kind==="comment"||kind==="repost"){
    closePanel();
+   var nid=btn.getAttribute("data-id");
+   if(nid&&typeof window.openAlert==="function"){try{window.openAlert(nid);return true}catch(e){}}
    if(window.go)go("feed");
    try{var card=document.querySelector("#posts .card");if(card)card.scrollIntoView({block:"start"})}catch(e){}
    return true}
