@@ -531,7 +531,7 @@ async function toggleJob(id,closed){return rvToggleJob(id,closed)}
 async function rvToggleJob(id,closed){var ar0=(typeof lang!=='undefined'&&lang==='ar');var res=await sb.from('jobs').update({closed}).eq('id',id).eq('company_id',me.id).select('id');var err=res&&res.error,rows=res&&res.data;if(err||!rows||!rows.length){try{socialError(err||{message:(ar0?'مش قادرين نغيّر حالة الوظيفة، جرّب تاني':'Could not change the job status. Try again.')})}catch(e){alert(ar0?'مش قادرين نغيّر حالة الوظيفة':'Could not change the job status')}return}var j=(window.loadedJobs||[]).find(function(x){return x.id==id});if(j)j.closed=closed;var ar=(typeof lang!=='undefined'&&lang==='ar');document.querySelectorAll('button[onclick^="toggleJob('+id+',"]').forEach(function(b){b.setAttribute('onclick','toggleJob('+id+','+(!closed)+')');var sp=b.querySelector('span');var txt=closed?(ar?'إعادة فتح':'Reopen'):(ar?'إغلاق':'Close');if(sp)sp.textContent=txt;else b.textContent=txt;});var any=document.querySelector('button[onclick^="toggleJob('+id+',"]');if(any){var c=any.closest('.card');if(c){var pill=c.querySelector('.tag.rvopen,.tag.rvclosed');if(pill){pill.className='tag '+(closed?'rvclosed':'rvopen');pill.textContent=closed?(ar?'مغلقة':'Closed'):(ar?'مفتوحة':'Open');}if(closed){var ap=c.querySelector('a.btn[target="_blank"],button[onclick^="apply("]');if(ap&&ap.parentNode)ap.parentNode.removeChild(ap);}}}}
 function delJobConfirm(id){var ar=(typeof lang!=='undefined'&&lang==='ar');var d=document.createElement('dialog');d.className='cropdialog';d.innerHTML='<h2>'+(ar?'حذف الوظيفة':'Delete job')+'</h2><p>'+(ar?'الوظيفة هتتمسح خالص ومش هينفع ترجعها. متأكد؟':'This job will be deleted permanently. Are you sure?')+'</p>'+'<button class="btn" id="rvdelyes">'+(ar?'احذف':'Delete')+'</button> <button class="btn o" id="rvdelno">'+(ar?'إلغاء':'Cancel')+'</button>';document.body.append(d);try{d.showModal()}catch(e){};d.querySelector('#rvdelno').onclick=function(){d.remove()};d.querySelector('#rvdelyes').onclick=async function(){var r=await sb.from('jobs').delete().eq('id',id).eq('company_id',me.id);d.remove();if(r.error){alert(r.error.message);return}loadJobs()}}
 async function apply(id){const {error}=await sb.from('applications').insert({job_id:id,applicant_id:me.id});if(!socialError(error))loadJobs()}
-async function applicants(id){const ar=lang==='ar';const {data,error}=await sb.from('applications').select('applicant_id,created_at,profiles(name,headline,verified)').eq('job_id',id).order('created_at',{ascending:false});let cvs={};if(!error&&data&&data.length){const ids=data.map(a=>a.applicant_id);const {data:rs}=await sb.from('resumes').select('user_id,path,filename').in('user_id',ids);for(const r of (rs||[])){const v=await sb.storage.from('recrova-cvs').createSignedUrl(r.path,900);const d=await sb.storage.from('recrova-cvs').createSignedUrl(r.path,900,{download:r.filename||'cv.pdf'});if(v.data&&d.data)cvs[r.user_id]={v:v.data.signedUrl,d:d.data.signedUrl,n:r.filename||'CV'}}}$('app').innerHTML=`<button class="btn o" onclick="go('jobs')">${t('Back')}</button><div class="card"><h2>${ar?'المتقدمون':'Applicants'}</h2>${error?esc(error.message):(data||[]).map(a=>{const c=cvs[a.applicant_id];return `<p>${lk(a.applicant_id,a.profiles.name,a.profiles.verified)}<br>${esc(a.profiles.headline||'')}<br>${c?`<a class="btn o" href="${esc(c.v)}" target="_blank" rel="noopener">${ar?'عرض السيرة الذاتية':'View CV'}</a> <a class="btn o" href="${esc(c.d)}" download rel="noopener">${ar?'تحميل السيرة الذاتية':'Download CV'}</a> `:`<span class="muted">${ar?'لم يرفع سيرة ذاتية':'No CV uploaded'}</span> `}<button class="btn o" onclick="chatWith='${a.applicant_id}';go('msgs')">${t('Message')}</button></p>`}).join('')||`<p>${t('None yet.')}</p>`}</div>`}
+async function applicants(id){const ar=lang==='ar';const {data,error}=await sb.from('applications').select('applicant_id,created_at,profiles(name,headline,verified)').eq('job_id',id).order('created_at',{ascending:false});let cvs={};if(!error&&data&&data.length){const ids=data.map(a=>a.applicant_id);const {data:rs}=await sb.from('resumes').select('user_id,path,filename').in('user_id',ids);for(const r of (rs||[])){const v=await sb.storage.from('recrova-cvs').createSignedUrl(r.path,900);const d=await sb.storage.from('recrova-cvs').createSignedUrl(r.path,900,{download:r.filename||'cv.pdf'});if(v.data&&d.data)cvs[r.user_id]={v:v.data.signedUrl,d:d.data.signedUrl,n:r.filename||'CV'}}}$('app').innerHTML=`<button class="btn o rvback" onclick="go('jobs')">${t('Back')}</button><div id="pipeline"></div><div class="card"><h2>${ar?'المتقدمون':'Applicants'}</h2>${error?esc(error.message):(data||[]).map(a=>{const c=cvs[a.applicant_id];return `<p>${lk(a.applicant_id,a.profiles.name,a.profiles.verified)}<br>${esc(a.profiles.headline||'')}<br>${c?`<a class="btn o" href="${esc(c.v)}" target="_blank" rel="noopener">${ar?'عرض السيرة الذاتية':'View CV'}</a> <a class="btn o" href="${esc(c.d)}" download rel="noopener">${ar?'تحميل السيرة الذاتية':'Download CV'}</a> `:`<span class="muted">${ar?'لم يرفع سيرة ذاتية':'No CV uploaded'}</span> `}<button class="btn o" onclick="chatWith='${a.applicant_id}';go('msgs')">${t('Message')}</button></p>`}).join('')||`<p>${t('None yet.')}</p>`}</div>`}
 
 async function savePost(id,on){document.querySelectorAll('button[onclick^="savePost('+id+',"]').forEach(b=>{const ar=lang==='ar',saved=!on,txt=saved?(ar?'\u062a\u0645 \u0627\u0644\u062d\u0641\u0638':'Saved'):(ar?'\u062d\u0641\u0638':'Save');b.classList.toggle('on',saved);const sp=b.querySelector('span');if(sp)sp.textContent=txt;else b.textContent=(saved?'\u25C6 ':'\u25C7 ')+txt;b.setAttribute('onclick','savePost('+id+','+!on+')')});const {error}=on?await sb.from('bookmarks').delete().eq('post_id',id).eq('user_id',me.id):await sb.from('bookmarks').insert({post_id:id,user_id:me.id});if(socialError(error))loadPosts()}
 async function repost(id,on){const d=document.createElement('dialog');d.className='cropdialog';d.innerHTML=`<h2>${lang==='ar'?'إعادة نشر':'Repost'}</h2><p>${on?(lang==='ar'?'إلغاء إعادة النشر؟':'Remove your repost?'):(lang==='ar'?'إعادة نشر هذا المنشور لمتابعيك؟':'Repost this post to your followers?')}</p><button class="btn" id="confirmrepost">${lang==='ar'?'تأكيد':'Confirm'}</button> <button class="btn o" onclick="this.closest('dialog').remove()">${t('Cancel')}</button><p role="status"></p>`;document.body.append(d);d.showModal();d.querySelector('#confirmrepost').onclick=async()=>{var ar0=(typeof lang!=='undefined'&&lang==='ar');var res=on?await sb.from('reposts').delete().eq('post_id',id).eq('user_id',me.id).select('post_id'):await sb.from('reposts').insert({post_id:id,user_id:me.id}).select('post_id');var err=res&&res.error,rows=res&&res.data;if(err||!rows||!rows.length){d.querySelector('[role=status]').textContent=(err&&err.message)||(ar0?'\u0645\u0634 \u0642\u0627\u062f\u0631\u064a\u0646 \u0646\u062d\u062f\u0651\u062b \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0646\u0634\u0631\u060c \u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a':'Could not update the repost. Try again.');return}d.remove();var now=!on;const U=['Undo repost','\u0625\u0644\u063a\u0627\u0621 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0646\u0634\u0631'],R=['Repost','\u0625\u0639\u0627\u062f\u0629 \u0646\u0634\u0631'];document.querySelectorAll('button[onclick^="repost('+id+',"]').forEach(function(b){b.classList.toggle('on',now);var sp=b.querySelector('span');var cur=sp?sp.textContent:b.textContent;for(var k=0;k<2;k++){var f=on?U[k]:R[k],t2=on?R[k]:U[k];if(cur&&cur.indexOf(f)>=0){cur=cur.replace(f,t2);break}}if(sp)sp.textContent=cur;else b.textContent=cur;b.setAttribute('onclick','repost('+id+','+now+')')});try{var cb=document.querySelector('button[onclick^="repost('+id+',"]');var card=cb?cb.closest('.card'):null;if(card){var head=card.querySelector('.rvrephead');if(now){if(!head){var pr=(typeof prof!=='undefined'&&prof)?prof:null;var nm=pr?pr.name:((typeof me!=='undefined'&&me&&me.name)?me.name:'You');var hl=pr?(pr.headline||''):'';var avh='';try{avh=(pr&&typeof avatar==='function')?avatar(pr):''}catch(e){}var hr=document.createElement('div');hr.className='row rvrephead';hr.style.cssText='align-items:center;gap:8px;margin:0 0 6px';hr.innerHTML='<div class="av" style="cursor:pointer" onclick="openUser('+(pr&&pr.id?pr.id:me.id)+')">'+avh+'</div><div><b>'+nm+'</b><div class="muted">'+hl+'</div><small>'+(ar0?'\u0623\u0639\u0627\u062f \u0627\u0644\u0646\u0634\u0631':'reposted')+'</small></div>';card.insertBefore(hr,card.firstChild)}}else{if(head&&head.parentNode)head.parentNode.removeChild(head)}}}catch(e){}}}
@@ -4524,4 +4524,49 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
+})();</script><link rel="stylesheet" href="pipeline-board.css">
+<script src="pipeline-board.js"></script>
+<script id="rv741js">(function(){
+  function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
+  function mount(jobId){
+    try{
+      var el=document.getElementById('pipeline');
+      if(!el) return;
+      if(!window.RVPipelineBoard) return;
+      if(el.getAttribute('data-rvpb')===String(jobId)) return;
+      el.setAttribute('data-rvpb', String(jobId));
+      el.innerHTML='';
+      var board = window.RVPipelineBoard.create({
+        el: el,
+        jobId: jobId,
+        lang: langNow(),
+        source: window.RVPipelineBoard.supabaseSource(sb),
+        avatarUrl: function(a){ try{ return (a && a.avatar_path && typeof imageURL==='function') ? imageURL(a.avatar_path) : null; }catch(e){ return null; } },
+        onCv: function(app){ try{ if(app && app.cv_path){ sb.storage.from('recrova-cvs').createSignedUrl(app.cv_path, 900).then(function(r){ if(r && r.data && r.data.signedUrl) window.open(r.data.signedUrl,'_blank'); }); } }catch(e){} }
+      });
+      if(board && board.load) board.load();
+      window.__rvpbBoard = board;
+    }catch(e){}
+  }
+  window.rvMountPipeline = mount;
+  function wrap(){
+    if(typeof window.applicants!=='function' || window.applicants.__rv741) return false;
+    var orig=window.applicants;
+    var w=async function(id){
+      var r = await orig.apply(this, arguments);
+      try{ mount(id); }catch(e){}
+      return r;
+    };
+    w.__rv741=1;
+    window.applicants=w;
+    return true;
+  }
+  if(!wrap()){ var n=0; var iv=setInterval(function(){ n++; if(wrap()||n>80) clearInterval(iv); },250); }
+  // safety: if the applicants screen is on screen but the wrapper missed, mount on demand
+  setInterval(function(){
+    try{
+      var el=document.getElementById('pipeline');
+      if(el && !el.getAttribute('data-rvpb') && window.__rvJobId) mount(window.__rvJobId);
+    }catch(e){}
+  }, 2000);
 })();</script></body></html>
