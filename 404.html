@@ -5467,33 +5467,46 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
   try{ if(Q().get('screen')==='myjobs'){history.replaceState(null,'','?screen=jobs&view=mine')} }catch(e){}
   setInterval(function(){try{if(page==='jobs')paint()}catch(e){}},1200);
 })();</script>
-<script id="rv833js">(function(){
-  var busy=false;
-  function onAlerts(){
+<script id="rv845js">(function(){
+  function ar(){try{return lang==='ar'}catch(e){return true}}
+  function T(a,b){return ar()?a:b}
+  var armed=false,done=false;
+  function onAlerts(){try{return page==='alerts'}catch(e){return false}}
+  function strip(){
     try{
-      if(typeof page==='undefined'||page!=='alerts')return;
-      if(typeof me==='undefined'||!me||typeof sb==='undefined')return;
-      if(busy)return;busy=true;
-      sb.from('notifications').update({read:true}).eq('user_id',me.id).eq('read',false).then(function(r){
-        busy=false;
-        if(r&&!r.error){
-          try{unread=0}catch(e){}
-          try{setNav()}catch(e){}
-          try{document.querySelectorAll('.newalert').forEach(function(e){e.classList.remove('newalert')})}catch(e){}
-          try{window.rvAlertsBadge&&window.rvAlertsBadge(0)}catch(e){}
-        }
-      },function(){busy=false});
-    }catch(e){busy=false}
+      var app=document.getElementById('app');if(!app)return;
+      var kids=[].slice.call(app.children).filter(function(n){return n.classList&&n.classList.contains('card')});
+      if(kids.length<=1)return;
+      for(var i=1;i<kids.length;i++)kids[i].remove();
+      var e=document.createElement('div');e.className='card muted';e.textContent=T('\u0644\u0627 \u062a\u0648\u062c\u062f \u062a\u0646\u0628\u064a\u0647\u0627\u062a \u062c\u062f\u064a\u062f\u0629.','No notifications yet.');
+      app.appendChild(e);
+    }catch(e){}
   }
-  window.rvAlertsRead=onAlerts;
-  var t=0;
-  function sched(){if(t)return;t=setTimeout(function(){t=0;onAlerts()},120)}
-  function boot(){
-    try{new MutationObserver(sched).observe(document.getElementById('app')||document.body,{childList:true,subtree:true})}catch(e){}
-    setInterval(sched,1500);
-    sched();
+  function clear(){
+    if(done||!onAlerts())return;
+    if(typeof sb==='undefined'||typeof me==='undefined'||!me)return;
+    done=true;
+    sb.from('notifications').update({read:true}).eq('user_id',me.id).eq('read',false).then(function(r){
+      if(r&&r.error){done=false;return}
+      try{unread=0}catch(e){}
+      try{setNav()}catch(e){}
+      try{window.rvAlertsBadge&&window.rvAlertsBadge(0)}catch(e){}
+      strip();
+    },function(){done=false});
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  setInterval(function(){
+    if(onAlerts()){ if(!armed){armed=true;done=false;setTimeout(clear,300)} }
+    else { armed=false;done=false }
+  },400);
+  setInterval(function(){
+    try{
+      var bs=document.querySelectorAll('#app button');
+      for(var i=0;i<bs.length;i++){
+        var tx=(bs[i].innerText||'').trim();
+        if(/^(Mark all read|\u062a\u0639\u0644\u064a\u0645 \u0627\u0644\u0643\u0644 \u0643\u0645\u0642\u0631\u0648\u0621|\u062a\u0639\u064a\u064a\u0646 \u0627\u0644\u0643\u0644 \u0643\u0645\u0642\u0631\u0648\u0621)$/.test(tx)) bs[i].remove();
+      }
+    }catch(e){}
+  },1200);
 })();</script>
 <script id="rv837js">(function(){
   function guessJob(){
