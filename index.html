@@ -4537,8 +4537,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=853">
-<script src="pipeline-board.js?v=853"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=854">
+<script src="pipeline-board.js?v=854"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -5397,6 +5397,9 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
   function ar(){try{return lang==='ar'}catch(e){return true}}
   function Q(){return new URLSearchParams(location.search)}
   function isCo(){try{return !!(prof&&prof.kind==='company')}catch(e){return false}}
+  // a job in the address wins over the jobs list: never redirect it to Mine,
+  // and never rewrite the address out from under the job page
+  function hasJob(){try{return !!Q().get('job')}catch(e){return false}}
   function view(){var v=Q().get('view');if(v==='mine'||v==='all')return v;return isCo()?'mine':'all'}
   window.rvJobsView=view;
   window.rvGoApps=function(){
@@ -5423,6 +5426,7 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
   function paint(){
     try{
       var app=document.getElementById('app');if(!app)return;
+      if(hasJob()){var oj=document.getElementById('rvjsrow');if(oj)oj.remove();return}
       if(!isCo()){var o=document.getElementById('rvjsrow');if(o)o.remove();return}
       var v=view();
       var cur=document.getElementById('rvjsrow');
@@ -5442,7 +5446,7 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
     if(typeof oj==='function'&&!oj.rvjs){
       window.jobs=function(){
         try{ if(document.querySelector('#app #pipeline')) return; window.__rvPipeJob=null; window.__rvBoard=null; }catch(e){}
-        try{ if(isCo()&&view()==='mine'&&typeof window.rvMyJobs==='function'){window.rvMyJobs();return} }catch(e){}
+        try{ if(!hasJob()&&isCo()&&view()==='mine'&&typeof window.rvMyJobs==='function'){window.rvMyJobs();return} }catch(e){}
         var r=oj.apply(this,arguments);
         setTimeout(paint,0);setTimeout(paint,400);
         return r;
@@ -5452,7 +5456,7 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
     var om=window.rvMyJobs;
     if(typeof om==='function'&&!om.rvjs){
       window.rvMyJobs=function(){
-        try{history.replaceState(null,'','?screen=jobs&view=mine')}catch(e){}
+        if(!hasJob()){try{history.replaceState(null,'','?screen=jobs&view=mine')}catch(e){}}
         var r=om.apply(this,arguments);
         setTimeout(paint,0);setTimeout(paint,220);setTimeout(paint,700);
         return r;
