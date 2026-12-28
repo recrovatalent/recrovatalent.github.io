@@ -4537,8 +4537,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=834">
-<script src="pipeline-board.js?v=834"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=849">
+<script src="pipeline-board.js?v=849"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -5756,5 +5756,17 @@ html[data-theme=dark] .rvfitpct{background:#12321f;color:#5fe3a1}
     if(document.querySelector('.rvpb')||document.getElementById('rvfitpool')) unlock();
     drawerUnlock();
   },1500);
+})();</script>
+<script id="rv849js">(function(){
+  window.rvSetAppStatus=function(id,st){
+    try{
+      if(!window.__rvPipeJob)return;
+      sb.from('applications').update({status:st}).eq('id',Number(id)).eq('job_id',Number(window.__rvPipeJob)).then(function(r){
+        if(r&&r.error){try{window.rvAlert&&rvAlert(r.error.message)}catch(e){}return}
+        try{ if(window.__rvBoard&&typeof window.__rvBoard.load==='function')window.__rvBoard.load() }catch(e){}
+        try{ window.rvpbToast&&window.rvpbToast(st==='accepted'?'Accepted':'Rejected') }catch(e){}
+      });
+    }catch(e){}
+  };
 })();</script>
 </body></html>
