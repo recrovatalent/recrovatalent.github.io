@@ -5992,7 +5992,9 @@ html:not([data-theme=dark]) #posts .rvpost + .rvpost{border-top-color:rgba(18,16
 /* the five actions keep their labels and stay readable, like before */
 @media(max-width:430px){
   .rvpost-acts .rvact{padding:8px 2px!important;gap:4px!important}
-  .rvpost-acts .rvact span{display:inline!important;font-size:11px!important;font-weight:600!important}
+  .rvpost-acts .rvact span{display:inline!important;font-size:10px!important;font-weight:600!important;letter-spacing:-.2px;overflow:visible!important;text-overflow:clip!important}
+  .rvpost-acts .rvact{gap:3px!important;padding:8px 0!important}
+  .rvpost-acts .rvact svg{width:15px;height:15px}
 }
 .rvpost-acts .rvact{color:#a9a4c6}
 html:not([data-theme=dark]) .rvpost-acts .rvact{color:#5f6076}
