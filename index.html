@@ -5060,4 +5060,58 @@ html[data-theme="dark"] .rvaisk,html[data-theme="dark"] .rvaisc{background:#2f2a
     paint();setTimeout(paint,250);setTimeout(paint,800);
   };
   window.rvGoJobs=function(){window.rvJobId=null;try{go('jobs')}catch(e){}};
+})();</script><style id="rvmyseccss">
+#rvmysec{margin-bottom:12px}
+#rvmysec .jobsec h3{display:flex;align-items:center;gap:8px}
+#rvmysec .rvmcount{font-size:12px;font-weight:600;background:#efe9ff;color:#2d1b69;border-radius:999px;padding:1px 8px}
+html[data-theme="dark"] #rvmysec .rvmcount{background:#2f2a5c;color:#ece9fb}
+#rvmysec .rvmrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#e6e3f2);cursor:pointer}
+#rvmysec .rvmrow:last-child{border-bottom:0}
+#rvmysec .rvmt{font-weight:600;font-size:14px;line-height:1.25}
+#rvmysec .rvmm{font-size:12.5px;opacity:.75}
+#rvmysec .rvmpills{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+#rvmysec .rvpill2{background:#efe9ff;color:#2d1b69;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600}
+html[data-theme="dark"] #rvmysec .rvpill2{background:#2f2a5c;color:#ece9fb}
+#rvmysec .rvpill3{background:transparent;border:1px solid var(--line,#e6e3f2);border-radius:999px;padding:2px 9px;font-size:11.5px;opacity:.85}
+#rvmysec .rvmempty{font-size:13px;opacity:.7;padding:6px 0}
+</style>
+<script id="rv790js">(function(){
+  function ar(){try{return lang==='ar'}catch(e){return true}}
+  function esc2(x){try{return esc(x)}catch(e){return String(x==null?'':x)}}
+  function clear(){var b=document.getElementById('rvmysec');if(b)b.parentNode.removeChild(b)}
+  var busy=false;
+  async function build(){
+    if(busy)return;
+    if(!document.getElementById('jl')){clear();return}
+    if(document.getElementById('rvmysec'))return;
+    var app=document.getElementById('app');if(!app)return;
+    busy=true;
+    try{
+      var mine=(await sb.from('applications').select('id,job_id,status,reviewed_at,stage_id,jobs(title,company_name,location)').eq('applicant_id',me.id).order('created_at',{ascending:false}).limit(20)).data||[];
+      var posted=(await sb.from('jobs').select('id,title,closed,company_name').eq('company_id',me.id).limit(20)).data||[];
+      var cnt={};try{var c=await sb.rpc('job_applicant_counts');(c.data||[]).forEach(function(r){cnt[r.job_id]=Number(r.n)})}catch(e){}
+      var stage={};var ids=mine.map(function(a){return a.stage_id}).filter(Boolean);
+      if(ids.length){try{var st=await sb.from('job_stages').select('id,name').in('id',ids);(st.data||[]).forEach(function(x){stage[x.id]=x.name})}catch(e){}}
+      var names={new:(ar()?'جديد':'New'),screening:(ar()?'قيد المراجعة':'In review'),interview:(ar()?'مقابلة':'Interview'),offer:(ar()?'عرض':'Offer'),rejected:(ar()?'مرفوض':'Rejected')};
+      var html='';
+      if(mine.length){
+        html+='<div class="card jobsec"><h3>'+(ar()?'طلباتي':'My applications')+'<span class="rvmcount">'+mine.length+'</span></h3>'+mine.map(function(a){
+          var j=a.jobs||{},lbl=stage[a.stage_id]||names[a.status||'new']||(a.status||'');
+          return '<div class="rvmrow" onclick="rvOpenJob('+a.job_id+')"><div style="min-width:0;flex:1"><div class="rvmt">'+esc2(j.title||'')+'</div><div class="rvmm">'+esc2(j.company_name||'')+(j.location?' · '+esc2(j.location):'')+'</div><div class="rvmpills"><span class="rvpill2">'+esc2(lbl)+'</span><span class="rvpill3">'+(a.reviewed_at?(ar()?'شاهده صاحب العمل':'Seen'):(ar()?'لم يُشاهد بعد':'Not seen yet'))+'</span></div></div></div>';
+        }).join('')+'</div>';
+      }
+      if(posted.length){
+        html+='<div class="card jobsec"><h3>'+(ar()?'وظائفي':'My jobs')+'<span class="rvmcount">'+posted.length+'</span></h3>'+posted.map(function(j){
+          return '<div class="rvmrow" onclick="rvOpenJob('+j.id+')"><div style="min-width:0;flex:1"><div class="rvmt">'+esc2(j.title||'')+'</div><div class="rvmm">'+(cnt[j.id]||0)+(ar()?' متقدم':' applicant'+((cnt[j.id]||0)===1?'':'s'))+(j.closed?(ar()?' · مغلقة':' · Closed'):'')+'</div></div></div>';
+        }).join('')+'</div>';
+      }
+      if(!html)return;
+      var box=document.createElement('div');box.id='rvmysec';box.innerHTML=html;
+      app.insertBefore(box,app.firstChild);
+    }catch(e){}
+    busy=false;
+  }
+  var t=0;function sched(){clearTimeout(t);t=setTimeout(build,200)}
+  try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  setTimeout(build,700);setTimeout(build,2000);
 })();</script></body></html>
