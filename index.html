@@ -4537,8 +4537,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=866">
-<script src="pipeline-board.js?v=866"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=867">
+<script src="pipeline-board.js?v=867"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -5826,8 +5826,9 @@ html[data-theme=dark] .rvfitpct{background:#12321f;color:#5fe3a1}
   var repairs=0;
   function repairBrowse(){
     try{
-      if(repairs>=4) return;
+      if(repairs>=6) return;
       if(window.__rvWantView!=='all') return;
+      if(!window.__rvSess) return;                  // wait for the session before repainting
       try{ if(typeof page!=='undefined' && page!=='jobs') return }catch(e){}
       if(document.getElementById('pipeline')) return;
       var jl=document.getElementById('jl');
