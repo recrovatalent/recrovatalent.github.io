@@ -4537,8 +4537,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=856">
-<script src="pipeline-board.js?v=856"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=857">
+<script src="pipeline-board.js?v=857"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -5434,7 +5434,8 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
       var mr0=document.getElementById('rvmjrow');if(mr0)mr0.remove();
       var cur=document.getElementById('rvjsrow');
       var html=row(v);
-      if(cur){ if(cur.getAttribute('data-v')===v){return} cur.outerHTML=html; }
+      // rebuild when the sub-view changed or the row lost its My applications button
+      if(cur){ if(cur.getAttribute('data-v')===v && cur.querySelector('.rvjappbtn')){return} cur.outerHTML=html; }
       else{ var host=(v==='mine')?(app.querySelector('.rvdash')||app):app; host.insertAdjacentHTML('afterbegin',html); }
       var r=document.getElementById('rvjsrow'); if(r)r.setAttribute('data-v',v);
       if(v==='mine'){
