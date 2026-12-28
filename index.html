@@ -5958,4 +5958,19 @@ html[data-theme=dark] .rvfitpct{background:#12321f;color:#5fe3a1}
   setTimeout(sync, 600); setTimeout(sync, 1500); setTimeout(sync, 3000);
   try{ new MutationObserver(function(){ if(document.getElementById('np')) soon(); }).observe(document.body,{childList:true,subtree:true}) }catch(e){}
 })();</script>
+<script id="rv888js">(function(){
+  // free-text fields take their direction from what is typed: Arabic right-to-left,
+  // English left-to-right, punctuation on the correct side of the line
+  var t = 0;
+  function fix(){
+    try{
+      document.querySelectorAll('textarea:not([dir]), input[type="text"]:not([dir])').forEach(function(el){
+        el.setAttribute('dir','auto');
+      });
+    }catch(e){}
+  }
+  function soon(){ clearTimeout(t); t = setTimeout(fix, 250); }
+  setTimeout(fix, 500); setTimeout(fix, 1500); setTimeout(fix, 3000);
+  try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+})();</script>
 </body></html>
