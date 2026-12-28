@@ -214,15 +214,30 @@
           if (Array.isArray(nt) && nt.length) n = Number((nt[0] && nt[0].count) || 0);
           return normalise(a, rt ? rt.score : null, n);
         }
+        function hydrate(list) {
+          var ids = list.map(function (a) { return a.applicant_id; }).filter(Boolean);
+          if (!ids.length) return Promise.resolve(list);
+          return Promise.resolve(sb.from('resumes').select('user_id,path,filename').in('user_id', ids)).then(function (rr) {
+            var by = {};
+            (rr && rr.data ? rr.data : []).forEach(function (x) { by[x.user_id] = x; });
+            list.forEach(function (a) {
+              var q = by[a.applicant_id];
+              if (!q) return;
+              a.cv_name = q.filename || null;
+              if (!a.cv_path && q.path) a.cv_path = q.path;
+            });
+            return list;
+          }, function () { return list; });
+        }
         return run(base + ',application_ratings(score),application_notes(count)').then(function (r) {
-          if (!r.error) return (r.data || []).map(pick);
+          if (!r.error) return hydrate((r.data || []).map(pick));
           // a project without the notes embed still gets ratings
           return run(base + ',application_ratings(score)').then(function (r2) {
-            if (!r2.error) return (r2.data || []).map(function (a) {
+            if (!r2.error) return hydrate((r2.data || []).map(function (a) {
               var rt = a.application_ratings;
               if (Array.isArray(rt)) rt = rt[0];
               return normalise(a, rt ? rt.score : null, 0);
-            });
+            }));
             return run(base).then(function (r3) {
               if (r3.error) throw r3.error;
               return (r3.data || []).map(function (a) { return normalise(a, null, 0); });
@@ -305,6 +320,7 @@
         photo_frame: p.photo_frame || null,
         stage_id: a.stage_id == null ? null : Number(a.stage_id),
         cv_path: a.cv_path || null,
+        cv_name: a.cv_name || null,
         applicant_id: a.applicant_id || null,
         status: a.status || null,
         rating: rating == null ? null : Number(rating),
@@ -577,6 +593,12 @@
       card.appendChild(stars);
       card.appendChild(foot);
 
+      card.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('button')) return;
+        if (card.__rvJustDragged) { card.__rvJustDragged = false; return; }
+        openSheet(card);
+      });
+
       card.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -808,12 +830,12 @@
       var LBL = { profile: lang === 'ar' ? '\u0627\u0644\u0645\u0644\u0641' : 'Profile', dl: lang === 'ar' ? '\u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0633\u064a\u0631\u0629' : 'Download CV', acc: lang === 'ar' ? '\u0642\u0628\u0648\u0644' : 'Accept', rej: lang === 'ar' ? '\u0631\u0641\u0636' : 'Reject', msg: lang === 'ar' ? '\u0631\u0633\u0627\u0644\u0629' : 'Message', sum: lang === 'ar' ? '\u0645\u0644\u062e\u0635 \u0630\u0643\u064a' : 'Smart summary' };
       if (app.applicant_id) actBtn(LBL.profile, '', function () { if (window.openUser) window.openUser(app.applicant_id); });
       if (app.cv_path) {
-        actBtn(t.cvTitle, '', function () { if (window.rvOpenCv) window.rvOpenCv('recrova-cvs', app.cv_path, (app.name || 'CV') + '.pdf'); });
-        actBtn(LBL.dl, '', function () { if (window.rvCvDownloadFrom) window.rvCvDownloadFrom('recrova-cvs', app.cv_path, (app.name || 'CV') + '.pdf'); });
+        actBtn(t.cvTitle, '', function () { if (window.rvOpenCv) window.rvOpenCv('recrova-cvs', app.cv_path, (app.cv_name || app.name || 'CV') + '.pdf'); });
+        actBtn(LBL.dl, '', function () { if (window.rvCvDownloadFrom) window.rvCvDownloadFrom('recrova-cvs', app.cv_path, (app.cv_name || app.name || 'CV') + '.pdf'); });
       }
       actBtn(LBL.acc, 'ok', function () { if (window.rvSetAppStatus) window.rvSetAppStatus(app.id, 'accepted'); });
       actBtn(LBL.rej, 'bad', function () { if (window.rvSetAppStatus) window.rvSetAppStatus(app.id, 'rejected'); });
-      if (app.applicant_id) actBtn(LBL.msg, '', function () { try { chatWith = app.applicant_id; closeSheet(); go('msgs'); } catch (e) {} });
+      if (app.applicant_id) actBtn(LBL.msg, '', function () { try { window.chatWith = app.applicant_id; closeSheet(); go('msgs'); } catch (e) {} });
       if (typeof window.RVAI === 'function') actBtn(LBL.sum, '', function () { try { window.RVAI(app.id); } catch (e) {} });
       s.appendChild(acts);
 
@@ -1119,6 +1141,7 @@
         d.over.pillEl.classList.remove('is-over');
       }
 
+      if (d.moved) d.card.__rvJustDragged = true;
       if (d.mode === 'drag' && d.over && d.over.stage.id !== d.card._stageId) {
         moveCard(d.card, d.over.stage.id);
         return;
