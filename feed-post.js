@@ -89,7 +89,7 @@
     var badge = pr.verified ? '<svg class="rvpost-badge" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 1.8l2.6 2 3.2-.3 1 3.1 2.8 1.7-1.2 3 1.2 3-2.8 1.7-1 3.1-3.2-.3-2.6 2-2.6-2-3.2.3-1-3.1L2.4 14.4l1.2-3-1.2-3 2.8-1.7 1-3.1 3.2.3z"/><path fill="#fff" d="M10.6 15.2l-2.9-2.9 1.2-1.2 1.7 1.7 4-4 1.2 1.2z"/></svg>' : '';
     var when = safe(function () { return relDate(p.created_at); }, '');
     var full = safe(function () { return fmt12(p.created_at); }, when);
-    return '<header class="rvpost-h">' +
+    return '<div class="rvpost-h">' +
       '<span class="av" data-uid="' + esc(p.author_id) + '">' + av + '</span>' +
       '<span class="rvpost-hm">' +
         '<span class="rvpost-nm"><b data-uid="' + esc(p.author_id) + '">' + esc(pr.name || '') + '</b>' + badge +
@@ -98,7 +98,7 @@
         '<span class="rvpost-time"><span title="' + esc(full) + '">' + esc(when) + '</span> · ' + ICON.globe + '</span>' +
       '</span>' +
       '<button type="button" class="rvpost-dots" data-postmenu="' + esc(p.id) + '" aria-label="Post options">' + ICON.dots + '</button>' +
-    '</header>';
+    '</div>';
   }
 
   function actionsHTML(p, liked, isSaved, isRep, count) {
