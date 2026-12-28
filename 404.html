@@ -4621,7 +4621,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv777js">(function(){
+})();</script><script id="rv778js">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
@@ -4908,7 +4908,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   try{var ap=document.getElementById('app');if(ap)new MutationObserver(sched).observe(ap,{childList:true,subtree:true})}catch(e){}
   document.addEventListener('DOMContentLoaded',pad);
   setTimeout(pad,300);setTimeout(pad,1200);setTimeout(pad,3000);
-})();</script><script id="rv777js">(function(){
+})();</script><script id="rv778js">(function(){
   function clearBadge(){
     try{var b=document.getElementById('topalerts');if(b){var n=b.querySelector('b');if(n&&n.parentNode)n.parentNode.removeChild(n)}}catch(e){}
     try{document.querySelectorAll('.appbadges b').forEach(function(n){if(n.parentNode)n.parentNode.removeChild(n)})}catch(e){}
@@ -5098,6 +5098,8 @@ html[data-theme="dark"] #rvtp .rvtplist button:hover{background:#2f2a5c}
       var term=q.value.trim().toLowerCase();
       if(!term){list.style.display='none';return}
       var all=await loadPool();
+      term=q.value.trim().toLowerCase();
+      if(!term){list.style.display='none';return}
       var have=vals().map(function(x){return x.toLowerCase()});
       var hits=all.filter(function(t){return t.toLowerCase().indexOf(term)>=0&&have.indexOf(t.toLowerCase())<0});
       if(hits.length===0&&q.value.trim().length>1&&q.value.trim().length<=40)hits=[q.value.trim()];
@@ -5107,6 +5109,7 @@ html[data-theme="dark"] #rvtp .rvtplist button:hover{background:#2f2a5c}
       if(e.key==='Enter'){e.preventDefault();var first=list.querySelector('button');if(first)first.click();else{var v=vals(),t=q.value.trim();if(t&&v.indexOf(t)<0){v.push(t);setVals(v);q.value='';list.style.display='none'}}}
     });
     draw();
+    loadPool();
   }
   var t=0;function sched(){clearTimeout(t);t=setTimeout(mount,120)}
   try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}
