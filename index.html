@@ -5080,7 +5080,7 @@ html[data-theme="dark"] #rvmysec .rvpill2{background:#2f2a5c;color:#ece9fb}
 #rvmysec .rvpill3{background:transparent;border:1px solid var(--line,#e6e3f2);border-radius:999px;padding:3px 10px;font-size:11.5px;opacity:.85;flex:none;white-space:nowrap;min-width:max-content}
 #rvmysec .rvmempty{font-size:13px;opacity:.7;padding:6px 0}
 </style>
-<script id="rv793js">(function(){
+<script id="rv794js">(function(){
   function ar(){try{return lang==='ar'}catch(e){return true}}
   function esc2(x){try{return esc(x)}catch(e){return String(x==null?'':x)}}
   function clear(){var b=document.getElementById('rvmysec');if(b)b.parentNode.removeChild(b)}
@@ -5119,4 +5119,8 @@ html[data-theme="dark"] #rvmysec .rvpill2{background:#2f2a5c;color:#ece9fb}
   var t=0;function sched(){clearTimeout(t);t=setTimeout(build,200)}
   try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}
   setTimeout(build,700);setTimeout(build,2000);
-})();</script></body></html>
+})();</script><style id="rvdocksafe">
+/* the page draws under the system bars (viewport-fit=cover): keep the dock above the gesture bar */
+html body #nav,html body.rvdockpre #nav{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+@media(max-height:660px){html body #nav{padding-top:5px!important;padding-bottom:5px!important}}
+</style></body></html>
