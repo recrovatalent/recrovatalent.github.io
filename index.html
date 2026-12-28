@@ -426,7 +426,7 @@ async function saveSkills(){saveDetails({skills:[...new Set($('skillrows').value
 async function loadOwnPosts(){const {data,error}=await sb.from('posts').select('id,body,image_path,created_at').eq('author_id',me.id).order('created_at',{ascending:false}).limit(50);const d=document.createElement('div');d.id='own-posts';d.className='card';d.innerHTML=`<h3>${t('Posts')}</h3>${error?`<p>${esc(error.message)}</p>`:'<div id="ownpostsbox"></div>'}`;if(page==='profile'||viewId===me.id){$('own-posts')?.remove();const details=$('profile-details');if(details){details.before(d);const about=details.querySelector('.profiledata');if(about) d.before(about)}else $('app').append(d);if(!error)fillProfilePosts('ownpostsbox',data,Object.assign({},prof,{id:me.id}));loadProfileReposts(me.id)}}
 
 let myCV=null;
-function cvEditor(){return `<div class="card"><b>${t('CV / Resume')}</b><div class="help">${t('Private. Only you and employers whose jobs you apply to can open this file. PDF, up to 5 MB.')}</div><div id="cvstate" class="help"></div><input id="cvfile" type="file" accept="application/pdf"><button class="btn" onclick="uploadCV()">${t('Upload CV')}</button> <button class="btn o" onclick="openCV()">${t('Open my CV')}</button> <button class="btn o" onclick="removeCV()">${t('Remove CV')}</button><div id="cvmsg" class="help" role="status"></div></div>`}
+function cvEditor(){return `<div class="card"><b>${t('CV / Resume')}</b><div class="help">${t('Private. Only you and employers whose jobs you apply to can open this file. PDF, up to 5 MB.')}</div><div id="cvstate" class="help"></div><input id="cvfile" type="file" accept="application/pdf" data-rvlabel="${lang==='ar'?'اختيار ملف السيرة':'Choose CV file'}" data-rvauto="uploadCV"> <button class="btn o" onclick="openCV()">${t('Open my CV')}</button> <button class="btn o" onclick="removeCV()">${t('Remove CV')}</button><div id="cvmsg" class="help" role="status"></div></div>`}
 async function loadCV(){const {data,error}=await sb.from('resumes').select('path,filename').eq('user_id',me.id).maybeSingle();myCV=data;if($('cvstate'))$('cvstate').textContent=error?error.message:(data?.filename||t('No CV uploaded.'))}
 async function uploadCV(){const f=$('cvfile').files[0];if(!f){$('cvmsg').textContent=t('Choose a file first.');return}let path;try{$('cvmsg').textContent=t('Uploading...');path=await putFile(f,'recrova-cvs','cv');const {error}=await sb.from('resumes').upsert({user_id:me.id,path,filename:f.name,updated_at:new Date().toISOString()});if(error)throw error;if(myCV?.path)await sb.storage.from('recrova-cvs').remove([myCV.path]);await loadCV();$('cvmsg').textContent=t('Saved.')}catch(e){if(path)await sb.storage.from('recrova-cvs').remove([path]);$('cvmsg').textContent=e.message}}
 async function openCV(){if(!myCV){$('cvmsg').textContent=t('No CV uploaded.');return}const {data,error}=await sb.storage.from('recrova-cvs').createSignedUrl(myCV.path,60);if(error){$('cvmsg').textContent=error.message;return}$('cvmsg').innerHTML=`<button class="btn o" type="button" onclick="rvOpenCv('recrova-cvs','${esc(myCV.path)}','CV.pdf')">${t('Open my CV')}</button>`}
@@ -5290,4 +5290,80 @@ html[data-theme="dark"] .rvdmanage{color:#cdb8ff}
 #app{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 #app>.card:last-child,#app>div:last-child{margin-bottom:8px!important}
 body>footer,.sitefooter,footer{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
-</style></body></html>
+</style><style id="rvupcss">
+input[type=file]{display:none!important}
+.rvup{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px}
+.rvup .rvpick{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:12px;border:1px solid #ded3f7;background:#f7f4ff;color:#5b2de8;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.rvup .rvpick:hover{background:#efe9ff}
+.rvup .thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid #e6dff5;background:#f2f0f7}
+.rvup .nm{font-size:12px;color:#71668b;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rvup .rvbar{height:3px;width:110px;border-radius:2px;background:#e9e2fb;overflow:hidden}
+.rvup .rvbar>i{display:block;height:100%;width:38%;border-radius:2px;background:#5b2de8;animation:rvupslide 1.05s ease-in-out infinite}
+@keyframes rvupslide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.rvup .rverr{color:#c0263b;font-size:12px;flex-basis:100%}
+.rvup .rvok{color:#1f7a4d;font-size:12px}
+html[data-theme=dark] .rvup .rvpick{background:#2a2350;border-color:#3d3468;color:#cdbcff}
+html[data-theme=dark] .rvup .nm{color:#b3a8d9}
+html[data-theme=dark] .rvup .thumb{background:#241f45;border-color:#3a3163}
+html[data-theme=dark] .rvup .rvbar{background:#332a5e}
+</style>
+<script id="rvupjs">
+(function(){
+  var AR=function(){return ((document.documentElement.lang||'ar').slice(0,2)==='ar')};
+  function tx(a,b){return AR()?a:b}
+  var LABELS={cvfile:[tx('اختيار ملف السيرة','Choose CV file')],avatarfile:[tx('تغيير الصورة','Change photo')],apcv:[tx('اختيار ملف السيرة','Choose CV file')],onbph:[tx('اختيار صورة','Choose photo')],vfront:[tx('اختيار صورة','Choose photo')],vback:[tx('اختيار صورة','Choose photo')],rvsf:[tx('اختيار صورة','Choose photo')],rvsb:[tx('اختيار صورة','Choose photo')],pmf:[tx('اختيار صورة','Choose photo')],pe_f:[tx('اختيار شعار','Choose logo')]};
+  var AUTO={cvfile:'uploadCV',avatarfile:'uploadAvatar'};
+  var last=Object.create(null);
+  function sig(f){return f?f.name+'|'+f.size+'|'+f.lastModified:''}
+  function decorate(inp){
+    if(!inp||inp.dataset.rvup||inp.type!=='file')return;
+    var own=(inp.id==='postfile'||inp.id==='dmfile');
+    inp.dataset.rvup='1';
+    if(own)return;
+    var host=document.createElement('div');host.className='rvup';
+    var btn=document.createElement('button');btn.type='button';btn.className='rvpick';
+    btn.textContent=inp.dataset.rvlabel||(LABELS[inp.id]&&LABELS[inp.id][0])||tx('اختيار ملف','Choose file');
+    host.appendChild(btn);
+    var nm=document.createElement('span');nm.className='nm';host.appendChild(nm);
+    var thumb=null,bar=null,err=null;
+    inp.parentNode.insertBefore(host,inp);
+    btn.addEventListener('click',function(){inp.click()});
+    inp.addEventListener('change',function(){
+      var f=inp.files&&inp.files[0];
+      if(err){err.remove();err=null}
+      if(!f){nm.textContent='';if(thumb){thumb.remove();thumb=null}return}
+      if(last[inp.id]===sig(f)){return}
+      last[inp.id]=sig(f);
+      nm.textContent=f.name;
+      if(/^image\//.test(f.type)){
+        if(!thumb){thumb=document.createElement('img');thumb.className='thumb';host.insertBefore(thumb,btn.nextSibling)}
+        try{thumb.src=URL.createObjectURL(f)}catch(e){}
+      }
+      var auto=AUTO[inp.id];
+      if(auto&&typeof window[auto]==='function'){
+        if(bar)bar.remove();
+        bar=document.createElement('div');bar.className='rvbar';bar.innerHTML='<i></i>';host.appendChild(bar);
+        var p;
+        try{p=window[auto]()}catch(e){p=Promise.reject(e)}
+        Promise.resolve(p).then(function(){
+          if(bar){bar.remove();bar=null}
+        },function(e){
+          if(bar){bar.remove();bar=null}
+          err=document.createElement('div');err.className='rverr';err.textContent=(e&&e.message)||tx('فشل الرفع. حاول مرة أخرى.','Upload failed. Try again.');host.appendChild(err);
+          last[inp.id]='';
+        });
+      }
+    });
+  }
+  function sweep(){document.querySelectorAll('input[type=file]').forEach(decorate)}
+  function boot(){
+    sweep();
+    var t=0;
+    new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=0;sweep()},60)}).observe(document.body,{childList:true,subtree:true});
+    setInterval(sweep,1200);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  window.rvUpSweep=sweep;
+})();
+</script>
+</body></html>
