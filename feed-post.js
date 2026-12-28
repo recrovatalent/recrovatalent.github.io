@@ -25,8 +25,8 @@
     var ar = false;
     try { ar = (typeof lang !== 'undefined' && lang === 'ar'); } catch (e) { ar = true; }
     return ar
-      ? { like: 'إعجاب', comment: 'تعليق', repost: 'إعادة نشر', undo: 'إلغاء', send: 'إرسال', save: 'حفظ', saved: 'محفوظ', more: 'المزيد', less: 'أقل', reposted: 'أعاد النشر', edited: 'تم التعديل' }
-      : { like: 'Like', comment: 'Comment', repost: 'Repost', undo: 'Undo', send: 'Send', save: 'Save', saved: 'Saved', more: 'See more', less: 'See less', reposted: 'reposted', edited: 'Edited' };
+      ? { like: 'إعجاب', comment: 'تعليق', repost: 'إعادة نشر', undo: 'إلغاء', send: 'إرسال', save: 'حفظ', saved: 'محفوظ', more: 'المزيد', less: 'أقل', reposted: 'أعاد النشر', edited: 'تم التعديل', follow: 'متابعة' }
+      : { like: 'Like', comment: 'Comment', repost: 'Repost', undo: 'Undo', send: 'Send', save: 'Save', saved: 'Saved', more: 'See more', less: 'See less', reposted: 'reposted', edited: 'Edited', follow: 'Follow' };
   }
 
   function esc(v) {
@@ -83,17 +83,23 @@
     }).join('');
   }
 
-  function headerHTML(p) {
+  function headerHTML(p, ctx) {
     var pr = p.profiles || {};
     var av = safe(function () { return avatar(pr); }, '');
     var badge = pr.verified ? '<svg class="rvpost-badge" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 1.8l2.6 2 3.2-.3 1 3.1 2.8 1.7-1.2 3 1.2 3-2.8 1.7-1 3.1-3.2-.3-2.6 2-2.6-2-3.2.3-1-3.1L2.4 14.4l1.2-3-1.2-3 2.8-1.7 1-3.1 3.2.3z"/><path fill="#fff" d="M10.6 15.2l-2.9-2.9 1.2-1.2 1.7 1.7 4-4 1.2 1.2z"/></svg>' : '';
     var when = safe(function () { return relDate(p.created_at); }, '');
     var full = safe(function () { return fmt12(p.created_at); }, when);
+    var meId = (ctx && ctx.meId) || safe(function () { return me && me.id; }, null);
+    var following = !!(ctx && ctx.following && ctx.following.has && ctx.following.has(p.author_id));
+    var showFollow = !!(p.author_id && meId && p.author_id !== meId && !following);
+    var followBtn = showFollow
+      ? '<button type="button" class="rvpost-follow" onclick="follow(\'' + esc(p.author_id) + '\',false,\'\',this)">' + L().follow + '</button>'
+      : '';
     return '<div class="rvpost-h">' +
       '<span class="av" data-uid="' + esc(p.author_id) + '">' + av + '</span>' +
       '<span class="rvpost-hm">' +
         '<span class="rvpost-nm"><b data-uid="' + esc(p.author_id) + '">' + esc(pr.name || '') + '</b>' + badge +
-          '<button type="button" class="rvpost-follow" data-follow="' + esc(p.author_id) + '" hidden></button></span>' +
+          followBtn + '</span>' +
         '<span class="rvpost-sub">' + esc(pr.headline || '') + '</span>' +
         '<span class="rvpost-time"><span title="' + esc(full) + '">' + esc(when) + '</span> · ' + ICON.globe + '</span>' +
       '</span>' +
@@ -139,7 +145,7 @@
 
     return '<article class="rvpost" data-post="' + esc(p.id) + '">' +
       repostHTML(reposts) +
-      headerHTML(p) +
+      headerHTML(p, ctx) +
       '<div class="rvpost-body">' +
         '<div class="rvpost-text">' + bodyHTML(p.body) + '</div>' +
         '<button type="button" class="rvpost-more" hidden></button>' +
