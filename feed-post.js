@@ -25,8 +25,8 @@
     var ar = false;
     try { ar = (typeof lang !== 'undefined' && lang === 'ar'); } catch (e) { ar = true; }
     return ar
-      ? { like: 'إعجاب', comment: 'تعليق', repost: 'إعادة نشر', undo: 'إلغاء', send: 'إرسال', save: 'حفظ', saved: 'محفوظ', more: 'المزيد', less: 'أقل', reposted: 'أعاد النشر', edited: 'تم التعديل', follow: 'متابعة' }
-      : { like: 'Like', comment: 'Comment', repost: 'Repost', undo: 'Undo', send: 'Send', save: 'Save', saved: 'Saved', more: 'See more', less: 'See less', reposted: 'reposted', edited: 'Edited', follow: 'Follow' };
+      ? { like: 'إعجاب', comment: 'تعليق', repost: 'إعادة نشر', undo: 'إلغاء', send: 'إرسال', save: 'حفظ', saved: 'محفوظ', more: 'المزيد', less: 'أقل', reposted: 'أعاد النشر', edited: 'تم التعديل', follow: 'متابعة', following: 'تتابعه' }
+      : { like: 'Like', comment: 'Comment', repost: 'Repost', undo: 'Undo', send: 'Send', save: 'Save', saved: 'Saved', more: 'See more', less: 'See less', reposted: 'reposted', edited: 'Edited', follow: 'Follow', following: 'Following' };
   }
 
   function esc(v) {
@@ -93,7 +93,7 @@
     var following = !!(ctx && ctx.following && ctx.following.has && ctx.following.has(p.author_id));
     var showFollow = !!(p.author_id && meId && p.author_id !== meId && !following);
     var followBtn = showFollow
-      ? '<button type="button" class="rvpost-follow" onclick="follow(\'' + esc(p.author_id) + '\',false,\'\',this)">' + L().follow + '</button>'
+      ? '<button type="button" class="rvpost-follow" data-author="' + esc(p.author_id) + '" onclick="rvFollowAuthor(\'' + esc(p.author_id) + '\',this)">' + L().follow + '</button>'
       : '';
     return '<div class="rvpost-h">' +
       '<span class="av" data-uid="' + esc(p.author_id) + '">' + av + '</span>' +
@@ -241,6 +241,22 @@
   }
 
   // hashtag taps land on the search screen with the tag filled in
+  // one follow action, every Follow button for that author follows suit
+  global.rvFollowAuthor = function (id, btn) {
+    try { if (typeof follow === 'function') follow(id, false, '', btn); } catch (e) {}
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('.rvpost-follow[data-author="' + id + '"]'), function (b) {
+        if (b === btn) return;
+        b.textContent = L().following;
+        b.classList.add('o');
+        b.setAttribute('onclick', 'rvUnfollowAuthor(\'' + id + '\',this)');
+      });
+    } catch (e) {}
+  };
+  global.rvUnfollowAuthor = function (id, btn) {
+    try { if (typeof follow === 'function') follow(id, true, '', btn); } catch (e) {}
+  };
+
   global.rvSearchTag = function (tag) {
     try {
       var q = String(tag || '').trim();
