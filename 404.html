@@ -5105,13 +5105,16 @@ html[dir="rtl"] #app .rvmjrow>button,html[dir="rtl"] #app .rvmjrow>a{font-size:1
   function ar(){try{return lang==='ar'}catch(e){return true}}
   function esc2(x){try{return esc(x)}catch(e){return String(x==null?'':x)}}
   function txt(btn,t){var tn=null,w=document.createTreeWalker(btn,NodeFilter.SHOW_TEXT,null);while(w.nextNode()){if((w.currentNode.nodeValue||'').trim())tn=w.currentNode}if(tn)tn.nodeValue=t;else btn.appendChild(document.createTextNode(t))}
-  function mk(html,label,active,fn){
+  var ICON_APP='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>';
+  var ICON_JOBS='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><path d="M17 6.2a3 3 0 0 1 0 5.6"/><path d="M18.2 14.6c1.6.7 2.8 2.2 2.8 4.4"/></svg>';
+  function mk(html,label,active,fn,icon){
     if(!html)return null;
     var d=document.createElement('div');d.innerHTML=html;var b=d.firstElementChild;if(!b)return null;
     b.removeAttribute('href');b.removeAttribute('onclick');b.setAttribute('type','button');
     b.setAttribute('aria-current',active?'page':'false');
     if(active)b.classList.add('rvmjact');
     b.onclick=function(ev){if(ev&&ev.preventDefault)ev.preventDefault();fn()};
+    var old=b.querySelector('svg');if(old)old.outerHTML=(icon||ICON_APP);else b.insertAdjacentHTML('afterbegin',icon||ICON_APP);
     txt(b,label);return b;
   }
   async function myIds(){
@@ -5131,7 +5134,7 @@ html[dir="rtl"] #app .rvmjrow>button,html[dir="rtl"] #app .rvmjrow>a{font-size:1
     window.RVMJHTML=ref.outerHTML;
     var wrap=document.createElement('div');wrap.className='rvmjrow';wrap.id='rvmjrow';
     ref.parentNode.insertBefore(wrap,ref);
-    var b=mk(window.RVMJHTML, ar()?'\u0648\u0638\u0627\u0626\u0641\u064a':'My jobs', false, function(){window.rvMyJobs()});
+    var b=mk(window.RVMJHTML, ar()?'\u0648\u0638\u0627\u0626\u0641\u064a':'My jobs', false, function(){window.rvMyJobs()},ICON_JOBS);
     if(b){b.id='rvmyjobsbtn';wrap.appendChild(b);}
     wrap.appendChild(ref);
     ref.classList.add('rvmjact');ref.setAttribute('aria-current','page');ref.setAttribute('type','button');
@@ -5144,8 +5147,8 @@ html[dir="rtl"] #app .rvmjrow>button,html[dir="rtl"] #app .rvmjrow>a{font-size:1
     try{
       var row=document.getElementById('rvmjrow');
       if(row){
-        var a1=mk(window.RVMJHTML, ar?'\u0648\u0638\u0627\u0626\u0641\u064a':'My jobs', true, function(){});
-        var a2=mk(window.RVMJHTML, ar?'\u0637\u0644\u0628\u0627\u062a\u064a':'My applications', false, function(){try{go('jobs')}catch(e){location.href='?screen=jobs'}});
+        var a1=mk(window.RVMJHTML, ar?'\u0648\u0638\u0627\u0626\u0641\u064a':'My jobs', true, function(){},ICON_JOBS);
+        var a2=mk(window.RVMJHTML, ar?'\u0637\u0644\u0628\u0627\u062a\u064a':'My applications', false, function(){try{go('jobs')}catch(e){location.href='?screen=jobs'}},ICON_APP);
         if(a1&&a2){a1.id='rvmjsel';row.appendChild(a1);row.appendChild(a2)}else{row.parentNode.removeChild(row)}
       }
       var ids=await myIds();
@@ -5170,7 +5173,8 @@ html[dir="rtl"] #app .rvmjrow>button,html[dir="rtl"] #app .rvmjrow>a{font-size:1
   setTimeout(addBtn,600);setTimeout(addBtn,2000);
 })();</script><style id="rvdots2css">
 html body .rvdotsv{font-size:0!important;letter-spacing:0!important;line-height:0!important}
-html body .rvdotsv svg{width:20px;height:20px;display:block;fill:currentColor}
+html body .rvdotsv svg{width:20px;height:20px;display:block;fill:currentColor;margin:0 auto}
+html body .rvdotsv{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:44px;min-height:44px;padding:0!important;line-height:0!important;letter-spacing:0!important}
 </style><script id="rvdots2js">(function(){
   var SVG='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
   var SEL='.jmore,.postmenu-btn,.dmmore,button[aria-label="Profile options"],button[aria-label="Post options"],#morebtn';
@@ -5181,6 +5185,16 @@ html body .rvdotsv svg{width:20px;height:20px;display:block;fill:currentColor}
       if(b.querySelector('svg'))continue;
       b.innerHTML=SVG;
       b.classList.add('rvdotsv');
+    }
+    var all=document.querySelectorAll('button,a,span,div');
+    for(var k=0;k<all.length;k++){
+      var el=all[k];
+      if(el.childElementCount>0)continue;
+      var t=(el.textContent||'').trim();
+      if(t!=='\u2022\u2022\u2022'&&t!=='...'&&t!=='\u22ef')continue;
+      el.innerHTML=SVG;
+      el.classList.add('rvdotsv');
+      el.setAttribute('aria-label',el.getAttribute('aria-label')||'More');
     }
   }
   var t=0;function sched(){clearTimeout(t);t=setTimeout(fix,80)}
