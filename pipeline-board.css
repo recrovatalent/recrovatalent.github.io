@@ -738,7 +738,7 @@
 
 /* ---- rv831: width-aware columns, mouse/trackpad scroll, drag, index badges ---- */
 @media (min-width: 760px) {
-  .rvpb-col { flex: 1 1 0; width: auto; min-width: 200px; max-width: 340px; }
+  .rvpb-col { flex: 1 1 0; width: auto; min-width: 176px; max-width: 340px; }
 }
 .rvpb-cols { scrollbar-width: thin; scrollbar-color: var(--rvpb-line) transparent; }
 .rvpb-cols::-webkit-scrollbar { height: 8px; }
