@@ -108,3 +108,7 @@
 .rvpost .av .frameword { display: none !important; }
 .rvpost .av .avatarinner { box-shadow: none; }
 .rvpost .av .avatarinner.frame-open, .rvpost .av .avatarinner.frame-hiring { outline: 2px solid #16a34a; outline-offset: 1px; border-radius: 50%; }
+
+/* a photo avatar shows the photo only: the initials behind it must not peek out */
+.rvpost .av .avatarinner { display: block; }
+.rvpost .av .avatarinner:has(img) .rvini { display: none !important; }
