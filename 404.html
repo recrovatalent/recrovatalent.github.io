@@ -5717,4 +5717,44 @@ html[data-theme=dark] .rvfitpct{background:#12321f;color:#5fe3a1}
   }
   setInterval(function(){ if(document.querySelector('.rvpb')) ensure(); },1500);
 })();</script>
+<style id="rv848css">
+/* the page owns the vertical scroll: the board never scrolls inside itself */
+.rvpb{--rvpb-col-h:auto}
+.rvpb-cols{height:auto!important;max-height:none!important;overflow-y:visible!important;align-items:flex-start!important}
+.rvpb-col{height:auto!important;max-height:none!important}
+.rvpb-col-body{overflow-y:visible!important;max-height:none!important}
+.rvpb-skel{height:auto!important}
+.rvpb-skel-col{height:120px!important}
+#rvfitpool{max-height:none!important;overflow:visible!important}
+#pipeline{max-height:none!important;overflow:visible!important}
+</style><script id="rv848js">(function(){
+  function unlock(){
+    try{
+      var bad=[];
+      var els=document.querySelectorAll('#app *');
+      for(var i=0;i<els.length;i++){
+        var e=els[i];if(e.closest('.rvpb-sheet'))continue;
+        var cs=getComputedStyle(e);
+        if((cs.overflowY==='auto'||cs.overflowY==='scroll')&&e.scrollHeight>e.clientHeight+4){
+          e.style.setProperty('overflow-y','visible','important');
+          e.style.setProperty('max-height','none','important');
+          e.style.setProperty('height','auto','important');
+          bad.push(e.className||e.id||e.tagName);
+        }
+      }
+      window.__rvScrollFixed=bad;
+    }catch(e){}
+  }
+  function drawerUnlock(){
+    try{
+      if(document.querySelector('.rvpb-sheet'))return;
+      if(document.body.style.overflow==='hidden'){document.body.style.overflow=''}
+      document.documentElement.style.removeProperty('overflow');
+    }catch(e){}
+  }
+  setInterval(function(){
+    if(document.querySelector('.rvpb')||document.getElementById('rvfitpool')) unlock();
+    drawerUnlock();
+  },1500);
+})();</script>
 </body></html>
