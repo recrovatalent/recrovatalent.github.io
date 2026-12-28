@@ -5929,4 +5929,33 @@ html[data-theme=dark] .rvfitpct{background:#12321f;color:#5fe3a1}
   setTimeout(fix, 800); setTimeout(fix, 2000);
   try{ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true}) }catch(e){}
 })();</script>
+<script id="rv887js">(function(){
+  // live link card in the composer: what the post will look like before you publish it
+  var tmr = 0;
+  function sync(){
+    try{
+      var ta = document.getElementById('np');
+      var box = document.getElementById('rvlp');
+      if(!ta){ if(box) box.innerHTML=''; return; }
+      if(!box){
+        var card = ta.closest('.composer'); if(!card) return;
+        box = document.createElement('div'); box.id='rvlp'; box.className='rvlp';
+        var line = card.querySelector('.composerline') || card;
+        line.insertAdjacentElement('afterend', box);
+      }
+      var html = (window.RVPost && RVPost.linkCard) ? RVPost.linkCard(ta.value, true) : '';
+      if(box.__h === html) return;
+      box.__h = html; box.innerHTML = html;
+    }catch(e){}
+  }
+  function soon(){ clearTimeout(tmr); tmr = setTimeout(sync, 120); }
+  document.addEventListener('input', function(e){ if(e.target && e.target.id==='np') soon(); }, true);
+  var prev = window.render;
+  if(typeof prev === 'function' && !prev.__rv887){
+    window.render = function(){ var v = prev.apply(this, arguments); soon(); return v; };
+    window.render.__rv887 = 1;
+  }
+  setTimeout(sync, 600); setTimeout(sync, 1500); setTimeout(sync, 3000);
+  try{ new MutationObserver(function(){ if(document.getElementById('np')) soon(); }).observe(document.body,{childList:true,subtree:true}) }catch(e){}
+})();</script>
 </body></html>
