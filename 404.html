@@ -286,7 +286,7 @@ frame();window.addEventListener('load',function(){ld=true});setTimeout(rm,3600)}
 <p><a href="about.html">About Recrova Talent - من نحن</a></p>
 <p><a href="/jobs.html">Jobs</a> · <a href="/signin.html">Sign in</a> · <a href="/join.html">Create account</a> · <a href="/about.html">About</a> · <a href="/help.html">Help</a></p>
 </section></main>
-<script defer src="app2.js?v=526"></script><script defer src="app3.js?v=764"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="app2.js?v=527"></script><script defer src="app3.js?v=764"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 async function chatMenu(id){const ar=lang==='ar';const [{data:b},{data:m}]=await Promise.all([sb.from('user_blocks').select('blocked_id').eq('blocker_id',me.id).eq('blocked_id',id),sb.from('user_mutes').select('muted_id').eq('muter_id',me.id).eq('muted_id',id)]);const blocked=!!(b&&b.length),muted=!!(m&&m.length);document.getElementById('chatmenu')?.remove();const d=document.createElement('div');d.id='chatmenu';d.style.cssText='position:fixed;inset:0;background:rgba(15,10,60,.45);z-index:9999;display:flex;align-items:flex-end;justify-content:center';d.onclick=e=>{if(e.target===d)d.remove()};const box=document.createElement('div');box.style.cssText='background:'+(document.documentElement.dataset.theme==='dark'?'#1c1933':'#fff')+';width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px;display:grid;gap:10px';const mk=(t,fnc)=>{const x=document.createElement('button');x.className='btn o';x.textContent=t;x.onclick=fnc;box.appendChild(x)};mk(ar?'عرض الملف الشخصي':'Show profile',()=>{d.remove();openUser(id)});mk(ar?'نسخ رابط الملف الشخصي':'Copy profile link',async()=>{const u=location.origin+location.pathname+'?profile='+id;try{await navigator.clipboard.writeText(u)}catch(e){rvPrompt('Profile link',u)}d.remove();alert(ar?'تم نسخ الرابط':'Link copied')});mk(muted?(ar?'إلغاء الكتم':'Unmute'):(ar?'كتم':'Mute'),async()=>{const r=muted?await sb.from('user_mutes').delete().eq('muter_id',me.id).eq('muted_id',id):await sb.from('user_mutes').insert({muter_id:me.id,muted_id:id});d.remove();if(!r.error&&page==='msgs')msgs();alert(r.error?r.error.message:(muted?(ar?'تم إلغاء الكتم':'Unmuted'):(ar?'تم الكتم: لن تصلك إشعاراته':'Muted: no notifications from this person')))});mk(blocked?(ar?'إلغاء الحظر':'Unblock'):(ar?'حظر':'Block'),async()=>{if(!blocked&&!await rvConfirm(ar?'حظر هذا الشخص؟ لن تتمكنوا من التراسل.':'Block this person? You will not be able to message each other.'))return;const r=blocked?await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id):await sb.from('user_blocks').insert({blocker_id:me.id,blocked_id:id});d.remove();alert(r.error?r.error.message:(blocked?(ar?'تم إلغاء الحظر':'Unblocked'):(ar?'تم الحظر':'Blocked')))});d.appendChild(box);document.body.appendChild(d)}
 async function fillProfilePosts(boxId,posts,author){const box=document.getElementById(boxId);if(!box)return;if(!posts||!posts.length){box.innerHTML=`<p class="muted">${t('No posts yet.')}</p>`;return}const ids=posts.map(p=>p.id);const [{data:lks},{data:bm},{data:rp}]=await Promise.all([sb.from('likes').select('post_id,user_id').in('post_id',ids),me?sb.from('bookmarks').select('post_id').eq('user_id',me.id):Promise.resolve({data:[]}),me?sb.from('reposts').select('post_id').eq('user_id',me.id):Promise.resolve({data:[]})]);const saved=new Set((bm||[]).map(x=>x.post_id)),mineRe=new Set((rp||[]).map(x=>x.post_id));const sl=socialLabels(),ar=lang==='ar';box.innerHTML=posts.map(p=>{const pl=(lks||[]).filter(l=>l.post_id===p.id),liked=!!me&&pl.some(l=>l.user_id===me.id);return `<div class="expitem"><div class="row"><span class="av" style="cursor:pointer" onclick="openUser('${author.id}')">${avatar(author)}</span><div><b>${lk(author.id,author.name,author.verified)}</b><div class="muted">${esc(author.headline||'')}</div><small><span title="${esc(fmt12(p.created_at))}">${esc(relDate(p.created_at))}</span></small></div></div><p>${esc(p.body)}</p>${postImage(p.image_path)}${me?`${actionBar(p.id,pl.length,liked,saved.has(p.id),mineRe.has(p.id))}<div id="comments-${p.id}"></div><button class="postmenu-btn" data-postmenu="${p.id}" aria-label="Post options" onclick="postMenu(${p.id})">•••</button>`:`<a href="?post=${p.id}">${ar?'فتح المنشور':'Open post'}</a>`}</div>`}).join('')}
@@ -5137,26 +5137,32 @@ html[dir="rtl"] #app .rvmjrow>button,html[dir="rtl"] #app .rvmjrow>a{font-size:1
   }
   window.rvMyJobs=async function(){
     var app=document.getElementById('app');if(!app)return;
-    app.innerHTML='<button class="btn o rvback" onclick="go(\'jobs\')">\u2190 '+(ar()?'\u0631\u062c\u0648\u0639':'Back')+'</button><div class="rvmjrow" id="rvmjrow"></div><div class="card"><h2 style="margin:0 0 10px">'+(ar()?'\u0648\u0638\u0627\u0626\u0641\u064a':'My jobs')+'</h2><div id="rvmylist" class="muted">'+(ar()?'\u062c\u0627\u0631\u064d \u0627\u0644\u062a\u062d\u0645\u064a\u0644...':'Loading...')+'</div></div>';
+    var ar=lang==='ar';
+    app.innerHTML='<button class="btn o rvback" onclick="go(\'jobs\')">\u2190 '+(ar?'\u0631\u062c\u0648\u0639':'Back')+'</button><div class="rvmjrow" id="rvmjrow"></div><div class="rvdash"><div class="rvdhead"><div><h2 class="rvdht">'+(ar?'\u0648\u0638\u0627\u0626\u0641\u064a':'My jobs')+'</h2><div class="rvdhs" id="rvdstats">'+(ar?'\u062c\u0627\u0631\u064d \u0627\u0644\u062a\u062d\u0645\u064a\u0644...':'Loading...')+'</div></div><button class="btn o" onclick="window.jobsMine=true;go(\'jobs\')">'+(ar?'\u0646\u0634\u0631 \u0648\u0638\u064a\u0641\u0629':'Post a job')+'</button></div><div id="rvmylist"><div class="muted" style="padding:14px 2px">'+(ar?'\u062c\u0627\u0631\u064d \u0627\u0644\u062a\u062d\u0645\u064a\u0644...':'Loading...')+'</div></div></div>';
     try{history.replaceState(null,'','?screen=myjobs')}catch(e){}
     try{
       var row=document.getElementById('rvmjrow');
       if(row){
-        var a1=mk(window.RVMJHTML, ar()?'\u0648\u0638\u0627\u0626\u0641\u064a':'My jobs', true, function(){});
-        var a2=mk(window.RVMJHTML, ar()?'\u0637\u0644\u0628\u0627\u062a\u064a':'My applications', false, function(){try{go('jobs')}catch(e){location.href='?screen=jobs'}});
+        var a1=mk(window.RVMJHTML, ar?'\u0648\u0638\u0627\u0626\u0641\u064a':'My jobs', true, function(){});
+        var a2=mk(window.RVMJHTML, ar?'\u0637\u0644\u0628\u0627\u062a\u064a':'My applications', false, function(){try{go('jobs')}catch(e){location.href='?screen=jobs'}});
         if(a1&&a2){a1.id='rvmjsel';row.appendChild(a1);row.appendChild(a2)}else{row.parentNode.removeChild(row)}
       }
       var ids=await myIds();
       var q=sb.from('jobs').select('id,title,closed,company_name,created_at').order('created_at',{ascending:false}).limit(50);
       if(ids.length)q=q.or('company_id.in.('+ids.join(',')+'),company_profile_id.in.('+ids.join(',')+')');
       var r=await q;
-      var cnt={};try{var c=await sb.rpc('job_applicant_counts');(c.data||[]).forEach(function(x){cnt[x.job_id]=Number(x.n)})}catch(e){}
-      var rows=(r.data||[]).map(function(j){
-        return '<div class="rvmrow" style="display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line,#e6e3f2);cursor:pointer" onclick="rvOpenJob('+j.id+')"><div style="min-width:0;flex:1"><div style="font-weight:600;font-size:14px">'+esc2(j.title||'')+'</div><div class="muted" style="font-size:12.5px">'+(cnt[j.id]||0)+(ar()?' \u0645\u062a\u0642\u062f\u0645':' applicant'+((cnt[j.id]||0)===1?'':'s'))+(j.closed?(ar()?' \u00b7 \u0645\u063a\u0644\u0642\u0629':' \u00b7 Closed'):'')+'</div></div></div>';
-      }).join('');
+      var cnt={},tot=0;try{var c=await sb.rpc('job_applicant_counts');(c.data||[]).forEach(function(x){cnt[x.job_id]=Number(x.n)})}catch(e){}
+      var jobs=r.data||[];
+      jobs.forEach(function(j){tot+=Number(cnt[j.id]||0)});
+      var nOpen=jobs.filter(function(j){return !j.closed}).length,nClosed=jobs.length-nOpen;
+      var st=document.getElementById('rvdstats');
+      if(st)st.textContent=jobs.length+(ar?' \u0648\u0638\u064a\u0641\u0629':' job'+(jobs.length===1?'':'s'))+' \u00b7 '+nOpen+(ar?' \u0645\u0641\u062a\u0648\u062d\u0629':' open')+(nClosed?' \u00b7 '+nClosed+(ar?' \u0645\u063a\u0644\u0642\u0629':' closed'):'')+' \u00b7 '+tot+(ar?' \u0645\u062a\u0642\u062f\u0645':' applicant'+(tot===1?'':'s'));
       var el=document.getElementById('rvmylist');
-      if(el)el.outerHTML='<div id="rvmylist">'+(rows||'<div class="muted">'+(ar()?'\u0644\u0645 \u062a\u0646\u0634\u0631 \u0648\u0638\u0627\u0626\u0641 \u0628\u0639\u062f.':'No jobs posted yet.')+'</div>')+'</div>';
-    }catch(e){var el2=document.getElementById('rvmylist');if(el2)el2.textContent=ar()?'\u062a\u0639\u0630\u0631 \u0627\u0644\u062a\u062d\u0645\u064a\u0644.':'Could not load.'}
+      if(el)el.innerHTML=jobs.map(function(j){
+        var n=Number(cnt[j.id]||0);
+        return '<div class="rvdrow" onclick="rvOpenJob('+j.id+')"><div class="rvdmain"><div class="rvdt">'+esc2(j.title||'')+'</div><div class="rvdmeta"><span class="rvdst '+(j.closed?'closed':'open')+'">'+(j.closed?(ar?'\u0645\u063a\u0644\u0642\u0629':'Closed'):(ar?'\u0645\u0641\u062a\u0648\u062d\u0629':'Open'))+'</span></div></div><div class="rvdnum"><b>'+n+'</b><span>'+(ar?'\u0645\u062a\u0642\u062f\u0645':'applicant'+(n===1?'':'s'))+'</span></div><div class="rvdact"><span class="rvdmanage">'+(ar?'\u0625\u062f\u0627\u0631\u0629':'Manage')+'</span></div></div>';
+      }).join('')||'<div class="rvaempty">'+(ar?'\u0644\u0645 \u062a\u0646\u0634\u0631 \u0648\u0638\u0627\u0626\u0641 \u0628\u0639\u062f.':'No jobs posted yet.')+'</div>';
+    }catch(e){var el2=document.getElementById('rvmylist');if(el2)el2.textContent=ar?'\u062a\u0639\u0630\u0631 \u0627\u0644\u062a\u062d\u0645\u064a\u0644.':'Could not load.'}
   };
   var t=0;function sched(){clearTimeout(t);t=setTimeout(addBtn,150)}
   try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}
@@ -5201,12 +5207,63 @@ html body .rvdotsv svg{width:20px;height:20px;display:block;fill:currentColor}
     var keepCard=mine.closest('.card');
     [].slice.call(app.children).forEach(function(el){
       if(el===keepCard)return;
-      if(el.id==='rvmjrow')return;
-      if(el.classList&&el.classList.contains('rvback'))return;
+      if(el.id==='rvmjrow'||el.id==='rvdash')return;
+      if(el.classList&&(el.classList.contains('rvback')||el.classList.contains('rvdash')))return;
+      if(el.contains&&document.getElementById('rvmylist')&&el.contains(document.getElementById('rvmylist')))return;
       el.parentNode.removeChild(el);
     });
   }
   var t=0;function sched(){clearTimeout(t);t=setTimeout(guard,120)}
   try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}
   [300,900,1800,3000].forEach(function(ms){setTimeout(guard,ms)});
-})();</script></body></html>
+})();</script><style id="rv802css">
+/* shared tokens */
+:root{--rvc-rad:14px;--rvc-line:#e6e3f2;--rvc-card:#fff;--rvc-t1:#1c1330;--rvc-t2:#5d5378;--rvc-t3:#8b84a3}
+html[data-theme="dark"]{--rvc-line:#38345e;--rvc-card:#1c1a30;--rvc-t1:#ece9fb;--rvc-t2:#b7aed6;--rvc-t3:#8f87ad}
+/* ---- My applications: applicant status list ---- */
+.rvaphead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:4px 2px 12px}
+.rvapht{margin:0;font-size:21px;font-weight:800;letter-spacing:-.3px;color:var(--rvc-t1)}
+.rvaphs{font-size:12.5px;color:var(--rvc-t2);margin-top:3px}
+.rvaplist{display:flex;flex-direction:column;gap:8px}
+.rvarow{display:flex;gap:12px;align-items:flex-start;background:var(--rvc-card);border:1px solid var(--rvc-line);border-radius:var(--rvc-rad);padding:12px;cursor:pointer}
+.rvarow:active{filter:brightness(.97)}
+.rvapav{width:42px;height:42px;flex:none;border-radius:11px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#efe9ff;color:#5b2de8;font-weight:800}
+html[data-theme="dark"] .rvapav{background:#2f2a5c;color:#cdb8ff}
+.rvapinit{font-size:16px;line-height:1}
+.rvapmain{min-width:0;flex:1}
+.rvaptitle{font-weight:700;font-size:15px;line-height:1.25;color:var(--rvc-t1)}
+.rvapco{font-size:13px;color:var(--rvc-t2);margin-top:2px}
+.rvaploc{font-size:12.5px;color:var(--rvc-t3);margin-top:1px}
+.rvapdate{font-size:11.5px;color:var(--rvc-t3);margin-top:6px}
+.rvapst{flex:none;padding-top:2px}
+.rvast{display:inline-block;font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.rvast.accepted{background:#e6f7ee;color:#0f7a45}
+.rvast.rejected{background:#fdeaea;color:#b3261e}
+.rvast.pending{background:#fff4e0;color:#8a5a00}
+html[data-theme="dark"] .rvast.accepted{background:#123a28;color:#6ee7a8}
+html[data-theme="dark"] .rvast.rejected{background:#3d1b1b;color:#ff9b93}
+html[data-theme="dark"] .rvast.pending{background:#3a2c10;color:#ffcc73}
+.rvaempty{padding:16px 2px;color:var(--rvc-t2);font-size:13.5px}
+/* ---- My jobs: recruiter dashboard ---- */
+.rvdash{background:var(--rvc-card);border:1px solid var(--rvc-line);border-radius:var(--rvc-rad);padding:14px}
+.rvdhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+.rvdht{margin:0;font-size:21px;font-weight:800;letter-spacing:-.3px;color:var(--rvc-t1)}
+.rvdhs{font-size:12.5px;color:var(--rvc-t2);margin-top:3px}
+.rvdrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--rvc-line);cursor:pointer}
+.rvdrow:first-of-type{border-top:0}
+.rvdrow:active{opacity:.85}
+.rvdmain{min-width:0;flex:1}
+.rvdt{font-weight:700;font-size:15px;line-height:1.25;color:var(--rvc-t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rvdmeta{margin-top:5px}
+.rvdst{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
+.rvdst.open{background:#e6f7ee;color:#0f7a45}
+.rvdst.closed{background:#efeef6;color:#6b6382}
+html[data-theme="dark"] .rvdst.open{background:#123a28;color:#6ee7a8}
+html[data-theme="dark"] .rvdst.closed{background:#2a2740;color:#a9a0c9}
+.rvdnum{flex:none;text-align:center;min-width:62px}
+.rvdnum b{display:block;font-size:19px;font-weight:800;line-height:1;color:var(--rvc-t1)}
+.rvdnum span{display:block;font-size:10.5px;color:var(--rvc-t3);margin-top:3px;line-height:1.2}
+.rvdact{flex:none}
+.rvdmanage{display:inline-block;font-size:12.5px;font-weight:700;color:#5b2de8;border:1px solid var(--rvc-line);border-radius:999px;padding:6px 12px}
+html[data-theme="dark"] .rvdmanage{color:#cdb8ff}
+</style></body></html>
