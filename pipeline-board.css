@@ -819,3 +819,13 @@
     box-shadow: -18px 0 50px rgba(16, 13, 64, .28);
   }
 }
+
+
+/* ---- rv849: drawer action row ---- */
+.rvpb-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 4px; border-bottom: 1px solid var(--rvpb-line); }
+.rvpb-act { border: 1px solid var(--rvpb-line); background: var(--rvpb-card); color: var(--rvpb-ink); font: inherit; font-size: 12.5px; font-weight: 700; padding: 7px 12px; border-radius: 999px; cursor: pointer; }
+.rvpb-act:hover { background: var(--rvpb-soft); }
+.rvpb-act.ok { background: #dcfce7; border-color: #86efac; color: #14532d; }
+.rvpb-act.bad { background: #fee2e2; border-color: #fca5a5; color: #7f1d1d; }
+[data-theme=dark] .rvpb-act.ok { background: #12321f; border-color: #1f6b45; color: #5fe3a1; }
+[data-theme=dark] .rvpb-act.bad { background: #3a1620; border-color: #7a2436; color: #ff9fb0; }
