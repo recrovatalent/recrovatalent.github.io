@@ -88,7 +88,7 @@
       return seg.charAt(0).toUpperCase() + seg.slice(1);
     } catch (e) { return host || ''; }
   }
-  function linkHTML(body, hasMedia) {
+  function linkHTML(body, hasMedia, preview) {
     if (hasMedia) return '';
     var u = firstURL(body);
     if (!u) return '';
@@ -96,11 +96,14 @@
     if (!host) return '';
     var ttl = titleOf(u, host);
     var mono = (host.charAt(0) || '?').toUpperCase();
-    return '<a class="rvpost-link" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer nofollow">' +
+    var inner =
       '<span class="rvpost-link-tile" aria-hidden="true">' + esc(mono) + '</span>' +
       '<span class="rvpost-link-tx"><b>' + esc(ttl) + '</b><span>' + esc(host) + '</span></span>' +
-      '<span class="rvpost-link-go" aria-hidden="true">&#8599;</span>' +
-    '</a>';
+      '<span class="rvpost-link-go" aria-hidden="true">&#8599;</span>';
+    // in the composer the same card is a preview: it shows what the post will look like,
+    // it is not a link you can leave the page through while you are still writing
+    if (preview) return '<span class="rvpost-link is-preview" aria-hidden="true">' + inner + '</span>';
+    return '<a class="rvpost-link" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer nofollow">' + inner + '</a>';
   }
 
   function repostHTML(list) {
@@ -180,7 +183,7 @@
       repostHTML(reposts) +
       headerHTML(p, ctx) +
       '<div class="rvpost-body">' +
-        '<div class="rvpost-text">' + bodyHTML(p.body) + '</div>' +
+        '<div class="rvpost-text" dir="auto">' + bodyHTML(p.body) + '</div>' +
         '<button type="button" class="rvpost-more" hidden></button>' +
       '</div>' +
       linkHTML(p.body, !!p.image_path) +
@@ -310,5 +313,5 @@
     } catch (e) {}
   };
 
-  global.RVPost = { html: postHTML, many: postHTMLMany, enhance: enhance, bodyHTML: bodyHTML };
+  global.RVPost = { html: postHTML, many: postHTMLMany, enhance: enhance, bodyHTML: bodyHTML, linkCard: function (text, preview) { return linkHTML(text, false, !!preview); } };
 })(window);
