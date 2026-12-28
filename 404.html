@@ -4615,7 +4615,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv768js">(function(){
+})();</script><script id="rv769js">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
@@ -4881,4 +4881,25 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
 /* nothing scrolls under the floating dock: content padding = dock height + gap + safe area */
 #app{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
 @media(min-width:900px){#app{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}}
-</style></body></html>
+</style><script id="rvdockpadjs">(function(){
+  var GAP=16;
+  function pad(){
+    try{
+      var nav=document.getElementById('nav'),app=document.getElementById('app');
+      if(!nav||!app)return;
+      var cs=getComputedStyle(nav),r=nav.getBoundingClientRect();
+      if(r.height<5||cs.display==='none'||cs.visibility==='hidden'||cs.position!=='fixed'){app.style.removeProperty('padding-bottom');return}
+      var b=parseFloat(cs.bottom)||0;
+      var need=Math.round(r.height+b+GAP);
+      app.style.setProperty('padding-bottom',need+'px','important');
+    }catch(e){}
+  }
+  window.rvDockPad=pad;
+  var t=0;function sched(){clearTimeout(t);t=setTimeout(pad,80)}
+  window.addEventListener('resize',sched,{passive:true});
+  window.addEventListener('orientationchange',sched);
+  try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
+  try{var ap=document.getElementById('app');if(ap)new MutationObserver(sched).observe(ap,{childList:true,subtree:true})}catch(e){}
+  document.addEventListener('DOMContentLoaded',pad);
+  setTimeout(pad,300);setTimeout(pad,1200);setTimeout(pad,3000);
+})();</script></body></html>
