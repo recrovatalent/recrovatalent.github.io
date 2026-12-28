@@ -4537,8 +4537,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=865">
-<script src="pipeline-board.js?v=865"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=866">
+<script src="pipeline-board.js?v=866"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -5826,14 +5826,12 @@ html[data-theme=dark] .rvfitpct{background:#12321f;color:#5fe3a1}
   var repairs=0;
   function repairBrowse(){
     try{
-      if(repairs>=3) return;
+      if(repairs>=4) return;
       if(window.__rvWantView!=='all') return;
       try{ if(typeof page!=='undefined' && page!=='jobs') return }catch(e){}
       if(document.getElementById('pipeline')) return;
-      if(document.getElementById('jl')) return;
-      var h2=document.querySelector('#app h2');
-      var tx=(h2&&h2.textContent)||'';
-      if(!/My jobs|\u0648\u0638\u0627\u0626\u0641\u064a/.test(tx)) return;
+      var jl=document.getElementById('jl');
+      if(jl && jl.innerHTML.length>40) return;      // the browse list is up and filled
       repairs++;
       try{history.replaceState(null,'','?screen=jobs&view=all')}catch(e){}
       if(typeof window.jobs==='function') window.jobs();
