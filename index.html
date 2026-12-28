@@ -4610,7 +4610,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv755js">(function(){
+})();</script><script id="rv756js">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
@@ -4815,4 +4815,42 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
       }
     }catch(e){}
   }, 500);
-})();</script></body></html>
+})();</script><script id="rvrouter2js">(function(){
+  var MAP={'/':'feed','/jobs':'jobs','/post':'post','/messages':'msgs','/settings':'settings','/search':'search','/profile':'profile'};
+  var REV={feed:'/',jobs:'/jobs',post:'/post',msgs:'/messages',settings:'/settings',search:'/search',profile:'/profile'};
+  function pathToState(p){
+    if(!p) return null;
+    var clean=p.replace(/\/+$/,'')||'/';
+    if(MAP[clean]) return {page:MAP[clean]};
+    var j=/^\/job\/(\d{1,12})$/.exec(clean); if(j) return {page:'jobs', job:Number(j[1])};
+    var u=/^\/in\/([A-Za-z0-9_-]{1,64})$/.exec(clean); if(u) return {page:'user', id:u[1]};
+    return null;
+  }
+  function apply(st){
+    if(!st) return false;
+    try{
+      if(st.page==='user'){ try{ window.viewId=st.id; }catch(e){} page='user'; }
+      else { page=st.page; }
+      if(st.job){ try{ window.__rvOpenJob=st.job; }catch(e){} }
+      if(typeof render==='function') render();
+      return true;
+    }catch(e){ return false; }
+  }
+  function boot(){ try{ var st=pathToState(location.pathname); if(st) apply(st); }catch(e){} }
+  window.addEventListener('popstate', function(){ try{ var st=pathToState(location.pathname); if(st) apply(st); }catch(e){} });
+  var last='';
+  setInterval(function(){
+    try{
+      if(typeof page==='undefined') return;
+      var want=REV[page];
+      if(page==='user'){ var v=window.viewId; if(v) want='/in/'+v; }
+      if(!want) return;
+      if(location.pathname===want||want===last) return;
+      last=want;
+      history.pushState({p:page},'',want);
+    }catch(e){}
+  },400);
+  setTimeout(boot,900);
+  document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot,80); });
+})();</script>
+</body></html>
