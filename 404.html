@@ -5514,6 +5514,7 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
       if(!window.RVPipelineBoard||typeof window.RVPipelineBoard.create!=='function')return;
       var jid=guessJob();if(!jid)return;
       p.__rvMounted=1;
+      window.__rvPipeJob=jid;
       var b=window.RVPipelineBoard.create({el:p,jobId:jid,supabase:sb,meId:(typeof me!=='undefined'&&me)?me.id:null,lang:(typeof lang!=='undefined'?lang:'ar'),dir:(typeof lang!=='undefined'&&lang==='ar'?'rtl':'ltr')});
       window.__rvBoard=b;
       if(b&&typeof b.load==='function')b.load();
