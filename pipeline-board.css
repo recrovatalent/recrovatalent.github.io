@@ -765,3 +765,57 @@
   z-index: 3;
   pointer-events: none;
 }
+
+
+/* ---- rv834: candidate panel as a real drawer ---- */
+.rvpb-sheet-back {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(9, 6, 30, .5);
+}
+.rvpb-sheet {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+}
+.rvpb-sheet-h {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--rvpb-card);
+  border-bottom: 1px solid var(--rvpb-line);
+  padding: 14px 16px 12px;
+  font-size: 15px;
+}
+.rvpb-rate { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+.rvpb-rate-lbl {
+  margin-inline-start: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--rvpb-muted);
+}
+.rvpb-rate-lbl.is-set { color: #e8a300; }
+[data-theme=dark] .rvpb .rvpb-rate-lbl.is-set { color: #ffc94d; }
+@media (min-width: 760px) {
+  .rvpb-sheet-back { align-items: stretch; justify-content: flex-end; }
+  .rvpb-sheet {
+    width: 440px;
+    max-width: 440px;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border-inline-start: 1px solid var(--rvpb-line);
+    box-shadow: -18px 0 50px rgba(16, 13, 64, .28);
+  }
+}
