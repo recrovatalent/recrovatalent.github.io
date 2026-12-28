@@ -70,6 +70,39 @@
     return '<div class="rvpost-media grid n' + n + '">' + cells + '</div>';
   }
 
+  // ---- a link in the body becomes one card under the text: domain, title, arrow.
+  // Only the first link, and never when the post already carries a photo.
+  function firstURL(text) {
+    var m = String(text || '').match(/https?:\/\/[^\s<>"']+/);
+    return m ? m[0].replace(/[.,;:!?)\]]+$/, '') : '';
+  }
+  function hostOf(u) {
+    try { return new URL(u).hostname.replace(/^www\./i, ''); } catch (e) { return ''; }
+  }
+  function titleOf(u, host) {
+    try {
+      var x = new URL(u);
+      var seg = x.pathname.split('/').filter(Boolean).pop() || '';
+      seg = decodeURIComponent(seg).replace(/[-_+]+/g, ' ').replace(/\.[a-z0-9]{2,5}$/i, '').trim();
+      if (!seg) seg = host;
+      return seg.charAt(0).toUpperCase() + seg.slice(1);
+    } catch (e) { return host || ''; }
+  }
+  function linkHTML(body, hasMedia) {
+    if (hasMedia) return '';
+    var u = firstURL(body);
+    if (!u) return '';
+    var host = hostOf(u);
+    if (!host) return '';
+    var ttl = titleOf(u, host);
+    var mono = (host.charAt(0) || '?').toUpperCase();
+    return '<a class="rvpost-link" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer nofollow">' +
+      '<span class="rvpost-link-tile" aria-hidden="true">' + esc(mono) + '</span>' +
+      '<span class="rvpost-link-tx"><b>' + esc(ttl) + '</b><span>' + esc(host) + '</span></span>' +
+      '<span class="rvpost-link-go" aria-hidden="true">&#8599;</span>' +
+    '</a>';
+  }
+
   function repostHTML(list) {
     if (!list || !list.length) return '';
     var t = L();
@@ -150,6 +183,7 @@
         '<div class="rvpost-text">' + bodyHTML(p.body) + '</div>' +
         '<button type="button" class="rvpost-more" hidden></button>' +
       '</div>' +
+      linkHTML(p.body, !!p.image_path) +
       mediaHTML(p.image_path) +
       proofHTML(p, count) +
       actionsHTML(p, liked, saved, rep, count) +
