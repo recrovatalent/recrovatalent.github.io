@@ -3221,9 +3221,9 @@ html[dir=rtl] #rvdocks{right:auto;left:16px}
 html[data-theme=dark] .rvdock{background:#1c1933;border-color:#352f5c;color:#eee9ff}
 .rvdock.min{height:44px}
 .rvdock.min .rvdbody,.rvdock.min .rvdcomp{display:none}
-.rvjdhead{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(135deg,#7033ed,#9b4dff);color:#fff;cursor:pointer;flex:none}
+.rvdhead{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(135deg,#7033ed,#9b4dff);color:#fff;cursor:pointer;flex:none}
 .rvdname{font-weight:700;font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rvjdhead button{border:0;background:#ffffff26;color:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:13px;line-height:1;display:grid;place-items:center;padding:0}
+.rvdhead button{border:0;background:#ffffff26;color:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:13px;line-height:1;display:grid;place-items:center;padding:0}
 .rvdbody{flex:1;min-height:0;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px;background:#faf8ff}
 html[data-theme=dark] .rvdbody{background:#161230}
 .rvdmsg{max-width:80%;padding:7px 10px;border-radius:12px;background:#efe9ff;color:#241a45;align-self:flex-start;word-break:break-word}
@@ -3248,11 +3248,11 @@ html[data-theme=dark] .rvdcomp input{background:#221e3d;border-color:#3b3468;col
   if(open[other])return open[other];
   if(order.length>=MAX){var old=order.shift();try{open[old].remove()}catch(e){};delete open[old]}
   var el=document.createElement('div');el.className='rvdock';el.setAttribute('data-user',other);
-  el.innerHTML='<div class="rvjdhead"><span class="rvdname"></span><button class="rvdmin" title="'+ (ar()?'تصغير':'Minimise') +'">–</button><button class="rvdclose" title="'+ (ar()?'إغلاق':'Close') +'">×</button></div><div class="rvdbody"></div><div class="rvdcomp"><input placeholder="'+(ar()?'رسالة':'Message')+'"><button class="rvdsend">➤</button></div>';
+  el.innerHTML='<div class="rvdhead"><span class="rvdname"></span><button class="rvdmin" title="'+ (ar()?'تصغير':'Minimise') +'">–</button><button class="rvdclose" title="'+ (ar()?'إغلاق':'Close') +'">×</button></div><div class="rvdbody"></div><div class="rvdcomp"><input placeholder="'+(ar()?'رسالة':'Message')+'"><button class="rvdsend">➤</button></div>';
   el.querySelector('.rvdname').textContent=name||'';
   el.querySelector('.rvdmin').onclick=function(ev){ev.stopPropagation();el.classList.toggle('min')};
   el.querySelector('.rvdclose').onclick=function(ev){ev.stopPropagation();close(other)};
-  el.querySelector('.rvjdhead').onclick=function(){el.classList.toggle('min')};
+  el.querySelector('.rvdhead').onclick=function(){el.classList.toggle('min')};
   var inp=el.querySelector('input'), body=el.querySelector('.rvdbody');
   inp.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();send()}});
   el.querySelector('.rvdsend').onclick=send;
