@@ -5382,4 +5382,88 @@ html[data-theme=dark] .rvdlg .rvdanger{background:#e0344b!important;border-color
 <style id="rv820css">
 @media(max-width:700px){.authshell .l3foot,.authshell.l3 .l3foot{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;margin-bottom:0!important}}
 </style>
+<style id="rv825css">
+.rvjsrow{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.rvjseg{display:inline-flex;background:#f1edfb;border:1px solid #e0d7f7;border-radius:999px;padding:3px;gap:2px}
+html[data-theme=dark] .rvjseg{background:#241f45;border-color:#3a3163}
+.rvjsegbtn{border:0;background:transparent;color:#5b2de8;font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+html[data-theme=dark] .rvjsegbtn{color:#c9b8ff}
+.rvjsegbtn.on{background:#5b2de8;color:#fff}
+html[data-theme=dark] .rvjsegbtn.on{background:#6c47f5;color:#fff}
+.rvjappbtn{margin-inline-start:auto;border:1px solid #ded3f7;background:#fff;color:#5b2de8;font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#c9b8ff}
+</style>
+<script id="rv825js">(function(){
+  function ar(){try{return lang==='ar'}catch(e){return true}}
+  function Q(){return new URLSearchParams(location.search)}
+  function isCo(){try{return !!(prof&&prof.kind==='company')}catch(e){return false}}
+  function view(){var v=Q().get('view');if(v==='mine'||v==='all')return v;return isCo()?'mine':'all'}
+  window.rvJobsView=view;
+  window.rvGoApps=function(){
+    try{if(typeof window.myApps==='function'){window.myApps();return}}catch(e){}
+    try{page='myapplications';history.replaceState(null,'','?screen=myapplications');render()}catch(e){}
+  };
+  window.rvGoJobsView=function(v){
+    try{page='jobs'}catch(e){}
+    try{history.replaceState(null,'','?screen=jobs&view='+v)}catch(e){}
+    if(v==='mine'){try{if(typeof window.rvMyJobs==='function'){window.rvMyJobs();return}}catch(e){}}
+    try{if(typeof window.jobs==='function'){window.__rvJobsAll=1;jobs()}}catch(e){}
+    setTimeout(paint,0);setTimeout(paint,300);
+  };
+  function row(active){
+    var a=ar();
+    return '<div class="rvjsrow" id="rvjsrow">'+
+      '<div class="rvjseg">'+
+        '<button type="button" class="rvjsegbtn'+(active==='mine'?' on':'')+'" onclick="rvGoJobsView(\'mine\')">'+(a?'\u0648\u0638\u0627\u0626\u0641\u064a':'Mine')+'</button>'+
+        '<button type="button" class="rvjsegbtn'+(active==='all'?' on':'')+'" onclick="rvGoJobsView(\'all\')">'+(a?'\u0643\u0644 \u0627\u0644\u0648\u0638\u0627\u0626\u0641':'Browse all jobs')+'</button>'+
+      '</div>'+
+      '<button type="button" class="rvjappbtn" onclick="rvGoApps()">'+(a?'\u0637\u0644\u0628\u0627\u062a\u064a':'My applications')+'</button>'+
+    '</div>';
+  }
+  function paint(){
+    try{
+      var app=document.getElementById('app');if(!app)return;
+      if(!isCo()){var o=document.getElementById('rvjsrow');if(o)o.remove();return}
+      var v=view();
+      var cur=document.getElementById('rvjsrow');
+      var html=row(v);
+      if(cur){ if(cur.getAttribute('data-v')===v){return} cur.outerHTML=html; }
+      else{ app.insertAdjacentHTML('afterbegin',html); }
+      var r=document.getElementById('rvjsrow'); if(r)r.setAttribute('data-v',v);
+      if(v==='mine'){
+        var b=app.querySelector('.rvback');if(b)b.remove();
+        var mr=document.getElementById('rvmjrow');if(mr)mr.remove();
+      }
+    }catch(e){}
+  }
+  window.rvJobsPaint=paint;
+  function wrap(){
+    var oj=window.jobs;
+    if(typeof oj==='function'&&!oj.rvjs){
+      window.jobs=function(){
+        try{ if(isCo()&&view()==='mine'&&typeof window.rvMyJobs==='function'){window.rvMyJobs();return} }catch(e){}
+        var r=oj.apply(this,arguments);
+        setTimeout(paint,0);setTimeout(paint,400);
+        return r;
+      };
+      window.jobs.rvjs=1;
+    }
+    var om=window.rvMyJobs;
+    if(typeof om==='function'&&!om.rvjs){
+      window.rvMyJobs=function(){
+        try{history.replaceState(null,'','?screen=jobs&view=mine')}catch(e){}
+        var r=om.apply(this,arguments);
+        setTimeout(paint,0);setTimeout(paint,220);setTimeout(paint,700);
+        return r;
+      };
+      window.rvMyJobs.rvjs=1;
+    }
+  }
+  var n=0;function boot(){n++;wrap();if((typeof window.rvMyJobs!=='function'||typeof window.jobs!=='function')&&n<80){setTimeout(boot,150)}else{paint()}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  setTimeout(boot,800);
+  // ?screen=myjobs becomes the Jobs tab on Mine
+  try{ if(Q().get('screen')==='myjobs'){history.replaceState(null,'','?screen=jobs&view=mine')} }catch(e){}
+  setInterval(function(){try{if(page==='jobs')paint()}catch(e){}},1200);
+})();</script>
 </body></html>
