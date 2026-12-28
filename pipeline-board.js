@@ -568,6 +568,12 @@
         foot.appendChild(cv);
       }
 
+      if (app.status && app.status !== 'pending') {
+        var sch = el('span', 'rvpb-chip rvpb-chip-status ' + (app.status === 'accepted' ? 'ok' : 'bad'),
+          app.status === 'accepted' ? (lang === 'ar' ? '\u0645\u0642\u0628\u0648\u0644' : 'Accepted') : (lang === 'ar' ? '\u0645\u0631\u0641\u0648\u0636' : 'Rejected'));
+        foot.appendChild(sch);
+      }
+
       if (app.notes > 0) {
         var nd = el('span', 'rvpb-notedot');
         nd.setAttribute('title', t.secNotes + ' ' + app.notes);
@@ -833,8 +839,8 @@
         actBtn(t.cvTitle, '', function () { if (window.rvOpenCv) window.rvOpenCv('recrova-cvs', app.cv_path, (app.cv_name || app.name || 'CV') + '.pdf'); });
         actBtn(LBL.dl, '', function () { if (window.rvCvDownloadFrom) window.rvCvDownloadFrom('recrova-cvs', app.cv_path, (app.cv_name || app.name || 'CV') + '.pdf'); });
       }
-      actBtn(LBL.acc, 'ok', function () { if (window.rvSetAppStatus) window.rvSetAppStatus(app.id, 'accepted'); });
-      actBtn(LBL.rej, 'bad', function () { if (window.rvSetAppStatus) window.rvSetAppStatus(app.id, 'rejected'); });
+      actBtn(LBL.acc, 'ok', function () { if (window.rvSetAppStatus) { window.rvSetAppStatus(app.id, 'accepted'); closeSheet(); } });
+      actBtn(LBL.rej, 'bad', function () { if (window.rvSetAppStatus) { window.rvSetAppStatus(app.id, 'rejected'); closeSheet(); } });
       if (app.applicant_id) actBtn(LBL.msg, '', function () { try { window.chatWith = app.applicant_id; closeSheet(); go('msgs'); } catch (e) {} });
       if (typeof window.RVAI === 'function') actBtn(LBL.sum, '', function () { try { window.RVAI(app.id); } catch (e) {} });
       s.appendChild(acts);
