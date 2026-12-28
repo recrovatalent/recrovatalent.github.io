@@ -5466,4 +5466,32 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
   try{ if(Q().get('screen')==='myjobs'){history.replaceState(null,'','?screen=jobs&view=mine')} }catch(e){}
   setInterval(function(){try{if(page==='jobs')paint()}catch(e){}},1200);
 })();</script>
+<script id="rv833js">(function(){
+  var busy=false;
+  function onAlerts(){
+    try{
+      if(typeof page==='undefined'||page!=='alerts')return;
+      if(typeof me==='undefined'||!me||typeof sb==='undefined')return;
+      if(busy)return;busy=true;
+      sb.from('notifications').update({read:true}).eq('user_id',me.id).eq('read',false).then(function(r){
+        busy=false;
+        if(r&&!r.error){
+          try{unread=0}catch(e){}
+          try{setNav()}catch(e){}
+          try{document.querySelectorAll('.newalert').forEach(function(e){e.classList.remove('newalert')})}catch(e){}
+          try{window.rvAlertsBadge&&window.rvAlertsBadge(0)}catch(e){}
+        }
+      },function(){busy=false});
+    }catch(e){busy=false}
+  }
+  window.rvAlertsRead=onAlerts;
+  var t=0;
+  function sched(){if(t)return;t=setTimeout(function(){t=0;onAlerts()},120)}
+  function boot(){
+    try{new MutationObserver(sched).observe(document.getElementById('app')||document.body,{childList:true,subtree:true})}catch(e){}
+    setInterval(sched,1500);
+    sched();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();</script>
 </body></html>
