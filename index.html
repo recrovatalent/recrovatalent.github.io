@@ -4537,8 +4537,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=868">
-<script src="pipeline-board.js?v=868"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=869">
+<script src="pipeline-board.js?v=869"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -5860,5 +5860,25 @@ html[data-theme=dark] .rvfitpct{background:#12321f;color:#5fe3a1}
   var n=0;function boot(){n++;if(!wrap()&&n<80)setTimeout(boot,120)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
   setTimeout(boot,700);
+})();</script>
+<script id="rv869js">(function(){
+  // My applications must be visible on the Jobs screen at all times. The app rebuilds
+  // the switch row on its own, so keep our own button on it.
+  function ar(){try{return lang==='ar'}catch(e){return true}}
+  function ensure(){
+    try{
+      if(!window.__rvSess) return;
+      var r=document.getElementById('rvjsrow'); if(!r) return;
+      var mine=r.querySelector(':scope > .rvjappbtn[data-rv]');
+      if(mine && mine.offsetParent) return;
+      if(mine) mine.remove();
+      var b=document.createElement('button');
+      b.type='button'; b.className='rvjappbtn'; b.setAttribute('data-rv','1');
+      b.textContent=ar()?'\u0637\u0644\u0628\u0627\u062a\u064a':'My applications';
+      b.onclick=function(){try{window.rvGoApps&&window.rvGoApps()}catch(e){}};
+      r.appendChild(b);
+    }catch(e){}
+  }
+  setInterval(ensure,1000);
 })();</script>
 </body></html>
