@@ -829,3 +829,10 @@
 .rvpb-act.bad { background: #fee2e2; border-color: #fca5a5; color: #7f1d1d; }
 [data-theme=dark] .rvpb-act.ok { background: #12321f; border-color: #1f6b45; color: #5fe3a1; }
 [data-theme=dark] .rvpb-act.bad { background: #3a1620; border-color: #7a2436; color: #ff9fb0; }
+
+/* ---- rv851: application status chip on a card ---- */
+.rvpb-chip-status { font-weight: 800; }
+.rvpb-chip-status.ok { background: #dcfce7; color: #14532d; }
+.rvpb-chip-status.bad { background: #fee2e2; color: #7f1d1d; }
+[data-theme=dark] .rvpb-chip-status.ok { background: #12321f; color: #5fe3a1; }
+[data-theme=dark] .rvpb-chip-status.bad { background: #3a1620; color: #ff9fb0; }
