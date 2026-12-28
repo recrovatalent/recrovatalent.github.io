@@ -305,6 +305,7 @@
         photo_frame: p.photo_frame || null,
         stage_id: a.stage_id == null ? null : Number(a.stage_id),
         cv_path: a.cv_path || null,
+        applicant_id: a.applicant_id || null,
         status: a.status || null,
         rating: rating == null ? null : Number(rating),
         notes: notes == null ? 0 : Number(notes),
@@ -795,6 +796,26 @@
       x.setAttribute('aria-label', t.close);
       head.appendChild(x);
       s.appendChild(head);
+
+      var acts = el('div', 'rvpb-acts');
+      function actBtn(label, cls, fn) {
+        var b = el('button', 'rvpb-act' + (cls ? ' ' + cls : ''), label);
+        b.type = 'button';
+        b.addEventListener('click', function (ev) { ev.preventDefault(); try { fn(); } catch (e) {} });
+        acts.appendChild(b);
+        return b;
+      }
+      var LBL = { profile: lang === 'ar' ? '\u0627\u0644\u0645\u0644\u0641' : 'Profile', dl: lang === 'ar' ? '\u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0633\u064a\u0631\u0629' : 'Download CV', acc: lang === 'ar' ? '\u0642\u0628\u0648\u0644' : 'Accept', rej: lang === 'ar' ? '\u0631\u0641\u0636' : 'Reject', msg: lang === 'ar' ? '\u0631\u0633\u0627\u0644\u0629' : 'Message', sum: lang === 'ar' ? '\u0645\u0644\u062e\u0635 \u0630\u0643\u064a' : 'Smart summary' };
+      if (app.applicant_id) actBtn(LBL.profile, '', function () { if (window.openUser) window.openUser(app.applicant_id); });
+      if (app.cv_path) {
+        actBtn(t.cvTitle, '', function () { if (window.rvOpenCv) window.rvOpenCv('recrova-cvs', app.cv_path, (app.name || 'CV') + '.pdf'); });
+        actBtn(LBL.dl, '', function () { if (window.rvCvDownloadFrom) window.rvCvDownloadFrom('recrova-cvs', app.cv_path, (app.name || 'CV') + '.pdf'); });
+      }
+      actBtn(LBL.acc, 'ok', function () { if (window.rvSetAppStatus) window.rvSetAppStatus(app.id, 'accepted'); });
+      actBtn(LBL.rej, 'bad', function () { if (window.rvSetAppStatus) window.rvSetAppStatus(app.id, 'rejected'); });
+      if (app.applicant_id) actBtn(LBL.msg, '', function () { try { chatWith = app.applicant_id; closeSheet(); go('msgs'); } catch (e) {} });
+      if (typeof window.RVAI === 'function') actBtn(LBL.sum, '', function () { try { window.RVAI(app.id); } catch (e) {} });
+      s.appendChild(acts);
 
       // ---- rating
       var rateSec = el('div', 'rvpb-sec');
