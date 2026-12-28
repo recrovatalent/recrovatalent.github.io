@@ -5494,4 +5494,38 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();</script>
+<script id="rv837js">(function(){
+  function guessJob(){
+    try{
+      if(window.__rvPipeJob)return Number(window.__rvPipeJob);
+      var q=new URLSearchParams(location.search).get('job');if(q)return Number(q);
+      if(window.rvJobId)return Number(window.rvJobId);
+      var app=document.getElementById('app');if(!app)return null;
+      var t=((app.querySelector('h2')||{}).textContent||'').trim();
+      var js=window.loadedJobs||[];
+      for(var i=0;i<js.length;i++){ if(t&&t.indexOf(js[i].title)>-1)return Number(js[i].id); }
+    }catch(e){}
+    return null;
+  }
+  function mount(){
+    try{
+      var p=document.getElementById('pipeline');
+      if(!p||p.__rvMounted)return;
+      if(!window.RVPipelineBoard||typeof window.RVPipelineBoard.create!=='function')return;
+      var jid=guessJob();if(!jid)return;
+      p.__rvMounted=1;
+      var b=window.RVPipelineBoard.create({el:p,jobId:jid,supabase:sb,meId:(typeof me!=='undefined'&&me)?me.id:null,lang:(typeof lang!=='undefined'?lang:'ar'),dir:(typeof lang!=='undefined'&&lang==='ar'?'rtl':'ltr')});
+      window.__rvBoard=b;
+      if(b&&typeof b.load==='function')b.load();
+    }catch(e){try{window.__rvBoardErr=String(e)}catch(x){}}
+  }
+  function wrap(){
+    var oa=window.applicants;
+    if(typeof oa!=='function'||oa.rvMount)return;
+    window.applicants=function(id){ window.__rvPipeJob=id; var r=oa.apply(this,arguments); setTimeout(mount,300); setTimeout(mount,1500); return r; };
+    window.applicants.rvMount=1;
+  }
+  wrap();
+  setInterval(function(){ wrap(); if(document.getElementById('pipeline')) mount(); },900);
+})();</script>
 </body></html>
