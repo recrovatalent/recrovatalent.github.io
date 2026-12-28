@@ -836,3 +836,7 @@
 .rvpb-chip-status.bad { background: #fee2e2; color: #7f1d1d; }
 [data-theme=dark] .rvpb-chip-status.ok { background: #12321f; color: #5fe3a1; }
 [data-theme=dark] .rvpb-chip-status.bad { background: #3a1620; color: #ff9fb0; }
+
+/* ---- rv853: a card foot that never truncates its chips ---- */
+.rvpb-c-foot { flex-wrap: wrap; row-gap: 4px; }
+.rvpb-c-foot .rvpb-chip { flex: 0 0 auto; }
