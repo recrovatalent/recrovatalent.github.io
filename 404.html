@@ -4610,7 +4610,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv764js">(function(){
+})();</script><script id="rv765js">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
@@ -4647,12 +4647,22 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
       return rows;
     }catch(e){ return []; }
   }
+  function tidyText(s){
+    s=String(s||'');
+    // a label whose value has been removed leaves a bare "GitHub:" - drop it
+    s=s.replace(/\b(github|linkedin|gitlab|twitter|x\.com|portfolio|website|email|e-?mail|phone|tel|mobile|whatsapp|address)\s*:?\s*/gi,' ');
+    s=s.replace(/(جيتهاب|لينكدإن|تويتر|البريد|البريد الإلكتروني|الهاتف|هاتف|موبايل|واتساب|العنوان)\s*:?\s*/g,' ');
+    s=s.replace(/(?:\s*[|•·\u2022]\s*)+/g,' | ');
+    s=s.replace(/^\s*\|\s*/,'').replace(/\s*\|\s*$/,'');
+    s=s.replace(/\s*,\s*(?=,)/g,' ');
+    return s.replace(/\s{2,}/g,' ').trim();
+  }
   function stripContacts(s){
-    return String(s||'')
+    return tidyText(String(s||'')
       .replace(/https?:\/\/\S+/gi,' ')
       .replace(/\b[\w.+-]+@[\w-]+\.[\w.-]+\b/gi,' ')
       .replace(/\+?\d[\d\s().-]{6,}\d/g,' ')
-      .replace(/\s+/g,' ').trim();
+      .replace(/\s+/g,' ').trim());
   }
   // a short fragment around the match, with contact details removed
   function snippet(html, q){
@@ -4697,12 +4707,12 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
       if(btn){ btn.disabled=false; btn.textContent=ar()?'استخراج الكلمات من الوظيفة':'Derive keywords from the job'; }
     }
   }
-  function rowHtml(id, score, extra){
+  function rowHtml(id, score, extra, label){
     var n=names[id]||{};
     return '<div style="display:flex;gap:8px;align-items:baseline;border-top:1px solid #ece7f7;padding:8px 0">'+
       '<b style="font-size:13px">'+esc(n.name||('#'+id))+'</b>'+
       (n.headline?'<span class="muted" style="font-size:12px">'+esc(n.headline)+'</span>':'')+
-      (score!=null?'<span style="margin-inline-start:auto;font-weight:700;color:#5b2de8">'+score+'%</span>':'')+
+      (score!=null?'<span style="margin-inline-start:auto;font-weight:700;color:#5b2de8;white-space:nowrap">'+(label? '<span style="font-weight:600;opacity:.75;font-size:11.5px">'+esc(label)+' </span>':'')+score+'%</span>':'')+
       (extra?'<div style="flex-basis:100%;font-size:12px;opacity:.8">'+extra+'</div>':'')+
       '</div>';
   }
@@ -4716,9 +4726,16 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     if(r.error){ out('<span style="color:#b3261e">'+esc(r.error.message)+'</span>'); return; }
     var rows=r.data||[];
     if(!rows.length){ out('<span class="muted">'+(ar()?'لا نتائج':'No results')+'</span>'); return; }
-    var kw=await sb.from('job_keywords').select('job_id',{count:'exact',head:true}).eq('job_id',job);
-    var noKw=!kw.error && kw.count===0;
-    out(rows.map(function(x){ return rowHtml(x.application_id, noKw? null : x.score, snippet(x.headline, v)); }).join(''));
+    // the number in a search row measures the match against the query that was
+    // searched; the job-keyword score belongs to the ranking list, not here
+    var maxRank=0;
+    rows.forEach(function(x){ var r=Number(x.rank)||0; if(r>maxRank) maxRank=r; });
+    var label=ar()?'مطابقة البحث':'Search match';
+    out(rows.map(function(x){
+      var r=Number(x.rank)||0;
+      var pct=maxRank>0? Math.max(1, Math.round(100*r/maxRank)) : null;
+      return rowHtml(x.application_id, pct, snippet(x.headline, v), label);
+    }).join(''));
   }
   async function doRank(){
     if(!job) return;
@@ -4749,7 +4766,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     list.sort(function(a,b){ return (b.score||0)-(a.score||0); });
     out(list.map(function(x){
       var extra = (x.matched&&x.matched.length)? ((ar()?'متوافق: ':'Matched: ')+x.matched.slice(0,6).join('، ')) : (x.hasCv===false? (ar()?'لا يوجد نص سيرة بعد':'No CV text yet') : '');
-      return rowHtml(x.id, x.tw? x.score : null, esc(extra));
+      return rowHtml(x.id, x.tw? x.score : null, esc(extra), ar()?'التقييم':'Fit');
     }).join(''));
   }
   async function doIndex(){
