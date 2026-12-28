@@ -206,6 +206,24 @@
       });
     });
 
+    // the app's avatar component leaves its inner box content-sized, so the photo
+    // renders as a sliver. Size the inner box to the circle it sits in.
+    Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll('.rvpost .av') : [], function (av) {
+      var inn = av.querySelector('.avatarinner');
+      if (!inn || inn.dataset.sized) return;
+      var w = av.clientWidth || 44;
+      var h = av.clientHeight || w;
+      if (!w) return;
+      inn.dataset.sized = '1';
+      inn.style.setProperty('width', w + 'px', 'important');
+      inn.style.setProperty('height', h + 'px', 'important');
+      var img = inn.querySelector('img');
+      if (img) {
+        img.style.setProperty('width', w + 'px', 'important');
+        img.style.setProperty('height', h + 'px', 'important');
+      }
+    });
+
     Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll('.rvpost-dots') : [], function (b) {
       if (b.dataset.wired) return;
       b.dataset.wired = '1';
