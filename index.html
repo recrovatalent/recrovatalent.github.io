@@ -4537,8 +4537,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=860">
-<script src="pipeline-board.js?v=860"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=861">
+<script src="pipeline-board.js?v=861"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -5793,5 +5793,37 @@ html[data-theme=dark] .rvfitpct{background:#12321f;color:#5fe3a1}
       if(empty>=2 && tries<6 && typeof window.rvOpenJob==='function'){tries++;empty=0;try{window.rvOpenJob(id)}catch(e){}}
     }catch(e){}
   },1200);
+})();</script>
+<script id="rv861js">(function(){
+  // a late re-render used to repaint the jobs LIST over a job page whose address
+  // still named that job. render() itself now defers to the job page.
+  function jobId(){try{return Number(new URLSearchParams(location.search).get('job'))||0}catch(e){return 0}}
+  function shouldOwn(){
+    try{
+      var id=jobId(); if(!id) return 0;
+      if(document.getElementById('pipeline')) return 0;   // the applicants view owns the screen
+      if(window.__rvRenderingJob) return 0;
+      return id;
+    }catch(e){return 0}
+  }
+  function wrap(){
+    if(typeof window.render!=='function'){return false}
+    if(window.render.rvJobAware) return true;
+    var r=window.render;
+    window.render=function(){
+      var id=shouldOwn();
+      if(id && typeof window.rvOpenJob==='function'){
+        window.__rvRenderingJob=1;
+        try{ window.rvOpenJob(id) }catch(e){}finally{ window.__rvRenderingJob=0 }
+        return;
+      }
+      return r.apply(this,arguments);
+    };
+    window.render.rvJobAware=1;
+    return true;
+  }
+  var n=0;function boot(){n++;if(!wrap()&&n<80)setTimeout(boot,120)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  setTimeout(boot,700);
 })();</script>
 </body></html>
