@@ -5441,6 +5441,7 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
     var oj=window.jobs;
     if(typeof oj==='function'&&!oj.rvjs){
       window.jobs=function(){
+        try{ if(document.getElementById('pipeline')&&window.__rvPipeJob) return; }catch(e){}
         try{ if(isCo()&&view()==='mine'&&typeof window.rvMyJobs==='function'){window.rvMyJobs();return} }catch(e){}
         var r=oj.apply(this,arguments);
         setTimeout(paint,0);setTimeout(paint,400);
