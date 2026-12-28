@@ -568,7 +568,7 @@
         foot.appendChild(cv);
       }
 
-      if (app.status && app.status !== 'pending') {
+      if (app.status === 'accepted' || app.status === 'rejected') {
         var sch = el('span', 'rvpb-chip rvpb-chip-status ' + (app.status === 'accepted' ? 'ok' : 'bad'),
           app.status === 'accepted' ? (lang === 'ar' ? '\u0645\u0642\u0628\u0648\u0644' : 'Accepted') : (lang === 'ar' ? '\u0645\u0631\u0641\u0648\u0636' : 'Rejected'));
         foot.appendChild(sch);
