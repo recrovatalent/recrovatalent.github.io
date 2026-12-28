@@ -5428,7 +5428,7 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
       var cur=document.getElementById('rvjsrow');
       var html=row(v);
       if(cur){ if(cur.getAttribute('data-v')===v){return} cur.outerHTML=html; }
-      else{ app.insertAdjacentHTML('afterbegin',html); }
+      else{ var host=(v==='mine')?(app.querySelector('.rvdash')||app):app; host.insertAdjacentHTML('afterbegin',html); }
       var r=document.getElementById('rvjsrow'); if(r)r.setAttribute('data-v',v);
       if(v==='mine'){
         var b=app.querySelector('.rvback');if(b)b.remove();
