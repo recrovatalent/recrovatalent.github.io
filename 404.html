@@ -5161,4 +5161,23 @@ html[dir="rtl"] #app .rvmjrow>button,html[dir="rtl"] #app .rvmjrow>a{font-size:1
   var t=0;function sched(){clearTimeout(t);t=setTimeout(addBtn,150)}
   try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}
   setTimeout(addBtn,600);setTimeout(addBtn,2000);
+})();</script><style id="rvdots2css">
+html body .rvdotsv{font-size:0!important;letter-spacing:0!important;line-height:0!important}
+html body .rvdotsv svg{width:20px;height:20px;display:block;fill:currentColor}
+</style><script id="rvdots2js">(function(){
+  var SVG='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
+  var SEL='.jmore,.postmenu-btn,.dmmore,button[aria-label="Profile options"],button[aria-label="Post options"],#morebtn';
+  function fix(){
+    var list=document.querySelectorAll(SEL);
+    for(var i=0;i<list.length;i++){
+      var b=list[i];
+      if(b.querySelector('svg'))continue;
+      b.innerHTML=SVG;
+      b.classList.add('rvdotsv');
+    }
+  }
+  var t=0;function sched(){clearTimeout(t);t=setTimeout(fix,80)}
+  try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  [0,300,900,1800,3500].forEach(function(ms){setTimeout(fix,ms)});
+  document.addEventListener('click',function(){setTimeout(fix,120)},true);
 })();</script></body></html>
