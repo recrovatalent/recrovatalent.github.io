@@ -42,6 +42,10 @@
   // ---- body: hashtags and mentions in their own colour, tappable, never raw HTML
   function bodyHTML(text) {
     var out = esc(text || '');
+    // a link is one run: it never breaks in the middle of the address
+    out = out.replace(/(^|\s)(https?:\/\/[^\s<]+)/g, function (m, pre, url) {
+      return pre + '<span class="rvurl" dir="ltr">' + url + '</span>';
+    });
     out = out.replace(/(^|\s)(#[\w\u0600-\u06FF_]{2,})/g, function (m, pre, tag) {
       return pre + '<a class="rvtag" href="#" data-tag="' + esc(tag.slice(1)) + '">' + tag + '</a>';
     });
@@ -104,6 +108,15 @@
     // it is not a link you can leave the page through while you are still writing
     if (preview) return '<span class="rvpost-link is-preview" aria-hidden="true">' + inner + '</span>';
     return '<a class="rvpost-link" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer nofollow">' + inner + '</a>';
+  }
+
+  // the card under the post carries the address, so the text does not repeat it
+  function bodyText(p) {
+    var text = String((p && p.body) || '');
+    if (p && p.image_path) return text;      // a photo post keeps its address in the text
+    var u = firstURL(text);
+    if (!u) return text;
+    return text.replace(u, ' ').replace(/[ \t]{2,}/g, ' ').trim();
   }
 
   function repostHTML(list) {
@@ -183,7 +196,7 @@
       repostHTML(reposts) +
       headerHTML(p, ctx) +
       '<div class="rvpost-body">' +
-        '<div class="rvpost-text" dir="auto">' + bodyHTML(p.body) + '</div>' +
+        '<div class="rvpost-text" dir="auto">' + bodyHTML(bodyText(p)) + '</div>' +
         '<button type="button" class="rvpost-more" hidden></button>' +
       '</div>' +
       linkHTML(p.body, !!p.image_path) +
