@@ -4537,8 +4537,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=863">
-<script src="pipeline-board.js?v=863"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=864">
+<script src="pipeline-board.js?v=864"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -5821,6 +5821,23 @@ html[data-theme=dark] .rvfitpct{background:#12321f;color:#5fe3a1}
       return id;
     }catch(e){return 0}
   }
+  var repairs=0;
+  function repairBrowse(){
+    try{
+      if(repairs>=3) return;
+      var v=''; try{v=new URLSearchParams(location.search).get('view')}catch(e){}
+      if(v!=='all') return;
+      if(document.getElementById('pipeline')) return;
+      if(document.getElementById('jl')) return;
+      var h2=document.querySelector('#app h2');
+      var tx=(h2&&h2.textContent)||'';
+      if(!/My jobs|\u0648\u0638\u0627\u0626\u0641\u064a/.test(tx)) return;
+      repairs++;
+      try{history.replaceState(null,'','?screen=jobs&view=all')}catch(e){}
+      if(typeof window.jobs==='function') window.jobs();
+    }catch(e){}
+  }
+  setInterval(repairBrowse,1200);
   function wrap(){
     if(typeof window.render!=='function'){return false}
     if(window.render.rvJobAware) return true;
@@ -5832,7 +5849,9 @@ html[data-theme=dark] .rvfitpct{background:#12321f;color:#5fe3a1}
         try{ window.rvOpenJob(id) }catch(e){}finally{ window.__rvRenderingJob=0 }
         return;
       }
-      return r.apply(this,arguments);
+      var out=r.apply(this,arguments);
+      try{ repairBrowse() }catch(e){}
+      return out;
     };
     window.render.rvJobAware=1;
     return true;
