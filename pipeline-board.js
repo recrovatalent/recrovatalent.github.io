@@ -803,10 +803,13 @@
       row.setAttribute('role', 'group');
       row.setAttribute('aria-label', t.secRate);
       var starBtns = [];
+      var rateLbl = el('span', 'rvpb-rate-lbl');
       var paintStars = function (v) {
         starBtns.forEach(function (b) {
           b.classList.toggle('is-on', v != null && Number(v) >= Number(b.getAttribute('data-score')));
         });
+        rateLbl.textContent = v == null ? t.unrated : (Number(v) + '/5');
+        rateLbl.classList.toggle('is-set', v != null);
       };
       for (var i = 1; i <= 5; i++) {
         var sb2 = el('button', 'rvpb-rate-star', '\u2605');
@@ -820,6 +823,7 @@
         row.appendChild(sb2);
       }
       paintStars(app.rating);
+      row.appendChild(rateLbl);
       rateSec.appendChild(row);
       s.appendChild(rateSec);
 
