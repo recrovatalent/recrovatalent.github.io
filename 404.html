@@ -4631,7 +4631,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv782js">(function(){
+})();</script><script id="rv783js2">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
@@ -4918,7 +4918,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   try{var ap=document.getElementById('app');if(ap)new MutationObserver(sched).observe(ap,{childList:true,subtree:true})}catch(e){}
   document.addEventListener('DOMContentLoaded',pad);
   setTimeout(pad,300);setTimeout(pad,1200);setTimeout(pad,3000);
-})();</script><script id="rv782js">(function(){
+})();</script><script id="rv783js2">(function(){
   function clearBadge(){
     try{var b=document.getElementById('topalerts');if(b){var n=b.querySelector('b');if(n&&n.parentNode)n.parentNode.removeChild(n)}}catch(e){}
     try{document.querySelectorAll('.appbadges b').forEach(function(n){if(n.parentNode)n.parentNode.removeChild(n)})}catch(e){}
@@ -5172,4 +5172,58 @@ html[data-theme="dark"] .rvstanding .rvpill2{background:#2f2a5c;color:#ece9fb}
     try{window.scrollTo(0,0)}catch(e){}
   };
   window.rvGoJobs=function(){window.rvJobId=null;try{go('jobs')}catch(e){}};
+})();</script><style id="rvaiscss">
+.rvais{margin-top:10px}
+.rvaisb{border:1px solid var(--line,#e6e3f2);border-radius:12px;padding:10px 12px;background:rgba(91,45,232,.04)}
+.rvaish{font-weight:700;font-size:13px;color:#5B2DE8;display:flex;gap:8px;align-items:center}
+.rvaisc{font-weight:600;font-size:11px;background:#efe9ff;color:#2d1b69;border-radius:999px;padding:2px 8px}
+.rvaist{font-size:14px;line-height:1.55;margin-top:6px}
+.rvaissk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rvaisk{background:#efe9ff;color:#2d1b69;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:600}
+html[data-theme="dark"] .rvaisk,html[data-theme="dark"] .rvaisc{background:#2f2a5c;color:#ece9fb}
+.rvaisf{font-size:13px;opacity:.85;margin-top:8px}
+.rvaisload{font-size:13px;opacity:.75;padding:6px 2px}
+.rvaiserr{font-size:13px;color:#e0334c;padding:6px 2px}
+</style>
+<script id="rv783js">(function(){
+  function ar(){try{return lang==='ar'}catch(e){return true}}
+  function esc2(x){try{return esc(x)}catch(e){return String(x==null?'':x)}}
+  window.rvAiSummary=async function(id,btn){
+    var box=document.getElementById('ais-'+id);
+    if(!box){
+      box=document.createElement('div');box.id='ais-'+id;box.className='rvais';
+      var acts=btn&&btn.closest?btn.closest('.acts'):null;
+      if(acts&&acts.parentNode)acts.parentNode.insertBefore(box,acts.nextSibling);
+    }
+    if(btn)btn.disabled=true;
+    box.innerHTML='<div class="rvaisload">'+(ar()?'جارٍ كتابة الملخص...':'Writing the summary...')+'</div>';
+    try{
+      var r=await sb.functions.invoke('ats-ai-summary',{body:{application_id:Number(id)}});
+      var d=r.data||{};
+      if(r.error||!d.summary)throw new Error((d&&d.error)||(r.error&&r.error.message)||'error');
+      var sm=d.summary,sks=(sm.skills||[]).map(function(k){return '<span class="rvaisk">'+esc2(k)+'</span>'}).join('');
+      box.innerHTML='<div class="rvaisb"><div class="rvaish">'+(ar()?'ملخص الذكاء الاصطناعي':'AI summary')+(d.cached?'<span class="rvaisc">'+(ar()?'محفوظ':'cached')+'</span>':'')+'</div>'+
+        '<div class="rvaist">'+esc2(sm.summary||'')+'</div>'+
+        (sks?'<div class="rvaissk">'+sks+'</div>':'')+
+        (sm.fit?'<div class="rvaisf">'+esc2(sm.fit)+'</div>':'')+'</div>';
+    }catch(e){
+      box.innerHTML='<div class="rvaiserr">'+(ar()?'تعذر إنشاء الملخص الآن، حاول مرة أخرى.':'Could not write the summary now. Try again.')+'</div>';
+    }
+    if(btn)btn.disabled=false;
+  };
+  function inject(){
+    var rows=document.querySelectorAll('.aprow[data-id]');
+    for(var i=0;i<rows.length;i++){
+      var row=rows[i],acts=row.querySelector('.acts');
+      if(!acts||acts.querySelector('.rvaisbtn'))continue;
+      var b=document.createElement('button');
+      b.type='button';b.className='btn o rvaisbtn';
+      b.textContent=ar()?'ملخص الذكاء الاصطناعي':'AI summary';
+      (function(id,btn){btn.onclick=function(ev){if(ev&&ev.stopPropagation)ev.stopPropagation();window.rvAiSummary(id,btn)}})(row.getAttribute('data-id'),b);
+      acts.appendChild(b);
+    }
+  }
+  var t=0;function sched(){clearTimeout(t);t=setTimeout(inject,150)}
+  try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  document.addEventListener('DOMContentLoaded',inject);setTimeout(inject,500);setTimeout(inject,2000);
 })();</script></body></html>
