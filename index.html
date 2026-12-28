@@ -5543,7 +5543,20 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
     window.applicants.rvMount=1;
   }
   wrap();
-  setInterval(function(){ wrap(); if(document.getElementById('pipeline')) mount(); },900);
+  function dedupe(){
+    try{
+      var pipes=document.querySelectorAll('#app #pipeline');
+      if(pipes.length>1){ for(var i=0;i<pipes.length-1;i++){ pipes[i].remove() } }
+      var keep=document.querySelector('#app #pipeline');
+      var all=[].slice.call(document.querySelectorAll('.rvpb'));
+      if(all.length>1){
+        var keeper=keep?keep.querySelector('.rvpb'):all[all.length-1];
+        all.forEach(function(b){ if(b!==keeper){ try{b.remove()}catch(e){} } });
+      }
+    }catch(e){}
+  }
+  window.rvBoardDedupe=dedupe;
+  setInterval(function(){ wrap(); dedupe(); if(document.getElementById('pipeline')) mount(); },700);
 })();</script>
 <style id="rv838css">
 .rvpb-card .rvfit{position:static;display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:800;background:#e7f7ee;color:#0f7a45;z-index:4;pointer-events:none}
@@ -5596,7 +5609,8 @@ html[data-theme=dark] .rvpb-card .rvfit-top-lbl{background:#12321f;color:#5fe3a1
     return cache[jid];
   }
   function decorate(){
-    var b=document.querySelector('.rvpb');if(!b)return;
+    var boards=[].slice.call(document.querySelectorAll('.rvpb'));if(!boards.length)return;
+    var b=boards[boards.length-1];
     var jid=jobId();if(!jid)return;
     load(jid).then(function(d){
       if(!d)return;
