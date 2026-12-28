@@ -4537,8 +4537,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=855">
-<script src="pipeline-board.js?v=855"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=856">
+<script src="pipeline-board.js?v=856"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -5429,6 +5429,9 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
       if(hasJob()){var oj=document.getElementById('rvjsrow');if(oj)oj.remove();return}
       if(!isCo()){var o=document.getElementById('rvjsrow');if(o)o.remove();return}
       var v=view();
+      // the old My jobs / My applications pills row duplicates the switch row on both
+      // sub-views; the switch row keeps My applications one tap away
+      var mr0=document.getElementById('rvmjrow');if(mr0)mr0.remove();
       var cur=document.getElementById('rvjsrow');
       var html=row(v);
       if(cur){ if(cur.getAttribute('data-v')===v){return} cur.outerHTML=html; }
@@ -5437,9 +5440,7 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
       if(v==='mine'){
         var b=app.querySelector('.rvback');if(b)b.remove();
       }
-      // the old My jobs / My applications pills row duplicates the switch row on both
-      // sub-views; the switch row keeps My applications one tap away
-      var mr2=document.getElementById('rvmjrow');if(mr2)mr2.remove();
+
     }catch(e){}
   }
   window.rvJobsPaint=paint;window.rvJobsRow=row;
