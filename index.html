@@ -4610,7 +4610,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv752js">(function(){
+})();</script><script id="rv754js">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
@@ -4647,6 +4647,56 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
       return rows;
     }catch(e){ return []; }
   }
+  function stripContacts(s){
+    return String(s||'')
+      .replace(/https?:\/\/\S+/gi,' ')
+      .replace(/\b[\w.+-]+@[\w-]+\.[\w.-]+\b/gi,' ')
+      .replace(/\+?\d[\d\s().-]{6,}\d/g,' ')
+      .replace(/\s+/g,' ').trim();
+  }
+  // a short fragment around the match, with contact details removed
+  function snippet(html, q){
+    var s=String(html||'').replace(/<\s*\/?\s*b\s*>/gi,'');
+    s=stripContacts(s);
+    var words=s.split(' ').filter(Boolean);
+    if(words.length>18) words=words.slice(0,18);
+    s=words.join(' ');
+    if(s.length>130){ s=s.slice(0,130); var k=s.lastIndexOf(' '); if(k>70) s=s.slice(0,k); s+='…'; }
+    var res=esc(s);
+    var qq=String(q||'').trim();
+    if(qq){ try{ var re=new RegExp('('+qq.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i'); res=res.replace(re,'<b>$1</b>'); }catch(e){} }
+    return res;
+  }
+  var KWSTOP={};
+  ('the a an and or of for with to in on at by from as is are be will you your we our they this that job role work experience years year '+
+   'في من على عن الى إلى مع هذا هذه ذلك التي الذي و أو ثم كل بعض غير بين حتى عند قد كان كانت يكون تكون هو هي هم نحن انت أنت '+
+   'وظيفة عمل خبرة سنوات عام عاما عاماً لدينا نبحث نريد مطلوب يشترط القدرة معرفة اجادة إجادة').split(/\s+/).forEach(function(w){ if(w) KWSTOP[w]=1; });
+  function keywordCandidates(text){
+    var m=String(text||'').toLowerCase().match(/[\u0600-\u06FFa-z][\u0600-\u06FFa-z0-9+#.]{2,}/g)||[];
+    var freq={}, order=[];
+    m.forEach(function(w){ w=w.replace(/[.]+$/,''); if(w.length<3||KWSTOP[w]) return; if(!freq[w]){freq[w]=0; order.push(w);} freq[w]++; });
+    order.sort(function(a,b){ return (freq[b]-freq[a]) || a.localeCompare(b); });
+    return order.slice(0,12);
+  }
+  async function deriveKeywords(){
+    var msg=document.getElementById('rvkwmsg'), btn=document.getElementById('rvkwgo');
+    if(btn){ btn.disabled=true; btn.textContent=ar()?'جار الاستخراج…':'Deriving…'; }
+    try{
+      var jr=await sb.from('jobs').select('id,title,description').eq('id',job).single();
+      if(jr.error) throw jr.error;
+      var j=jr.data||{};
+      var words=keywordCandidates((j.title||'')+' '+(j.description||''));
+      if(!words.length) throw new Error(ar()?'لا توجد كلمات صالحة في نص الوظيفة':'No usable words in the job text');
+      var rows=words.map(function(w,i){ return {job_id:job, keyword:w, weight:(i<4?3:(i<8?2:1))}; });
+      var ins=await sb.from('job_keywords').insert(rows).select('keyword');
+      if(ins.error && ins.error.code!=='23505') throw ins.error;
+      if(msg) msg.textContent=(ar()?'أضفنا ':'Added ')+words.length+(ar()?' كلمة مفتاحية.':' keywords.');
+      await doRank();
+    }catch(e){
+      if(msg) msg.textContent=String((e&&e.message)||e);
+      if(btn){ btn.disabled=false; btn.textContent=ar()?'استخراج الكلمات من الوظيفة':'Derive keywords from the job'; }
+    }
+  }
   function rowHtml(id, score, extra){
     var n=names[id]||{};
     return '<div style="display:flex;gap:8px;align-items:baseline;border-top:1px solid #ece7f7;padding:8px 0">'+
@@ -4666,7 +4716,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     if(r.error){ out('<span style="color:#b3261e">'+esc(r.error.message)+'</span>'); return; }
     var rows=r.data||[];
     if(!rows.length){ out('<span class="muted">'+(ar()?'لا نتائج':'No results')+'</span>'); return; }
-    out(rows.map(function(x){ var hl=esc(x.headline||'').replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>'); return rowHtml(x.application_id, x.score, hl); }).join(''));
+    out(rows.map(function(x){ return rowHtml(x.application_id, x.score, snippet(x.headline, v)); }).join(''));
   }
   async function doRank(){
     if(!job) return;
@@ -4678,13 +4728,26 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
       var r=await sb.rpc('ats_rank_application',{p_application_id:id});
       if(r.error){ out('<span style="color:#b3261e">'+esc(r.error.message)+'</span>'); return; }
       var row=(r.data&&r.data[0])||null;
-      list.push({id:id, score: row? row.score : null, matched: row? row.matched : null, missing: row? row.missing : null, hasCv: row? row.has_cv_text : null});
+      list.push({id:id, score: row? row.score : null, tw: row? row.total_weight : 0, matched: row? row.matched : null, missing: row? row.missing : null, hasCv: row? row.has_cv_text : null});
+    }
+    if(!list.length){ out('<span class="muted">'+(ar()?'لا متقدمين':'No applicants')+'</span>'); return; }
+    // no keywords means there is nothing to weigh: never show 0% as if it were a score
+    var noKw=list.every(function(x){ return !x.tw; });
+    if(noKw){
+      out('<div style="padding:6px 0">'+
+        '<div style="font-weight:600;margin-bottom:4px">'+(ar()?'هذه الوظيفة بلا كلمات مفتاحية':'This job has no keywords yet')+'</div>'+
+        '<div class="muted" style="font-size:12.5px;line-height:1.5;margin-bottom:8px">'+
+        (ar()?'الترتيب يقارن كلمات الوظيفة بنص السيرة. بدونها لا توجد نتيجة حقيقية، لذلك لا نعرض 0%.'
+             :'Ranking compares the job keywords with each CV. Without them there is no real score, so we do not show 0%.')+'</div>'+
+        '<button class="btn" id="rvkwgo">'+(ar()?'استخراج الكلمات من الوظيفة':'Derive keywords from the job')+'</button>'+
+        '<div id="rvkwmsg" class="muted" style="font-size:12.5px;margin-top:6px"></div></div>');
+      document.getElementById('rvkwgo').onclick=deriveKeywords;
+      return;
     }
     list.sort(function(a,b){ return (b.score||0)-(a.score||0); });
-    if(!list.length){ out('<span class="muted">'+(ar()?'لا متقدمين':'No applicants')+'</span>'); return; }
     out(list.map(function(x){
       var extra = (x.matched&&x.matched.length)? ((ar()?'متوافق: ':'Matched: ')+x.matched.slice(0,6).join('، ')) : (x.hasCv===false? (ar()?'لا يوجد نص سيرة بعد':'No CV text yet') : '');
-      return rowHtml(x.id, x.score, esc(extra));
+      return rowHtml(x.id, x.tw? x.score : null, esc(extra));
     }).join(''));
   }
   async function doIndex(){
