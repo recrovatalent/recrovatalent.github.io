@@ -4537,8 +4537,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=864">
-<script src="pipeline-board.js?v=864"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=865">
+<script src="pipeline-board.js?v=865"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -5408,6 +5408,7 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
   };
   window.rvGoJobsView=function(v){
     try{page='jobs'}catch(e){}
+    try{window.__rvWantView=v}catch(e){}
     try{history.replaceState(null,'','?screen=jobs&view='+v)}catch(e){}
     if(v==='mine'){try{if(typeof window.rvMyJobs==='function'){window.rvMyJobs();return}}catch(e){}}
     try{if(typeof window.jobs==='function'){window.__rvJobsAll=1;jobs()}}catch(e){}
@@ -5821,12 +5822,13 @@ html[data-theme=dark] .rvfitpct{background:#12321f;color:#5fe3a1}
       return id;
     }catch(e){return 0}
   }
+  try{var _wv=new URLSearchParams(location.search).get('view');if(_wv==='all'||_wv==='mine')window.__rvWantView=_wv}catch(e){}
   var repairs=0;
   function repairBrowse(){
     try{
       if(repairs>=3) return;
-      var v=''; try{v=new URLSearchParams(location.search).get('view')}catch(e){}
-      if(v!=='all') return;
+      if(window.__rvWantView!=='all') return;
+      try{ if(typeof page!=='undefined' && page!=='jobs') return }catch(e){}
       if(document.getElementById('pipeline')) return;
       if(document.getElementById('jl')) return;
       var h2=document.querySelector('#app h2');
