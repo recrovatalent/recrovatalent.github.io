@@ -5529,12 +5529,12 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
   setInterval(function(){ wrap(); if(document.getElementById('pipeline')) mount(); },900);
 })();</script>
 <style id="rv838css">
-.rvpb-card .rvfit{position:absolute;top:6px;inset-inline-start:6px;display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:800;background:#e7f7ee;color:#0f7a45;z-index:4;pointer-events:none}
+.rvpb-card .rvfit{position:static;display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:800;background:#e7f7ee;color:#0f7a45;z-index:4;pointer-events:none}
 html[data-theme=dark] .rvpb-card .rvfit{background:#12321f;color:#5fe3a1}
 .rvpb-card .rvfit.none{background:#f2f0f7;color:#71668b}
 html[data-theme=dark] .rvpb-card .rvfit.none{background:#2a2450;color:#a9a4c9}
 .rvpb-card.rvfit-top{box-shadow:0 0 0 2px #12a05a inset}
-.rvpb-card .rvfit-top-lbl{position:absolute;top:6px;inset-inline-end:30px;font-size:10px;font-weight:800;color:#0f7a45;background:#e7f7ee;border-radius:999px;padding:0 6px;height:20px;line-height:20px;z-index:4;pointer-events:none}
+.rvpb-card .rvfit-top-lbl{position:static;display:inline-flex;align-items:center;font-size:10px;font-weight:800;color:#0f7a45;background:#e7f7ee;border-radius:999px;padding:0 6px;height:20px;line-height:20px;pointer-events:none;margin-inline-start:4px}
 html[data-theme=dark] .rvpb-card .rvfit-top-lbl{background:#12321f;color:#5fe3a1}
 .rvpb-fitsort{display:inline-flex;align-items:center;gap:4px;margin-inline-start:auto}
 .rvpb-fitsort select{font:inherit;font-size:11px;padding:2px 4px;border-radius:8px;border:1px solid var(--rvpb-line);background:var(--rvpb-card);color:var(--rvpb-ink)}
@@ -5593,12 +5593,13 @@ html[data-theme=dark] .rvpb-card .rvfit-top-lbl{background:#12321f;color:#5fe3a1
         badge.className='rvfit'+(f.hasSkills?'':' none');
         badge.textContent=f.hasSkills?(f.score+'%'):T('\u0628\u0644\u0627 \u0645\u0647\u0627\u0631\u0627\u062a','No skills');
         badge.title=f.hasSkills?T('\u0645\u0644\u0627\u0621\u0645\u0629 \u0627\u0644\u0645\u062a\u0642\u062f\u0645 \u0644\u0644\u0648\u0638\u064a\u0641\u0629','Fit for this job')+' '+f.score+'%':T('\u0644\u0627 \u0645\u0647\u0627\u0631\u0627\u062a \u0645\u0633\u062a\u062e\u0631\u062c\u0629 \u0645\u0646 \u0627\u0644\u0645\u0644\u0641','No skills on this profile');
-        c.appendChild(badge);
+        var foot=c.querySelector('.rvpb-c-foot');
+        if(foot)foot.insertBefore(badge,foot.firstChild);else c.appendChild(badge);
         c.setAttribute('data-fit',f.hasSkills?String(f.score):'');
         if(f.hasSkills)scored.push({c:c,s:f.score});
       });
       scored.sort(function(a,b2){return b2.s-a.s});
-      scored.slice(0,3).forEach(function(x){x.c.classList.add('rvfit-top');if(!x.c.querySelector('.rvfit-top-lbl')){var l=document.createElement('span');l.className='rvfit-top-lbl';l.textContent=T('\u0627\u0644\u0623\u0641\u0636\u0644','Top');x.c.appendChild(l)}});
+      scored.slice(0,3).forEach(function(x){x.c.classList.add('rvfit-top');if(!x.c.querySelector('.rvfit-top-lbl')){var l=document.createElement('span');l.className='rvfit-top-lbl';l.textContent=T('\u0627\u0644\u0623\u0641\u0636\u0644','Top');var ft2=x.c.querySelector('.rvpb-c-foot');if(ft2)ft2.insertBefore(l,ft2.firstChild);else x.c.appendChild(l)}});
       addSorts(b);
     });
   }
