@@ -4537,8 +4537,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=862">
-<script src="pipeline-board.js?v=862"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=863">
+<script src="pipeline-board.js?v=863"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -5432,23 +5432,27 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
       // the old My jobs / My applications pills row duplicates the switch row on both
       // sub-views; the switch row keeps My applications one tap away
       var mr0=document.getElementById('rvmjrow');if(mr0)mr0.remove();
-      var cur=document.getElementById('rvjsrow');
-      var html=row(v);
-      // rebuild when the sub-view changed or the row lost its My applications button
-      if(cur){ if(cur.getAttribute('data-v')===v && cur.querySelector('.rvjappbtn')){return} cur.outerHTML=html; }
-      else{ var host=(v==='mine')?(app.querySelector('.rvdash')||app):app; host.insertAdjacentHTML('afterbegin',html); }
-      var r=document.getElementById('rvjsrow'); if(r)r.setAttribute('data-v',v);
-      // My applications must be visible in the first frame on both sub-views: if the row's
-      // own button did not survive, put one there as a direct child of the row
-      try{
-        if(r && !r.querySelector(':scope > .rvjappbtn')){
+      function ensureAppBtn(){
+        try{
+          var rr=document.getElementById('rvjsrow'); if(!rr) return;
+          var direct=rr.querySelector(':scope > .rvjappbtn');
+          if(direct && direct.offsetParent) return;
+          if(direct) direct.remove();
           var ab=document.createElement('button');
           ab.type='button'; ab.className='rvjappbtn';
           ab.textContent=ar()?'\u0637\u0644\u0628\u0627\u062a\u064a':'My applications';
           ab.onclick=function(){try{window.rvGoApps&&window.rvGoApps()}catch(e){}};
-          r.appendChild(ab);
-        }
-      }catch(e){}
+          rr.appendChild(ab);
+        }catch(e){}
+      }
+      var cur=document.getElementById('rvjsrow');
+      var html=row(v);
+      // rebuild when the sub-view changed or the row lost its My applications button
+      if(cur){ if(cur.getAttribute('data-v')===v && cur.querySelector('.rvjappbtn')){ ensureAppBtn(); return } cur.outerHTML=html; }
+      else{ var host=(v==='mine')?(app.querySelector('.rvdash')||app):app; host.insertAdjacentHTML('afterbegin',html); }
+      var r=document.getElementById('rvjsrow'); if(r)r.setAttribute('data-v',v);
+      // My applications must be visible in the first frame on both sub-views
+      ensureAppBtn();
       // while our switch row is up, the old pills row is a duplicate: hide it for good
       try{document.documentElement.classList.add('rvhidepills')}catch(e){}
       if(v==='mine'){
