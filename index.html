@@ -4964,7 +4964,7 @@ html[data-theme="dark"] .rvaisk,html[data-theme="dark"] .rvaisc{background:#2f2a
     try{
       var r=await sb.functions.invoke('ats-ai-summary',{body:{application_id:Number(id)}});
       var d=r.data||{};
-      if(r.error||!d.summary)throw new Error((d&&d.error)||(r.error&&r.error.message)||'error');
+      if(r.error){var em='';try{if(r.error.context&&r.error.context.json){var ej=await r.error.context.json();em=(ej&&ej.error)||''}}catch(e3){}throw new Error(em||r.error.message||'error')}if(!d.summary)throw new Error((d&&d.error)||'error');
       var sm=d.summary,sks=(sm.skills||[]).map(function(k){return '<span class="rvaisk">'+esc2(k)+'</span>'}).join('');
       box.innerHTML='<div class="rvaisb"><div class="rvaish">'+lbl()+(d.cached?'<span class="rvaisc">'+(ar()?'محفوظ':'cached')+'</span>':'')+'</div>'+
         '<div class="rvaissub">'+sublbl()+'</div>'+
@@ -4972,7 +4972,7 @@ html[data-theme="dark"] .rvaisk,html[data-theme="dark"] .rvaisc{background:#2f2a
         (sks?'<div class="rvaissk">'+sks+'</div>':'')+
         (sm.fit?'<div class="rvaisf">'+esc2(sm.fit)+'</div>':'')+'</div>';
     }catch(e){
-      box.innerHTML='<div class="rvaiserr">'+(ar()?'تعذر إنشاء الملخص الآن، حاول مرة أخرى.':'Could not write the summary now. Try again.')+'</div>';
+      var emsg=String((e&&e.message)||'');var etext=/no_cv/.test(emsg)?(ar()?'لا يوجد CV على هذا الطلب، فلا شيء ليلخصه.':'There is no CV on this application, so there is nothing to summarise.'):(/quota|cap|limit/i.test(emsg)?(ar()?'وصلت لحد الملخصات لهذا اليوم، جرّب غداً.':'The summary limit is reached. Try again tomorrow.'):(ar()?'تعذر إنشاء الملخص الآن، حاول مرة أخرى.':'Could not write the summary now. Try again.'));box.innerHTML='<div class="rvaiserr">'+esc2(etext)+'</div>';
     }
     if(btn)btn.disabled=false;
   };
@@ -4982,7 +4982,7 @@ html[data-theme="dark"] .rvaisk,html[data-theme="dark"] .rvaisc{background:#2f2a
       var row=rows[i],acts=row.querySelector('.acts');
       if(!acts||acts.querySelector('.rvaisbtn'))continue;
       var b=document.createElement('button');
-      b.type='button';b.className='btn o rvaisbtn';
+      b.type='button';b.className='btn o rvaisbtn';b.setAttribute('dir',ar()?'rtl':'ltr');
       b.textContent=lbl();
       (function(id,btn){btn.onclick=function(ev){if(ev&&ev.stopPropagation)ev.stopPropagation();window.rvAiSummary(id,btn)}})(row.getAttribute('data-id'),b);
       acts.appendChild(b);
