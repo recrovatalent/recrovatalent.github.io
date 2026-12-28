@@ -5491,7 +5491,7 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
       try{unread=0}catch(e){}
       try{setNav()}catch(e){}
       try{window.rvAlertsBadge&&window.rvAlertsBadge(0)}catch(e){}
-      strip();
+      [150,500,1100,1900].forEach(function(d){setTimeout(strip,d)});
     },function(){done=false});
   }
   setInterval(function(){
