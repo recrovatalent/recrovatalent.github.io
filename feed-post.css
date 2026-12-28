@@ -128,3 +128,14 @@
 .rvpost-link-go { flex: none; font-size: 15px; color: var(--muted, #6b7280); }
 [data-theme="dark"] .rvpost-link { border-color: #332e57; background: #221f3d; }
 [data-theme="dark"] .rvpost-link-tx b { color: #eceaf7; }
+.rvpost-link.is-preview { cursor: default; }
+.rvlp { margin-top: 8px; }
+.rvlp:empty { display: none; }
+
+/* bidi: an Arabic paragraph keeps its own right-to-left base, so a Latin word or a
+   hashtag inside it sits in place instead of flipping the sentence around it */
+.rvpost-text { unicode-bidi: plaintext; text-align: start; }
+.commentbubble p, .dmbubble { unicode-bidi: plaintext; }
+/* a post ends where its content ends: no blank social-proof band on a post
+   that has no likes and no comment summary to show */
+.rvpost-proof:not(:has(.rvpost-likes-n)):not(:has(.rvpost-cc:not(:empty))) { display: none; }
