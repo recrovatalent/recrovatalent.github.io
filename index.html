@@ -354,7 +354,7 @@ async function delPost(id){const {data:p}=await sb.from("posts").select("image_p
 async function like(id,liked){const nl=!liked;setLikeIcon(id,nl);let r;if(liked){r=await sb.from("likes").delete().eq("post_id",id).eq("user_id",me.id)}else{r=await sb.from("likes").insert({post_id:id,user_id:me.id})}if(r&&r.error){if(!liked&&(r.error.code==="23505"||/duplicate/i.test(r.error.message||""))){setLikeIcon(id,true);return}setLikeIcon(id,liked);alert(r.error.message);return}setLikeCount(id,nl)}
 async function jobs(){$("app").innerHTML=`<div class="card"><input id="q" placeholder="${t("Search jobs (title or company)")}" oninput="clearTimeout(window._jt);window._jt=setTimeout(loadJobs,200)"><div class="row" style="gap:6px;margin-top:8px"><input id="jsf" type="number" min="0" inputmode="numeric" placeholder="${lang==='ar'?'الحد الأدنى للراتب':'Min salary'}" oninput="clearTimeout(window._jt);window._jt=setTimeout(loadJobs,200)" style="flex:2"><select id="jsfc" onchange="loadJobs()" style="flex:1">${['EGP','USD','EUR','GBP','SAR','AED'].map(x=>`<option>${x}</option>`).join('')}</select></div><div class="row" style="gap:6px;margin-top:8px"><select id="jwm" onchange="loadJobs()" style="flex:1"><option value="">${lang==='ar'?'كل أنواع العمل':'All work types'}</option><option value="onsite">${lang==='ar'?'من المقر':'On-site'}</option><option value="hybrid">${lang==='ar'?'هجين':'Hybrid'}</option><option value="remote">${lang==='ar'?'عن بُعد':'Remote'}</option></select></div><div class="row" style="gap:6px;margin-top:8px"><select id="jdp" onchange="window.__jobDate=this.value;applyJobDate()" style="flex:1"><option value="">${lang==='ar'?'كل الأوقات':'Any time'}</option><option value="24h" ${window.__jobDate==='24h'?'selected':''}>${lang==='ar'?'آخر 24 ساعة':'Past 24 hours'}</option><option value="7d" ${window.__jobDate==='7d'?'selected':''}>${lang==='ar'?'آخر أسبوع':'Past week'}</option><option value="30d" ${window.__jobDate==='30d'?'selected':''}>${lang==='ar'?'آخر شهر':'Past month'}</option></select></div><div style="margin-top:8px"><b style="font-size:13px">${lang==='ar'?'موقع الوظيفة':'Job location'}</b>${window.RCL?RCL.html('jf'):''}</div></div><div id="jl">Loading...</div>`;if(window.RCL)RCL.bind('jf',{},()=>loadJobs());loadJobs()}
 function applyJobDate(){var sel=document.getElementById('jdp'),v=window.__jobDate||(sel?sel.value:'');window.__jobDate=v;var box=document.getElementById('jl');if(!box)return;var cut=0;if(v==='24h')cut=Date.now()-864e5;else if(v==='7d')cut=Date.now()-6048e5;else if(v==='30d')cut=Date.now()-2592e6;var cards=box.querySelectorAll('[data-created]'),shown=0;for(var i=0;i<cards.length;i++){var c=cards[i],t=Date.parse(c.getAttribute('data-created'))||0,ok=!cut||t>=cut;c.hidden=!ok;if(ok)shown++}if(!cards.length)return;var em=document.getElementById('jdpempty');if(!em){em=document.createElement('div');em.id='jdpempty';em.className='card muted';box.appendChild(em)}em.textContent=lang==='ar'?'لا توجد وظائف في هذه الفترة.':'No jobs posted in this period.';em.hidden=shown>0}
-async function loadJobs(){const q=($("q")?.value||"").toLowerCase();const {data:js}=await sb.from("jobs").select("*,profiles(name)").order("created_at",{ascending:false});const {data:ap}=await sb.from("applications").select("job_id").eq("applicant_id",me.id);const applied=new Set((ap||[]).map(a=>a.job_id));
+async function loadJobs(){const _jl=$("jl");if(!_jl)return;const q=($("q")?.value||"").toLowerCase();const {data:js}=await sb.from("jobs").select("*,profiles(name)").order("created_at",{ascending:false});const {data:ap}=await sb.from("applications").select("job_id").eq("applicant_id",me.id);const applied=new Set((ap||[]).map(a=>a.job_id));
 const list=(js||[]).filter(j=>(j.title+j.profiles.name).toLowerCase().includes(q));
 $("jl").innerHTML=list.map(j=>`<div class="card row"><div class="av sq">${ini(j.profiles.name)}</div><div><b>${esc(j.title)}</b><div class="muted">${lk(j.company_id,j.profiles.name)} · ${esc(j.location||"")} · ${esc(j.job_type||"")}</div><div>${esc(j.description||"")}</div></div>${prof.kind=="person"?`<button class="btn ${applied.has(j.id)?"o":""}" style="margin-left:auto" ${applied.has(j.id)?"disabled":""} onclick="apply(${j.id})">${applied.has(j.id)?t("Applied ✓"):t("Apply")}</button>`:j.company_id==me.id?`<button class="btn o" style="margin-left:auto" onclick="delJob(${j.id})">${t("Remove")}</button>`:""}</div>`).join("")||`<div class="card muted">${t("No jobs yet.")}</div>`}
 async function apply(id){await sb.from("applications").insert({job_id:id,applicant_id:me.id});loadJobs()}
@@ -4537,8 +4537,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=854">
-<script src="pipeline-board.js?v=854"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=855">
+<script src="pipeline-board.js?v=855"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -5436,8 +5436,10 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
       var r=document.getElementById('rvjsrow'); if(r)r.setAttribute('data-v',v);
       if(v==='mine'){
         var b=app.querySelector('.rvback');if(b)b.remove();
-        var mr=document.getElementById('rvmjrow');if(mr)mr.remove();
       }
+      // the old My jobs / My applications pills row duplicates the switch row on both
+      // sub-views; the switch row keeps My applications one tap away
+      var mr2=document.getElementById('rvmjrow');if(mr2)mr2.remove();
     }catch(e){}
   }
   window.rvJobsPaint=paint;window.rvJobsRow=row;
