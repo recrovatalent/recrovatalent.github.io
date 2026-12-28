@@ -103,3 +103,8 @@
 .rvpost .av .avatarinner img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .rvpost .av .avatarinner .rvini { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .rvpost .av .avatarinner img + .rvini, .rvpost .av .avatarinner img ~ .rvini { display: none; }
+
+/* the open-to-work ribbon does not fit inside a feed avatar; the ring stays, the word goes */
+.rvpost .av .frameword { display: none !important; }
+.rvpost .av .avatarinner { box-shadow: none; }
+.rvpost .av .avatarinner.frame-open, .rvpost .av .avatarinner.frame-hiring { outline: 2px solid #16a34a; outline-offset: 1px; border-radius: 50%; }
