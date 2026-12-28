@@ -5000,7 +5000,11 @@ html[data-theme="dark"] .rvaisk,html[data-theme="dark"] .rvaisc{background:#2f2a
 })();</script><style id="rvlinkedincss">
 #jl .jcard{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:11px 12px!important;border-bottom:1px solid var(--line,#e6e3f2)!important;margin:0!important}
 #jl .jcard:last-child{border-bottom:0!important}
-.rvlist{background:var(--card,#fff);border:1px solid var(--line,#e6e3f2);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.rvlist{background:var(--card,#fff);border:1px solid var(--line,#e6e3f2);border-radius:14px;overflow:hidden;margin-bottom:12px;color:inherit}
+html[data-theme="dark"] .rvlist{background:#241f45;border-color:#3b3470;color:#ece9fb}
+html[data-theme="dark"] #jl .jcard{border-bottom-color:#3b3470!important}
+#jl .jcard .jct{color:inherit}
+#jl .jcard .jcm{color:inherit;opacity:.78}
 #jl .jcard .jca{margin-top:8px}
 #jl .jcard .jct{font-size:15px}
 #jl .jcard .jcm{font-size:12.5px}
@@ -5076,7 +5080,7 @@ html[data-theme="dark"] #rvmysec .rvpill2{background:#2f2a5c;color:#ece9fb}
 #rvmysec .rvpill3{background:transparent;border:1px solid var(--line,#e6e3f2);border-radius:999px;padding:3px 10px;font-size:11.5px;opacity:.85;flex:none;white-space:nowrap;min-width:max-content}
 #rvmysec .rvmempty{font-size:13px;opacity:.7;padding:6px 0}
 </style>
-<script id="rv791js">(function(){
+<script id="rv792js">(function(){
   function ar(){try{return lang==='ar'}catch(e){return true}}
   function esc2(x){try{return esc(x)}catch(e){return String(x==null?'':x)}}
   function clear(){var b=document.getElementById('rvmysec');if(b)b.parentNode.removeChild(b)}
