@@ -4631,7 +4631,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv781js">(function(){
+})();</script><script id="rv782js">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
@@ -4918,7 +4918,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   try{var ap=document.getElementById('app');if(ap)new MutationObserver(sched).observe(ap,{childList:true,subtree:true})}catch(e){}
   document.addEventListener('DOMContentLoaded',pad);
   setTimeout(pad,300);setTimeout(pad,1200);setTimeout(pad,3000);
-})();</script><script id="rv781js">(function(){
+})();</script><script id="rv782js">(function(){
   function clearBadge(){
     try{var b=document.getElementById('topalerts');if(b){var n=b.querySelector('b');if(n&&n.parentNode)n.parentNode.removeChild(n)}}catch(e){}
     try{document.querySelectorAll('.appbadges b').forEach(function(n){if(n.parentNode)n.parentNode.removeChild(n)})}catch(e){}
@@ -5148,7 +5148,7 @@ html[data-theme="dark"] .rvstanding .rvpill2{background:#2f2a5c;color:#ece9fb}
     var j=(window.loadedJobs||[]).find(function(x){return Number(x.id)===id});
     if(!j){try{var r=await sb.from('jobs').select('*,profiles(name,kind,headline,avatar_path,photo_frame,verified)').eq('id',id).maybeSingle();j=r.data}catch(e){}}
     if(!j)return;
-    page='job';window.rvJobId=id;
+    window.rvJobId=id;
     try{history.replaceState(null,'','?job='+id)}catch(e){}
     var ap=null,stage='';
     try{
@@ -5171,5 +5171,5 @@ html[data-theme="dark"] .rvstanding .rvpill2{background:#2f2a5c;color:#ece9fb}
     if(app){app.innerHTML=html}
     try{window.scrollTo(0,0)}catch(e){}
   };
-  window.rvGoJobs=function(){try{history.replaceState(null,'',location.pathname)}catch(e){};go('jobs')};
+  window.rvGoJobs=function(){window.rvJobId=null;try{go('jobs')}catch(e){}};
 })();</script></body></html>
