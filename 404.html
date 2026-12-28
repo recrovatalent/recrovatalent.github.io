@@ -4610,7 +4610,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv758js">(function(){
+})();</script><script id="rv759js">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
@@ -4837,10 +4837,12 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     }catch(e){ return false; }
   }
   function boot(){ try{ var st=pathToState(location.pathname); if(st) apply(st); }catch(e){} }
-  window.addEventListener('popstate', function(){ setTimeout(function(){ try{ var st=pathToState(location.pathname); if(st) apply(st); }catch(e){} }, 80); });
+  var holdSync=0;
+  window.addEventListener('popstate', function(){ holdSync=Date.now()+900; setTimeout(function(){ try{ var st=pathToState(location.pathname); if(st) apply(st); }catch(e){} }, 80); });
   var last='';
   setInterval(function(){
     try{
+      if(Date.now()<holdSync) return;
       if(typeof page==='undefined') return;
       var want=REV[page];
       if(page==='user'){ var v=window.viewId; if(v) want='/in/'+v; }
