@@ -4537,8 +4537,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=878">
-<link rel="stylesheet" href="feed-post.css?v=878"><script src="feed-post.js?v=878"></script><script src="pipeline-board.js?v=878"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=879">
+<link rel="stylesheet" href="feed-post.css?v=879"><script src="feed-post.js?v=879"></script><script src="pipeline-board.js?v=879"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -5883,4 +5883,14 @@ html[data-theme=dark] .rvfitpct{background:#12321f;color:#5fe3a1}
   }
   setInterval(ensure,1000);
 })();</script>
+<style id="rv879css">
+/* the dock must show all four items at phone width: they share the bar instead of
+   each holding a fixed 132px */
+@media (max-width: 560px){
+  nav#nav { justify-content: space-between !important; gap: 2px !important; padding-inline: 6px !important; }
+  nav#nav button { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; padding: 8px 2px !important; gap: 5px !important; }
+  nav#nav button svg { width: 20px !important; height: 20px !important; flex: 0 0 auto; }
+  nav#nav button span, nav#nav button b { font-size: 11px !important; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+</style>
 </body></html>
