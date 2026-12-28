@@ -117,3 +117,14 @@
 .rvpost .av { display: block; }
 .rvpost .av .avatarinner { width: 100% !important; height: 100% !important; min-width: 100%; }
 .rvpost .av .avatarinner img { width: 100% !important; height: 100% !important; }
+
+/* a link in the post reads as one card: monogram, title, domain, arrow */
+.rvpost-link { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--line, #e6e3f2); border-radius: 12px; background: var(--soft, #f7f5fd); text-decoration: none; color: inherit; }
+.rvpost-link:hover { border-color: var(--brand, #6c5ce7); }
+.rvpost-link-tile { flex: none; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: var(--brand, #6c5ce7); color: #fff; font-weight: 700; font-size: 17px; line-height: 1; }
+.rvpost-link-tx { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
+.rvpost-link-tx b { font-size: 13.5px; font-weight: 700; color: var(--ink, #1b1b2f); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.rvpost-link-tx span { font-size: 12px; color: var(--muted, #6b7280); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rvpost-link-go { flex: none; font-size: 15px; color: var(--muted, #6b7280); }
+[data-theme="dark"] .rvpost-link { border-color: #332e57; background: #221f3d; }
+[data-theme="dark"] .rvpost-link-tx b { color: #eceaf7; }
