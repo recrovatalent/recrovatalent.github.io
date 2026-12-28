@@ -4621,7 +4621,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv775js">(function(){
+})();</script><script id="rv776js2">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
@@ -4908,7 +4908,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   try{var ap=document.getElementById('app');if(ap)new MutationObserver(sched).observe(ap,{childList:true,subtree:true})}catch(e){}
   document.addEventListener('DOMContentLoaded',pad);
   setTimeout(pad,300);setTimeout(pad,1200);setTimeout(pad,3000);
-})();</script><script id="rv775js">(function(){
+})();</script><script id="rv776js2">(function(){
   function clearBadge(){
     try{var b=document.getElementById('topalerts');if(b){var n=b.querySelector('b');if(n&&n.parentNode)n.parentNode.removeChild(n)}}catch(e){}
     try{document.querySelectorAll('.appbadges b').forEach(function(n){if(n.parentNode)n.parentNode.removeChild(n)})}catch(e){}
@@ -5032,4 +5032,83 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     }catch(e){}
   };
   document.addEventListener('keydown',function(e){if(e&&e.key==='Escape'&&el('rvcv'))closeViewer()},true);
+})();</script><style id="rvtpcss">
+#rvtp{margin-top:8px}
+#rvtp .rvtpchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#rvtp .rvtpchip{display:inline-flex;align-items:center;gap:6px;background:#efe9ff;color:#2d1b69;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600}
+#rvtp .rvtpchip button{border:0;background:transparent;color:#5B2DE8;font:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0 0 0 2px}
+html[data-theme="dark"] #rvtp .rvtpchip{background:#2f2a5c;color:#ece9fb}
+#rvtp input.rvtpq{width:100%;box-sizing:border-box}
+#rvtp .rvtplist{border:1px solid var(--line,#e6e3f2);border-radius:10px;margin-top:4px;max-height:180px;overflow:auto;background:var(--card,#fff)}
+#rvtp .rvtplist button{display:block;width:100%;text-align:start;background:transparent;border:0;padding:9px 12px;font:inherit;font-size:14px;cursor:pointer;color:inherit}
+#rvtp .rvtplist button:hover{background:#f2edff}
+html[data-theme="dark"] #rvtp .rvtplist button:hover{background:#2f2a5c}
+#rvtp .rvtphint{font-size:12px;opacity:.7;margin-top:4px}
+</style>
+<script id="rv776js">(function(){
+  function ar(){try{return lang==='ar'}catch(e){return true}}
+  var STATIC=['Accountant','Account Manager','Sales Representative','Sales Manager','Marketing Specialist','Digital Marketing','Social Media Manager','Graphic Designer','UI Designer','UX Designer','Product Designer','Frontend Developer','Backend Developer','Full Stack Developer','Mobile Developer','Android Developer','iOS Developer','Software Engineer','DevOps Engineer','Data Analyst','Data Scientist','Business Analyst','Project Manager','Product Manager','QA Engineer','QA Tester','Automation Tester','Customer Support','Customer Success','HR Specialist','Recruiter','Talent Acquisition','Operations Manager','Administrative Assistant','Finance Manager','Auditor','Teacher','Nurse','Driver','Warehouse Supervisor','Content Writer','Copywriter','Translator','Photographer','Video Editor','Engineer','Architect','Legal Counsel','Procurement Specialist'];
+  var pool=null;
+  async function loadPool(){
+    if(pool)return pool;
+    var set={};STATIC.forEach(function(t){set[t.toLowerCase()]=t});
+    try{
+      var r=await sb.from('jobs').select('title').limit(300);
+      (r.data||[]).forEach(function(j){var t=String(j.title||'').trim();if(t&&t.length<=40&&!set[t.toLowerCase()])set[t.toLowerCase()]=t});
+    }catch(e){}
+    pool=Object.keys(set).map(function(k){return set[k]}).sort(function(a,b){return a.localeCompare(b)});
+    return pool;
+  }
+  function mount(){
+    var inp=document.getElementById('pi');
+    if(!inp||document.getElementById('rvtp'))return;
+    var wrap=document.createElement('div');wrap.id='rvtp';
+    var chips=document.createElement('div');chips.className='rvtpchips';
+    var q=document.createElement('input');q.className='rvtpq';q.type='text';
+    q.placeholder=ar()?'ابحث عن مسمى وظيفي...':'Search job titles...';
+    var list=document.createElement('div');list.className='rvtplist';list.style.display='none';
+    var hint=document.createElement('div');hint.className='rvtphint';
+    hint.textContent=ar()?'اكتب للبحث ثم اختر. يمكنك إضافة أكثر من مسمى.':'Type to search, then pick. You can add more than one.';
+    wrap.appendChild(chips);wrap.appendChild(q);wrap.appendChild(list);wrap.appendChild(hint);
+    inp.parentNode.insertBefore(wrap,inp.nextSibling);
+    inp.style.display='none';
+    function vals(){return String(inp.value||'').split(',').map(function(x){return x.trim()}).filter(Boolean)}
+    function setVals(v){inp.value=v.join(', ');draw()}
+    function draw(){
+      chips.innerHTML='';
+      vals().forEach(function(t,i){
+        var c=document.createElement('span');c.className='rvtpchip';
+        var s=document.createElement('span');s.textContent=t;
+        var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Remove');b.textContent='\u00d7';
+        b.onclick=function(){var v=vals();v.splice(i,1);setVals(v)};
+        c.appendChild(s);c.appendChild(b);chips.appendChild(c);
+      });
+    }
+    function show(items){
+      list.innerHTML='';
+      if(!items.length){list.style.display='none';return}
+      items.slice(0,8).forEach(function(t){
+        var b=document.createElement('button');b.type='button';b.textContent=t;
+        b.onclick=function(){var v=vals();if(v.indexOf(t)<0)v.push(t);setVals(v);q.value='';list.style.display='none'};
+        list.appendChild(b);
+      });
+      list.style.display='block';
+    }
+    q.addEventListener('input',async function(){
+      var term=q.value.trim().toLowerCase();
+      if(!term){list.style.display='none';return}
+      var all=await loadPool();
+      var have=vals().map(function(x){return x.toLowerCase()});
+      var hits=all.filter(function(t){return t.toLowerCase().indexOf(term)>=0&&have.indexOf(t.toLowerCase())<0});
+      if(hits.length===0&&q.value.trim().length>1&&q.value.trim().length<=40)hits=[q.value.trim()];
+      show(hits);
+    });
+    q.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){e.preventDefault();var first=list.querySelector('button');if(first)first.click();else{var v=vals(),t=q.value.trim();if(t&&v.indexOf(t)<0){v.push(t);setVals(v);q.value='';list.style.display='none'}}}
+    });
+    draw();
+  }
+  var t=0;function sched(){clearTimeout(t);t=setTimeout(mount,120)}
+  try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  document.addEventListener('DOMContentLoaded',mount);setTimeout(mount,400);setTimeout(mount,1500);
 })();</script></body></html>
