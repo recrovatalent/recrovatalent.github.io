@@ -4631,7 +4631,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   }
   try{ new MutationObserver(inject).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   setInterval(inject, 1500);
-})();</script><script id="rv784js">(function(){
+})();</script><script id="rv785js">(function(){
   function ar(){ try{ return (typeof lang!=='undefined' && lang!=='en'); }catch(e){ return true; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   var job=null, names={};
@@ -4918,7 +4918,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   try{var ap=document.getElementById('app');if(ap)new MutationObserver(sched).observe(ap,{childList:true,subtree:true})}catch(e){}
   document.addEventListener('DOMContentLoaded',pad);
   setTimeout(pad,300);setTimeout(pad,1200);setTimeout(pad,3000);
-})();</script><script id="rv784js">(function(){
+})();</script><script id="rv785js">(function(){
   function clearBadge(){
     try{var b=document.getElementById('topalerts');if(b){var n=b.querySelector('b');if(n&&n.parentNode)n.parentNode.removeChild(n)}}catch(e){}
     try{document.querySelectorAll('.appbadges b').forEach(function(n){if(n.parentNode)n.parentNode.removeChild(n)})}catch(e){}
@@ -5206,7 +5206,7 @@ html[data-theme="dark"] .rvaisk,html[data-theme="dark"] .rvaisc{background:#2f2a
       var d=r.data||{};
       if(r.error||!d.summary)throw new Error((d&&d.error)||(r.error&&r.error.message)||'error');
       var sm=d.summary,sks=(sm.skills||[]).map(function(k){return '<span class="rvaisk">'+esc2(k)+'</span>'}).join('');
-      box.innerHTML='<div class="rvaisb"><div class="rvaish">'+(ar()?'ملخص الذكاء الاصطناعي':'AI summary')+(d.cached?'<span class="rvaisc">'+(ar()?'محفوظ':'cached')+'</span>':'')+'</div>'+
+      box.innerHTML='<div class="rvaisb"><div class="rvaish">'+lbl()+(d.cached?'<span class="rvaisc">'+(ar()?'محفوظ':'cached')+'</span>':'')+'</div>'+
         '<div class="rvaissub">'+sublbl()+'</div>'+
         '<div class="rvaist">'+esc2(sm.summary||'')+'</div>'+
         (sks?'<div class="rvaissk">'+sks+'</div>':'')+
