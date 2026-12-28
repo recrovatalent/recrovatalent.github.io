@@ -4652,13 +4652,16 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
       return true;
     }catch(e){ return false; }
   }
-  function boot(){ try{ var st=pathToState(location.pathname); if(st) apply(st); }catch(e){} }
+  function qsWins(){ try{ return /[?&](screen|profile|job|chat|section)=/.test(location.search); }catch(e){ return false; } }
+  window.rvQsWins=qsWins;
+  function boot(){ try{ if(qsWins())return; var st=pathToState(location.pathname); if(st) apply(st); }catch(e){} }
   var holdSync=0;
-  window.addEventListener('popstate', function(){ holdSync=Date.now()+900; setTimeout(function(){ try{ var st=pathToState(location.pathname); if(st) apply(st); }catch(e){} }, 80); });
+  window.addEventListener('popstate', function(){ holdSync=Date.now()+900; setTimeout(function(){ try{ if(qsWins())return; var st=pathToState(location.pathname); if(st) apply(st); }catch(e){} }, 80); });
   var last='';
   setInterval(function(){
     try{
       if(Date.now()<holdSync) return;
+      if(qsWins()) return;
       if(typeof page==='undefined') return;
       var want=REV[page];
       if(page==='user'){ var v=window.viewId; if(v) want='/in/'+v; }
