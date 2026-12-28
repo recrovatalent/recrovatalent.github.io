@@ -4537,8 +4537,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=857">
-<script src="pipeline-board.js?v=857"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=858">
+<script src="pipeline-board.js?v=858"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -5427,7 +5427,7 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
     try{
       var app=document.getElementById('app');if(!app)return;
       if(hasJob()){var oj=document.getElementById('rvjsrow');if(oj)oj.remove();return}
-      if(!isCo()){var o=document.getElementById('rvjsrow');if(o)o.remove();return}
+      if(!isCo()){var o=document.getElementById('rvjsrow');if(o)o.remove();try{document.documentElement.classList.remove('rvhidepills')}catch(e){}return}
       var v=view();
       // the old My jobs / My applications pills row duplicates the switch row on both
       // sub-views; the switch row keeps My applications one tap away
@@ -5438,6 +5438,8 @@ html[data-theme=dark] .rvjappbtn{background:#241f45;border-color:#3a3163;color:#
       if(cur){ if(cur.getAttribute('data-v')===v && cur.querySelector('.rvjappbtn')){return} cur.outerHTML=html; }
       else{ var host=(v==='mine')?(app.querySelector('.rvdash')||app):app; host.insertAdjacentHTML('afterbegin',html); }
       var r=document.getElementById('rvjsrow'); if(r)r.setAttribute('data-v',v);
+      // while our switch row is up, the old pills row is a duplicate: hide it for good
+      try{document.documentElement.classList.add('rvhidepills')}catch(e){}
       if(v==='mine'){
         var b=app.querySelector('.rvback');if(b)b.remove();
       }
@@ -5777,4 +5779,5 @@ html[data-theme=dark] .rvfitpct{background:#12321f;color:#5fe3a1}
     }catch(e){}
   };
 })();</script>
+<style id="rv858css">html.rvhidepills #rvmjrow{display:none!important}</style>
 </body></html>
