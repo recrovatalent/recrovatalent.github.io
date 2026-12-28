@@ -112,3 +112,8 @@
 /* a photo avatar shows the photo only: the initials behind it must not peek out */
 .rvpost .av .avatarinner { display: block; }
 .rvpost .av .avatarinner:has(img) .rvini { display: none !important; }
+
+/* the avatar's inner box must fill its circle (the app leaves it content-sized) */
+.rvpost .av { display: block; }
+.rvpost .av .avatarinner { width: 100% !important; height: 100% !important; min-width: 100%; }
+.rvpost .av .avatarinner img { width: 100% !important; height: 100% !important; }
