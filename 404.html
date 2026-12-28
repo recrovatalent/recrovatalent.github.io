@@ -4886,7 +4886,7 @@ html[data-theme="dark"] #rvtp .rvtplist button:hover{background:#2f2a5c}
 .rvstanding{border:1px solid var(--line,#e6e3f2);border-radius:12px;padding:10px 12px;margin-top:10px}
 .rvstanding b{font-size:14px}
 .rvstanding .rvsrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:13px}
-.rvstanding .rvpill2{background:#efe9ff;color:#2d1b69;border-radius:999px;padding:3px 10px;font-weight:600}
+.rvstanding .rvpill2{background:#efe9ff;color:#2d1b69;border-radius:999px;padding:3px 11px;font-weight:600;flex:none;white-space:nowrap;min-width:max-content;overflow:visible;line-height:1.5}
 html[data-theme="dark"] .rvstanding .rvpill2{background:#2f2a5c;color:#ece9fb}
 </style>
 <script id="rv780js">(function(){
@@ -5044,18 +5044,19 @@ html[data-theme="dark"] .rvaisk,html[data-theme="dark"] .rvaisc{background:#2f2a
       if(ap&&ap.stage_id){var st=await sb.from('job_stages').select('name').eq('id',ap.stage_id).maybeSingle();stage=st.data?st.data.name:''}
       var c2=await sb.from('applications').select('id',{count:'exact',head:true}).eq('job_id',id);cnt=c2.count||0;
     }catch(e){}
+    var coAv=avatar(cp||{name:nm});
     var seen=!!(ap&&ap.reviewed_at),stat=ap?(ap.status||'new'):'';
     var stLbl=stage||({new:(ar()?'جديد':'New'),screening:(ar()?'قيد المراجعة':'In review'),interview:(ar()?'مقابلة':'Interview'),offer:(ar()?'عرض':'Offer'),rejected:(ar()?'مرفوض':'Rejected')}[stat]||stat);
     var ago='';try{ago=(function(d){var m=Math.floor((Date.now()-new Date(d))/60000);if(m<60)return ar()?'منذ قليل':'Just now';var h=Math.floor(m/60);if(h<24)return ar()?('منذ '+h+' ساعة'):(h+'h ago');var dd=Math.floor(h/24);return ar()?('منذ '+dd+' يوم'):(dd+'d ago')})(j.created_at)}catch(e){}
     var meta=[ago,(ar()?cnt+' متقدم':cnt+' applicant'+(cnt===1?'':'s'))].filter(Boolean).join(' · ');
     var html='<button class="btn o rvback" onclick="rvGoJobs()">\u2190 '+(ar()?'رجوع':'Back')+'</button>'+
-      '<div class="card jobhead"><div class="jobco"><span class="av '+((cp&&cp.kind==='company')?'companylogo':'')+'" style="width:54px;height:54px;flex:none">'+avatar(cp||{name:nm})+'</span><div style="min-width:0"><a href="#" class="pl jobc" onclick="openUser(\''+j.company_id+'\');return false" style="font-weight:700;text-decoration:none">'+esc(nm)+'</a>'+(cp&&cp.headline?'<div class="muted" style="font-size:12.5px">'+esc(cp.headline)+'</div>':'')+'</div></div>'+
+      '<div class="card jobhead"><div class="jobco"><span class="av '+((cp&&cp.kind==='company')?'companylogo':'')+'" style="width:54px;height:54px;flex:none">'+coAv+'</span><div style="min-width:0"><a href="#" class="pl jobc" onclick="openUser(\''+j.company_id+'\');return false" style="font-weight:700;text-decoration:none">'+esc(nm)+'</a>'+(cp&&cp.headline?'<div class="muted" style="font-size:12.5px">'+esc(cp.headline)+'</div>':'')+'</div></div>'+
       '<div class="jobt">'+esc(j.title)+'</div>'+
       '<div class="jobm">'+esc(j.location||'')+(meta?' · '+esc(meta):'')+'</div>'+
       (ap?'<div class="rvstanding"><b>'+(ar()?'طلبك على هذه الوظيفة':'Your application')+'</b><div class="rvsrow"><span class="rvpill2">'+esc(stLbl)+'</span><span>'+(seen?(ar()?'شاهده صاحب العمل':'Seen by the poster'):(ar()?'لم يشاهده بعد':'Not seen yet'))+'</span>'+(stat==='rejected'?'<span style="color:#e0334c;font-weight:600">'+(ar()?'مرفوض':'Rejected')+'</span>':'')+'</div></div>':'')+
       '<div class="jobact">'+(j.company_id===me.id?'<button class="btn o" onclick="applicants('+j.id+')">'+(ar()?'المتقدمون':'Applicants')+' ('+cnt+')</button>':(j.closed?'<span class="muted">'+(ar()?'لم تعد تقبل الطلبات':'No longer accepting applications')+'</span>':(j.apply_method&&j.apply_method!=='platform'?'<a class="btn" href="'+esc(j.apply_method.startsWith('https://')?j.apply_method:'mailto:'+j.apply_method)+'" target="_blank" rel="noopener">'+t('Apply')+' \u2197</a>':'<button class="btn" '+(ap?'disabled':'')+' onclick="apply('+j.id+')">'+(ap?t('Applied ✓'):t('Apply'))+'</button>')))+'</div></div>'+
       '<div class="card jobsec"><h3>'+(ar()?'عن الوظيفة':'About the job')+'</h3><div class="jobdesc">'+esc(j.description||'')+'</div></div>'+
-      '<div class="card jobsec"><h3>'+(ar()?'عن الشركة':'About the company')+'</h3><div class="jobco"><span class="av" style="width:44px;height:44px;flex:none">'+avatar(cp||{name:nm})+'</span><div style="min-width:0"><a href="#" class="pl" onclick="openUser(\''+j.company_id+'\');return false" style="font-weight:700;text-decoration:none">'+esc(nm)+'</a>'+(cp&&cp.headline?'<div class="muted" style="font-size:12.5px">'+esc(cp.headline)+'</div>':'')+'</div></div></div>';
+      '<div class="card jobsec"><h3>'+(ar()?'عن الشركة':'About the company')+'</h3><div class="jobco"><span class="av" style="width:44px;height:44px;flex:none">'+coAv+'</span><div style="min-width:0"><a href="#" class="pl" onclick="openUser(\''+j.company_id+'\');return false" style="font-weight:700;text-decoration:none">'+esc(nm)+'</a>'+(cp&&cp.headline?'<div class="muted" style="font-size:12.5px">'+esc(cp.headline)+'</div>':'')+'</div></div></div>';
     var paint=function(){if(window.rvJobId!==id)return;var app=document.getElementById('app');if(app)app.innerHTML=html;try{window.scrollTo(0,0)}catch(e){}};
     paint();setTimeout(paint,250);setTimeout(paint,800);
   };
@@ -5070,12 +5071,12 @@ html[data-theme="dark"] #rvmysec .rvmcount{background:#2f2a5c;color:#ece9fb}
 #rvmysec .rvmt{font-weight:600;font-size:14px;line-height:1.25}
 #rvmysec .rvmm{font-size:12.5px;opacity:.75}
 #rvmysec .rvmpills{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-#rvmysec .rvpill2{background:#efe9ff;color:#2d1b69;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600}
+#rvmysec .rvpill2{background:#efe9ff;color:#2d1b69;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:600;flex:none;white-space:nowrap;min-width:max-content}
 html[data-theme="dark"] #rvmysec .rvpill2{background:#2f2a5c;color:#ece9fb}
-#rvmysec .rvpill3{background:transparent;border:1px solid var(--line,#e6e3f2);border-radius:999px;padding:2px 9px;font-size:11.5px;opacity:.85}
+#rvmysec .rvpill3{background:transparent;border:1px solid var(--line,#e6e3f2);border-radius:999px;padding:3px 10px;font-size:11.5px;opacity:.85;flex:none;white-space:nowrap;min-width:max-content}
 #rvmysec .rvmempty{font-size:13px;opacity:.7;padding:6px 0}
 </style>
-<script id="rv790js">(function(){
+<script id="rv791js">(function(){
   function ar(){try{return lang==='ar'}catch(e){return true}}
   function esc2(x){try{return esc(x)}catch(e){return String(x==null?'':x)}}
   function clear(){var b=document.getElementById('rvmysec');if(b)b.parentNode.removeChild(b)}
