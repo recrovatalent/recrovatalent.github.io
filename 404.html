@@ -5080,7 +5080,7 @@ html[data-theme="dark"] #rvmysec .rvpill2{background:#2f2a5c;color:#ece9fb}
 #rvmysec .rvpill3{background:transparent;border:1px solid var(--line,#e6e3f2);border-radius:999px;padding:3px 10px;font-size:11.5px;opacity:.85;flex:none;white-space:nowrap;min-width:max-content}
 #rvmysec .rvmempty{font-size:13px;opacity:.7;padding:6px 0}
 </style>
-<script id="rv794js">(function(){
+<script id="rv795js">(function(){
   function ar(){try{return lang==='ar'}catch(e){return true}}
   function esc2(x){try{return esc(x)}catch(e){return String(x==null?'':x)}}
   function clear(){var b=document.getElementById('rvmysec');if(b)b.parentNode.removeChild(b)}
@@ -5123,4 +5123,14 @@ html[data-theme="dark"] #rvmysec .rvpill2{background:#2f2a5c;color:#ece9fb}
 /* the page draws under the system bars (viewport-fit=cover): keep the dock above the gesture bar */
 html body #nav,html body.rvdockpre #nav{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
 @media(max-height:660px){html body #nav{padding-top:5px!important;padding-bottom:5px!important}}
+</style><style id="rvdots">
+html body .jmore,html body .postmenu-btn,html body .dmmore,html body button[aria-label="Profile options"],html body button[aria-label="Post options"]{
+  background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;
+  min-width:44px!important;min-height:44px!important;padding:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  color:inherit!important;opacity:.85;border-radius:12px!important;font-size:22px!important;line-height:1!important;
+  -webkit-tap-highlight-color:transparent;
+}
+html body .jmore:active,html body .postmenu-btn:active,html body .dmmore:active{background:rgba(127,127,127,.14)!important;opacity:1}
+html[data-theme="dark"] body .jmore,html[data-theme="dark"] body .postmenu-btn,html[data-theme="dark"] body .dmmore{color:#ece9fb!important}
 </style></body></html>
