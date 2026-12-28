@@ -5102,7 +5102,6 @@ html[data-theme="dark"] body .jmore,html[data-theme="dark"] body .postmenu-btn,h
 #app .rvmjrow>button,#app .rvmjrow>a{column-gap:8px!important}
 #app .rvmjrow>button,#app .rvmjrow>a{min-height:44px!important;max-height:52px!important;gap:8px!important}
 .rvmjrow .rvmjact{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)!important;filter:brightness(.94)}
-#app .rvmjrow>button.rvmjb{display:inline-flex!important;align-items:center!important;justify-content:center!important}
 html[dir="rtl"] #app .rvmjrow>button,html[dir="rtl"] #app .rvmjrow>a{font-size:13.5px!important}
 </style><script id="rv798js">(function(){
   function ar(){try{return lang==='ar'}catch(e){return true}}
@@ -5110,16 +5109,15 @@ html[dir="rtl"] #app .rvmjrow>button,html[dir="rtl"] #app .rvmjrow>a{font-size:1
   function txt(btn,t){var tn=null,w=document.createTreeWalker(btn,NodeFilter.SHOW_TEXT,null);while(w.nextNode()){if((w.currentNode.nodeValue||'').trim())tn=w.currentNode}if(tn)tn.nodeValue=t;else btn.appendChild(document.createTextNode(t))}
   var ICON_APP='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>';
   var ICON_JOBS='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><path d="M17 6.2a3 3 0 0 1 0 5.6"/><path d="M18.2 14.6c1.6.7 2.8 2.2 2.8 4.4"/></svg>';
-  function mk(label,active,fn,icon,id){
-    var b=document.createElement('button');
-    b.type='button';b.className='btn rvmjb';
-    if(id)b.id=id;
-    b.innerHTML=(icon||ICON_APP)+'<span class="rvmjlb"></span>';
-    b.querySelector('.rvmjlb').textContent=label;
-    if(active)b.classList.add('rvmjact');
+  function mk(html,label,active,fn,icon){
+    if(!html)return null;
+    var d=document.createElement('div');d.innerHTML=html;var b=d.firstElementChild;if(!b)return null;
+    b.removeAttribute('href');b.removeAttribute('onclick');b.setAttribute('type','button');
     b.setAttribute('aria-current',active?'page':'false');
+    if(active)b.classList.add('rvmjact');
     b.onclick=function(ev){if(ev&&ev.preventDefault)ev.preventDefault();fn()};
-    return b;
+    var old=b.querySelector('svg');if(old)old.outerHTML=(icon||ICON_APP);else b.insertAdjacentHTML('afterbegin',icon||ICON_APP);
+    txt(b,label);return b;
   }
   async function myIds(){
     var ids=[];try{if(window.me&&me&&me.id)ids.push(me.id)}catch(e){}
@@ -5135,12 +5133,13 @@ html[dir="rtl"] #app .rvmjrow>button,html[dir="rtl"] #app .rvmjrow>a{font-size:1
       return /^(My applications|\u0637\u0644\u0628\u0627\u062a\u064a)$/.test(t);
     });
     var ref=cands[0];if(!ref)return;
+    window.RVMJHTML=ref.outerHTML;
     var wrap=document.createElement('div');wrap.className='rvmjrow';wrap.id='rvmjrow';
     ref.parentNode.insertBefore(wrap,ref);
-    var bj=mk(ar()?'\u0648\u0638\u0627\u0626\u0641\u064a':'My jobs', false, function(){window.rvMyJobs()}, ICON_JOBS, 'rvmyjobsbtn');
-    var ba=mk(ar()?'\u0637\u0644\u0628\u0627\u062a\u064a':'My applications', true, function(){try{myApps()}catch(e){}}, ICON_APP, 'rvmyappsbtn');
-    wrap.appendChild(bj);wrap.appendChild(ba);
-    cands.forEach(function(c){try{if(c&&c.parentNode&&c!==bj&&c!==ba)c.parentNode.removeChild(c)}catch(e){}});
+    var b=mk(window.RVMJHTML, ar()?'\u0648\u0638\u0627\u0626\u0641\u064a':'My jobs', false, function(){window.rvMyJobs()},ICON_JOBS);
+    if(b){b.id='rvmyjobsbtn';wrap.appendChild(b);}
+    wrap.appendChild(ref);
+    ref.classList.add('rvmjact');ref.setAttribute('aria-current','page');ref.setAttribute('type','button');
   }
   window.rvMyJobs=async function(){
     var app=document.getElementById('app');if(!app)return;
@@ -5150,8 +5149,8 @@ html[dir="rtl"] #app .rvmjrow>button,html[dir="rtl"] #app .rvmjrow>a{font-size:1
     try{
       var row=document.getElementById('rvmjrow');
       if(row){
-        var a1=mk(ar?'\u0648\u0638\u0627\u0626\u0641\u064a':'My jobs', true, function(){},ICON_JOBS,'rvmyjobsbtn');
-        var a2=mk(ar?'\u0637\u0644\u0628\u0627\u062a\u064a':'My applications', false, function(){try{if(typeof myApps==='function'){myApps()}else{go('jobs')}}catch(e){}},ICON_APP,'rvmyappsbtn');
+        var a1=mk(window.RVMJHTML, ar?'\u0648\u0638\u0627\u0626\u0641\u064a':'My jobs', true, function(){},ICON_JOBS);
+        var a2=mk(window.RVMJHTML, ar?'\u0637\u0644\u0628\u0627\u062a\u064a':'My applications', false, function(){try{go('jobs')}catch(e){location.href='?screen=jobs'}},ICON_APP);
         if(a1&&a2){a1.id='rvmjsel';row.appendChild(a1);row.appendChild(a2)}else{row.parentNode.removeChild(row)}
       }
       var ids=await myIds();
@@ -5171,7 +5170,7 @@ html[dir="rtl"] #app .rvmjrow>button,html[dir="rtl"] #app .rvmjrow>a{font-size:1
       }).join('')||'<div class="rvaempty">'+(ar?'\u0644\u0645 \u062a\u0646\u0634\u0631 \u0648\u0638\u0627\u0626\u0641 \u0628\u0639\u062f.':'No jobs posted yet.')+'</div>';
     }catch(e){var el2=document.getElementById('rvmylist');if(el2)el2.textContent=ar?'\u062a\u0639\u0630\u0631 \u0627\u0644\u062a\u062d\u0645\u064a\u0644.':'Could not load.'}
   };
-  var t=0;function sched(){clearTimeout(t);addBtn()}
+  var t=0;function sched(){clearTimeout(t);t=setTimeout(addBtn,150)}
   try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}
   setTimeout(addBtn,600);setTimeout(addBtn,2000);
 })();</script><style id="rvdots2css">
@@ -5287,31 +5286,4 @@ html[data-theme="dark"] .rvdst.closed{background:#2a2740;color:#a9a0c9}
 .rvdact{flex:none}
 .rvdmanage{display:inline-block;font-size:12.5px;font-weight:700;color:#5b2de8;border:1px solid var(--rvc-line);border-radius:999px;padding:6px 12px}
 html[data-theme="dark"] .rvdmanage{color:#cdb8ff}
-</style><style id="rv811css">
-.av{position:relative}
-.av>.frameword{position:absolute;left:50%;transform:translateX(-50%);z-index:3;border-radius:999px;font-weight:800;letter-spacing:.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-.av>.frameword.hidden{display:none!important}
-</style><script id="rv811js">(function(){
-  function size(){
-    var list=document.querySelectorAll('.av');
-    for(var i=0;i<list.length;i++){
-      var av=list[i],fw=av.querySelector('.frameword');
-      if(!fw)continue;
-      var w=av.getBoundingClientRect().width;
-      if(!w)continue;
-      if(w<40){fw.classList.add('hidden');continue}
-      fw.classList.remove('hidden');
-      var fs=Math.max(6,Math.min(11,w*0.115));
-      fw.style.fontSize=fs.toFixed(1)+'px';
-      fw.style.padding=(fs*0.16).toFixed(1)+'px '+(fs*0.55).toFixed(1)+'px';
-      fw.style.maxWidth=Math.round(w*0.84)+'px';
-      fw.style.bottom=Math.max(1,Math.round(w*0.02))+'px';
-      fw.style.borderWidth=Math.max(1,Math.round(w*0.02))+'px';
-    }
-  }
-  var t=0;function sched(){clearTimeout(t);t=setTimeout(size,60)}
-  try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}
-  try{new ResizeObserver(sched).observe(document.documentElement)}catch(e){}
-  addEventListener('resize',sched);
-  [0,200,600,1200,2500,4000].forEach(function(ms){setTimeout(size,ms)});
-})();</script></body></html>
+</style></body></html>
