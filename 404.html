@@ -5080,7 +5080,7 @@ html[data-theme="dark"] #rvmysec .rvpill2{background:#2f2a5c;color:#ece9fb}
 #rvmysec .rvpill3{background:transparent;border:1px solid var(--line,#e6e3f2);border-radius:999px;padding:3px 10px;font-size:11.5px;opacity:.85;flex:none;white-space:nowrap;min-width:max-content}
 #rvmysec .rvmempty{font-size:13px;opacity:.7;padding:6px 0}
 </style>
-<script id="rv796js">(function(){
+<script id="rv797js2">(function(){
   function ar(){try{return lang==='ar'}catch(e){return true}}
   function esc2(x){try{return esc(x)}catch(e){return String(x==null?'':x)}}
   function clear(){var b=document.getElementById('rvmysec');if(b)b.parentNode.removeChild(b)}
@@ -5110,7 +5110,7 @@ html[data-theme="dark"] #rvmysec .rvpill2{background:#2f2a5c;color:#ece9fb}
           return '<div class="rvmrow" onclick="rvOpenJob('+j.id+')"><div style="min-width:0;flex:1"><div class="rvmt">'+esc2(j.title||'')+'</div><div class="rvmm">'+(cnt[j.id]||0)+(ar()?' متقدم':' applicant'+((cnt[j.id]||0)===1?'':'s'))+(j.closed?(ar()?' · مغلقة':' · Closed'):'')+'</div></div></div>';
         }).join('')+'</div>';
       }
-      if(!html)return;
+      return;
       var box=document.createElement('div');box.id='rvmysec';box.innerHTML=html;
       var anchor=null;
       var q=document.getElementById('q');
@@ -5137,4 +5137,40 @@ html body .jmore,html body .postmenu-btn,html body .dmmore,html body button[aria
 }
 html body .jmore:active,html body .postmenu-btn:active,html body .dmmore:active{background:rgba(127,127,127,.14)!important;opacity:1}
 html[data-theme="dark"] body .jmore,html[data-theme="dark"] body .postmenu-btn,html[data-theme="dark"] body .dmmore{color:#ece9fb!important}
-</style></body></html>
+</style><script id="rv797js">(function(){
+  function ar(){try{return lang==='ar'}catch(e){return true}}
+  function esc2(x){try{return esc(x)}catch(e){return String(x==null?'':x)}}
+  function addBtn(){
+    var app=document.getElementById('app');if(!app)return;
+    if(!document.getElementById('jl'))return;
+    if(document.getElementById('rvmyjobsbtn'))return;
+    var cands=[].slice.call(app.querySelectorAll('button,a')).filter(function(b){
+      var t=(b.innerText||'').trim();
+      return /^(My applications|طلباتي)$/.test(t);
+    });
+    var ref=cands[0];if(!ref)return;
+    var b=ref.cloneNode(true);
+    b.id='rvmyjobsbtn';
+    b.textContent=ar()?'وظائفي':'My jobs';
+    b.removeAttribute('href');
+    b.setAttribute('onclick','');
+    b.onclick=function(ev){if(ev&&ev.preventDefault)ev.preventDefault();window.rvMyJobs()};
+    ref.parentNode.insertBefore(b,ref);
+  }
+  window.rvMyJobs=async function(){
+    var app=document.getElementById('app');if(!app)return;
+    app.innerHTML='<button class="btn o rvback" onclick="go(\'jobs\')">\u2190 '+(ar()?'رجوع':'Back')+'</button><div class="card"><h2 style="margin:0 0 10px">'+(ar()?'وظائفي':'My jobs')+'</h2><div id="rvmylist" class="muted">'+(ar()?'جارٍ التحميل...':'Loading...')+'</div></div>';
+    try{history.replaceState(null,'','?screen=myjobs')}catch(e){}
+    try{
+      var r=await sb.from('jobs').select('id,title,closed,company_name,created_at').eq('company_id',me.id).order('created_at',{ascending:false}).limit(50);
+      var cnt={};try{var c=await sb.rpc('job_applicant_counts');(c.data||[]).forEach(function(x){cnt[x.job_id]=Number(x.n)})}catch(e){}
+      var rows=(r.data||[]).map(function(j){
+        return '<div class="rvmrow" style="display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line,#e6e3f2);cursor:pointer" onclick="rvOpenJob('+j.id+')"><div style="min-width:0;flex:1"><div style="font-weight:600;font-size:14px">'+esc2(j.title||'')+'</div><div class="muted" style="font-size:12.5px">'+(cnt[j.id]||0)+(ar()?' متقدم':' applicant'+((cnt[j.id]||0)===1?'':'s'))+(j.closed?(ar()?' · مغلقة':' · Closed'):'')+'</div></div></div>';
+      }).join('');
+      document.getElementById('rvmylist').outerHTML='<div id="rvmylist">'+(rows||'<div class="muted">'+(ar()?'لم تنشر وظائف بعد.':'No jobs posted yet.')+'</div>')+'</div>';
+    }catch(e){var el=document.getElementById('rvmylist');if(el)el.textContent=ar()?'تعذر التحميل.':'Could not load.'}
+  };
+  var t=0;function sched(){clearTimeout(t);t=setTimeout(addBtn,150)}
+  try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  setTimeout(addBtn,600);setTimeout(addBtn,2000);
+})();</script></body></html>
