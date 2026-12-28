@@ -5080,50 +5080,7 @@ html[data-theme="dark"] #rvmysec .rvpill2{background:#2f2a5c;color:#ece9fb}
 #rvmysec .rvpill3{background:transparent;border:1px solid var(--line,#e6e3f2);border-radius:999px;padding:3px 10px;font-size:11.5px;opacity:.85;flex:none;white-space:nowrap;min-width:max-content}
 #rvmysec .rvmempty{font-size:13px;opacity:.7;padding:6px 0}
 </style>
-<script id="rv797js2">(function(){
-  function ar(){try{return lang==='ar'}catch(e){return true}}
-  function esc2(x){try{return esc(x)}catch(e){return String(x==null?'':x)}}
-  function clear(){var b=document.getElementById('rvmysec');if(b)b.parentNode.removeChild(b)}
-  var busy=false;
-  async function build(){
-    if(busy)return;
-    if(!document.getElementById('jl')){clear();return}
-    if(document.getElementById('rvmysec'))return;
-    var app=document.getElementById('app');if(!app)return;
-    busy=true;
-    try{
-      var mine=(await sb.from('applications').select('id,job_id,status,reviewed_at,stage_id,jobs(title,company_name,location)').eq('applicant_id',me.id).order('created_at',{ascending:false}).limit(20)).data||[];
-      var posted=(await sb.from('jobs').select('id,title,closed,company_name').eq('company_id',me.id).limit(20)).data||[];
-      var cnt={};try{var c=await sb.rpc('job_applicant_counts');(c.data||[]).forEach(function(r){cnt[r.job_id]=Number(r.n)})}catch(e){}
-      var stage={};var ids=mine.map(function(a){return a.stage_id}).filter(Boolean);
-      if(ids.length){try{var st=await sb.from('job_stages').select('id,name').in('id',ids);(st.data||[]).forEach(function(x){stage[x.id]=x.name})}catch(e){}}
-      var names={new:(ar()?'جديد':'New'),screening:(ar()?'قيد المراجعة':'In review'),interview:(ar()?'مقابلة':'Interview'),offer:(ar()?'عرض':'Offer'),rejected:(ar()?'مرفوض':'Rejected')};
-      var html='';
-      if(mine.length){
-        html+='<div class="card jobsec"><h3>'+(ar()?'طلباتي':'My applications')+'<span class="rvmcount">'+mine.length+'</span></h3>'+mine.map(function(a){
-          var j=a.jobs||{},lbl=stage[a.stage_id]||names[a.status||'new']||(a.status||'');
-          return '<div class="rvmrow" onclick="rvOpenJob('+a.job_id+')"><div style="min-width:0;flex:1"><div class="rvmt">'+esc2(j.title||'')+'</div><div class="rvmm">'+esc2(j.company_name||'')+(j.location?' · '+esc2(j.location):'')+'</div><div class="rvmpills"><span class="rvpill2">'+esc2(lbl)+'</span><span class="rvpill3">'+(a.reviewed_at?(ar()?'شاهده صاحب العمل':'Seen'):(ar()?'لم يُشاهد بعد':'Not seen yet'))+'</span></div></div></div>';
-        }).join('')+'</div>';
-      }
-      if(posted.length){
-        html+='<div class="card jobsec"><h3>'+(ar()?'وظائفي':'My jobs')+'<span class="rvmcount">'+posted.length+'</span></h3>'+posted.map(function(j){
-          return '<div class="rvmrow" onclick="rvOpenJob('+j.id+')"><div style="min-width:0;flex:1"><div class="rvmt">'+esc2(j.title||'')+'</div><div class="rvmm">'+(cnt[j.id]||0)+(ar()?' متقدم':' applicant'+((cnt[j.id]||0)===1?'':'s'))+(j.closed?(ar()?' · مغلقة':' · Closed'):'')+'</div></div></div>';
-        }).join('')+'</div>';
-      }
-      return;
-      var box=document.createElement('div');box.id='rvmysec';box.innerHTML=html;
-      var anchor=null;
-      var q=document.getElementById('q');
-      if(q){var fc=q.closest('.card');if(fc)anchor=fc}
-      if(!anchor){var rb=app.querySelector('button.rvback');if(rb)anchor=rb.nextSibling}
-      if(anchor){app.insertBefore(box,anchor)}else{app.appendChild(box)}
-    }catch(e){}
-    busy=false;
-  }
-  var t=0;function sched(){clearTimeout(t);t=setTimeout(build,200)}
-  try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}
-  setTimeout(build,700);setTimeout(build,2000);
-})();</script><style id="rvdocksafe">
+<style id="rvdocksafe">
 /* the page draws under the system bars (viewport-fit=cover): keep the dock above the gesture bar */
 html body #nav,html body.rvdockpre #nav{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
 @media(max-height:660px){html body #nav{padding-top:5px!important;padding-bottom:5px!important}}
@@ -5137,38 +5094,69 @@ html body .jmore,html body .postmenu-btn,html body .dmmore,html body button[aria
 }
 html body .jmore:active,html body .postmenu-btn:active,html body .dmmore:active{background:rgba(127,127,127,.14)!important;opacity:1}
 html[data-theme="dark"] body .jmore,html[data-theme="dark"] body .postmenu-btn,html[data-theme="dark"] body .dmmore{color:#ece9fb!important}
-</style><script id="rv797js">(function(){
+</style><style>
+.rvmjrow{display:flex;gap:10px;margin:0 0 12px;align-items:stretch}
+.rvmjrow>*{flex:1 1 0;min-width:0;width:50%;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:10px!important;padding-right:10px!important}
+.rvmjrow svg,.rvmjrow img{flex:none}
+.rvmjrow .rvmjact{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)!important;filter:brightness(.94)}
+html[dir="rtl"] .rvmjrow>*{font-size:13.5px}
+</style><script id="rv798js">(function(){
   function ar(){try{return lang==='ar'}catch(e){return true}}
   function esc2(x){try{return esc(x)}catch(e){return String(x==null?'':x)}}
+  function txt(btn,t){var tn=null,w=document.createTreeWalker(btn,NodeFilter.SHOW_TEXT,null);while(w.nextNode()){if((w.currentNode.nodeValue||'').trim())tn=w.currentNode}if(tn)tn.nodeValue=t;else btn.appendChild(document.createTextNode(t))}
+  function mk(html,label,active,fn){
+    if(!html)return null;
+    var d=document.createElement('div');d.innerHTML=html;var b=d.firstElementChild;if(!b)return null;
+    b.removeAttribute('href');b.removeAttribute('onclick');b.setAttribute('type','button');
+    b.setAttribute('aria-current',active?'page':'false');
+    if(active)b.classList.add('rvmjact');
+    b.onclick=function(ev){if(ev&&ev.preventDefault)ev.preventDefault();fn()};
+    txt(b,label);return b;
+  }
+  async function myIds(){
+    var ids=[];try{if(window.me&&me&&me.id)ids.push(me.id)}catch(e){}
+    try{var pr=await sb.from('page_roles').select('page_id').eq('user_id',me.id);(pr.data||[]).forEach(function(x){if(x.page_id&&ids.indexOf(x.page_id)<0)ids.push(x.page_id)})}catch(e){}
+    return ids;
+  }
   function addBtn(){
     var app=document.getElementById('app');if(!app)return;
     if(!document.getElementById('jl'))return;
-    if(document.getElementById('rvmyjobsbtn'))return;
+    if(document.getElementById('rvmjrow'))return;
     var cands=[].slice.call(app.querySelectorAll('button,a')).filter(function(b){
       var t=(b.innerText||'').trim();
-      return /^(My applications|طلباتي)$/.test(t);
+      return /^(My applications|\u0637\u0644\u0628\u0627\u062a\u064a)$/.test(t);
     });
     var ref=cands[0];if(!ref)return;
-    var b=ref.cloneNode(true);
-    b.id='rvmyjobsbtn';
-    b.textContent=ar()?'وظائفي':'My jobs';
-    b.removeAttribute('href');
-    b.setAttribute('onclick','');
-    b.onclick=function(ev){if(ev&&ev.preventDefault)ev.preventDefault();window.rvMyJobs()};
-    ref.parentNode.insertBefore(b,ref);
+    window.RVMJHTML=ref.outerHTML;
+    var wrap=document.createElement('div');wrap.className='rvmjrow';wrap.id='rvmjrow';
+    ref.parentNode.insertBefore(wrap,ref);
+    var b=mk(window.RVMJHTML, ar()?'\u0648\u0638\u0627\u0626\u0641\u064a':'My jobs', false, function(){window.rvMyJobs()});
+    if(b){b.id='rvmyjobsbtn';wrap.appendChild(b);}
+    wrap.appendChild(ref);
+    ref.classList.add('rvmjact');ref.setAttribute('aria-current','page');ref.setAttribute('type','button');
   }
   window.rvMyJobs=async function(){
     var app=document.getElementById('app');if(!app)return;
-    app.innerHTML='<button class="btn o rvback" onclick="go(\'jobs\')">\u2190 '+(ar()?'رجوع':'Back')+'</button><div class="card"><h2 style="margin:0 0 10px">'+(ar()?'وظائفي':'My jobs')+'</h2><div id="rvmylist" class="muted">'+(ar()?'جارٍ التحميل...':'Loading...')+'</div></div>';
+    app.innerHTML='<button class="btn o rvback" onclick="go(\'jobs\')">\u2190 '+(ar()?'\u0631\u062c\u0648\u0639':'Back')+'</button><div class="rvmjrow" id="rvmjrow"></div><div class="card"><h2 style="margin:0 0 10px">'+(ar()?'\u0648\u0638\u0627\u0626\u0641\u064a':'My jobs')+'</h2><div id="rvmylist" class="muted">'+(ar()?'\u062c\u0627\u0631\u064d \u0627\u0644\u062a\u062d\u0645\u064a\u0644...':'Loading...')+'</div></div>';
     try{history.replaceState(null,'','?screen=myjobs')}catch(e){}
     try{
-      var r=await sb.from('jobs').select('id,title,closed,company_name,created_at').eq('company_id',me.id).order('created_at',{ascending:false}).limit(50);
+      var row=document.getElementById('rvmjrow');
+      if(row){
+        var a1=mk(window.RVMJHTML, ar()?'\u0648\u0638\u0627\u0626\u0641\u064a':'My jobs', true, function(){});
+        var a2=mk(window.RVMJHTML, ar()?'\u0637\u0644\u0628\u0627\u062a\u064a':'My applications', false, function(){try{go('jobs')}catch(e){location.href='?screen=jobs'}});
+        if(a1&&a2){a1.id='rvmjsel';row.appendChild(a1);row.appendChild(a2)}else{row.parentNode.removeChild(row)}
+      }
+      var ids=await myIds();
+      var q=sb.from('jobs').select('id,title,closed,company_name,created_at').order('created_at',{ascending:false}).limit(50);
+      if(ids.length)q=q.or('company_id.in.('+ids.join(',')+'),company_profile_id.in.('+ids.join(',')+')');
+      var r=await q;
       var cnt={};try{var c=await sb.rpc('job_applicant_counts');(c.data||[]).forEach(function(x){cnt[x.job_id]=Number(x.n)})}catch(e){}
       var rows=(r.data||[]).map(function(j){
-        return '<div class="rvmrow" style="display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line,#e6e3f2);cursor:pointer" onclick="rvOpenJob('+j.id+')"><div style="min-width:0;flex:1"><div style="font-weight:600;font-size:14px">'+esc2(j.title||'')+'</div><div class="muted" style="font-size:12.5px">'+(cnt[j.id]||0)+(ar()?' متقدم':' applicant'+((cnt[j.id]||0)===1?'':'s'))+(j.closed?(ar()?' · مغلقة':' · Closed'):'')+'</div></div></div>';
+        return '<div class="rvmrow" style="display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line,#e6e3f2);cursor:pointer" onclick="rvOpenJob('+j.id+')"><div style="min-width:0;flex:1"><div style="font-weight:600;font-size:14px">'+esc2(j.title||'')+'</div><div class="muted" style="font-size:12.5px">'+(cnt[j.id]||0)+(ar()?' \u0645\u062a\u0642\u062f\u0645':' applicant'+((cnt[j.id]||0)===1?'':'s'))+(j.closed?(ar()?' \u00b7 \u0645\u063a\u0644\u0642\u0629':' \u00b7 Closed'):'')+'</div></div></div>';
       }).join('');
-      document.getElementById('rvmylist').outerHTML='<div id="rvmylist">'+(rows||'<div class="muted">'+(ar()?'لم تنشر وظائف بعد.':'No jobs posted yet.')+'</div>')+'</div>';
-    }catch(e){var el=document.getElementById('rvmylist');if(el)el.textContent=ar()?'تعذر التحميل.':'Could not load.'}
+      var el=document.getElementById('rvmylist');
+      if(el)el.outerHTML='<div id="rvmylist">'+(rows||'<div class="muted">'+(ar()?'\u0644\u0645 \u062a\u0646\u0634\u0631 \u0648\u0638\u0627\u0626\u0641 \u0628\u0639\u062f.':'No jobs posted yet.')+'</div>')+'</div>';
+    }catch(e){var el2=document.getElementById('rvmylist');if(el2)el2.textContent=ar()?'\u062a\u0639\u0630\u0631 \u0627\u0644\u062a\u062d\u0645\u064a\u0644.':'Could not load.'}
   };
   var t=0;function sched(){clearTimeout(t);t=setTimeout(addBtn,150)}
   try{new MutationObserver(sched).observe(document.body,{childList:true,subtree:true})}catch(e){}
