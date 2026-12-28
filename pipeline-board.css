@@ -734,3 +734,34 @@
 .rvpb .rvpb-note-m {
   font-family: inherit;
 }
+
+
+/* ---- rv831: width-aware columns, mouse/trackpad scroll, drag, index badges ---- */
+@media (min-width: 760px) {
+  .rvpb-col { flex: 1 1 0; width: auto; min-width: 200px; max-width: 340px; }
+}
+.rvpb-cols { scrollbar-width: thin; scrollbar-color: var(--rvpb-line) transparent; }
+.rvpb-cols::-webkit-scrollbar { height: 8px; }
+.rvpb-cols::-webkit-scrollbar-track { background: transparent; }
+.rvpb-cols::-webkit-scrollbar-thumb { background: var(--rvpb-line); border-radius: 999px; }
+.rvpb-cols.rvpb-canx { cursor: grab; }
+.rvpb-cols.rvpb-drag { cursor: grabbing; }
+.rvpb-cols.rvpb-drag .rvpb-card { pointer-events: none; }
+.rvpb-card { position: relative; }
+.rvpb-idx {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--rvpb-soft);
+  color: var(--rvpb-soft-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  z-index: 3;
+  pointer-events: none;
+}
