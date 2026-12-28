@@ -1211,3 +1211,68 @@
 
   return { create: createPipelineBoard, supabaseSource: supabaseSource, labels: L };
 }));
+
+
+/* ---- rv831: per-column numbering, mouse/trackpad horizontal scroll, drag ---- */
+(function () {
+  function number() {
+    var cols = document.querySelectorAll('.rvpb-col');
+    for (var c = 0; c < cols.length; c++) {
+      var body = cols[c].querySelector('.rvpb-col-body');
+      if (!body) continue;
+      var cards = body.querySelectorAll('.rvpb-card');
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i], n = String(i + 1);
+        var b = card.querySelector('.rvpb-idx');
+        if (!b) { b = document.createElement('span'); b.className = 'rvpb-idx'; card.appendChild(b); }
+        if (b.textContent !== n) b.textContent = n;
+        card.setAttribute('data-pos', n);
+      }
+    }
+  }
+  window.rvpbNumber = number;
+  var t = 0;
+  function sched() { if (t) return; t = setTimeout(function () { t = 0; number(); }, 60); }
+  function wire(strip) {
+    if (!strip || strip.__rvpbWire) return;
+    strip.__rvpbWire = 1;
+    function upd() {
+      if (strip.scrollWidth > strip.clientWidth + 2) strip.classList.add('rvpb-canx');
+      else strip.classList.remove('rvpb-canx');
+    }
+    upd();
+    window.addEventListener('resize', upd);
+    setInterval(upd, 1200);
+    strip.addEventListener('wheel', function (e) {
+      if (strip.scrollWidth <= strip.clientWidth + 2) return;
+      if (e.shiftKey) { strip.scrollLeft += e.deltaY; e.preventDefault(); return; }
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    }, { passive: false });
+    var down = false, sx = 0, sl = 0;
+    strip.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      if (e.target.closest('.rvpb-card,button,a,input,select,textarea')) return;
+      down = true; sx = e.pageX; sl = strip.scrollLeft;
+      strip.classList.add('rvpb-drag');
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', function (e) {
+      if (!down) return;
+      strip.scrollLeft = sl - (e.pageX - sx);
+    });
+    window.addEventListener('mouseup', function () {
+      if (down) { down = false; strip.classList.remove('rvpb-drag'); }
+    });
+  }
+  function boot() {
+    var b = document.querySelector('.rvpb');
+    if (!b) { setTimeout(boot, 300); return; }
+    number();
+    try { new MutationObserver(sched).observe(b, { childList: true, subtree: true }); } catch (e) {}
+    setInterval(sched, 1500);
+    wire(b.querySelector('.rvpb-cols'));
+    setInterval(function () { wire(document.querySelector('.rvpb .rvpb-cols')); }, 1200);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
