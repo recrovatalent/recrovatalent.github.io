@@ -4912,7 +4912,7 @@ html[data-theme="dark"] .rvstanding .rvpill2{background:#2f2a5c;color:#ece9fb}
     try{var cq=await sb.from('profiles').select('id,name,kind,headline,avatar_path,photo_frame,verified').eq('id',j.company_profile_id||j.company_id).maybeSingle();cp=cq.data||null}catch(e){}
     var seen=!!(ap&&ap.reviewed_at);
     var stat=ap?(ap.status||'new'):'';
-    var stLbl=stage||({new:(ar()?'جديد':'New'),screening:(ar()?'قيد المراجعة':'In review'),interview:(ar()?'مقابلة':'Interview'),offer:(ar()?'عرض':'Offer'),rejected:(ar()?'مرفوض':'Rejected')}[stat]||stat);
+    var stLbl=({new:(ar()?'جديد':'New'),pending:(ar()?'تم التقديم':'Applied'),screening:(ar()?'قيد المراجعة':'In review'),interview:(ar()?'مقابلة':'Interview'),offer:(ar()?'عرض':'Offer'),rejected:(ar()?'مرفوض':'Rejected'),hired:(ar()?'تم التعيين':'Hired')})[stat]||(ar()?'تم التقديم':'Applied');
     var html='<button class="btn o rvback" onclick="rvGoJobs()">← '+(ar()?'رجوع':'Back')+'</button>'+
       '<div class="card"><div class="row" style="align-items:center;gap:12px;flex-wrap:nowrap"><span class="av '+(j.profiles&&j.profiles.kind==='company'?'companylogo':'')+'" style="width:52px;height:52px;flex:none;cursor:pointer" onclick="openUser(\''+j.company_id+'\')">'+avatar(cp||{name:nm})+'</span><div style="min-width:0"><div style="font-weight:700;font-size:17px">'+esc(j.title)+'</div><div class="muted" style="font-size:13px">'+esc(nm)+(j.location?' · '+esc(j.location):'')+'</div></div></div>'+
       (ap?'<div class="rvstanding"><b>'+(ar()?'طلبك على هذه الوظيفة':'Your application')+'</b><div class="rvsrow"><span class="rvpill2">'+esc(stLbl)+'</span><span>'+(seen?(ar()?'شاهده صاحب العمل':'Seen by the poster'):(ar()?'لم يشاهده بعد':'Not seen yet'))+'</span>'+(stat==='rejected'?'<span style="color:#e0334c;font-weight:600">'+(ar()?'مرفوض':'Rejected')+'</span>':'')+'</div></div>':'')+
@@ -5053,7 +5053,7 @@ html[data-theme="dark"] #jl .jcard{border-bottom-color:#3b3470!important}
     }catch(e){}
     var coAv=avatar(cp||{name:nm});
     var seen=!!(ap&&ap.reviewed_at),stat=ap?(ap.status||'new'):'';
-    var stLbl=stage||({new:(ar()?'جديد':'New'),screening:(ar()?'قيد المراجعة':'In review'),interview:(ar()?'مقابلة':'Interview'),offer:(ar()?'عرض':'Offer'),rejected:(ar()?'مرفوض':'Rejected')}[stat]||stat);
+    var stLbl=({new:(ar()?'جديد':'New'),pending:(ar()?'تم التقديم':'Applied'),screening:(ar()?'قيد المراجعة':'In review'),interview:(ar()?'مقابلة':'Interview'),offer:(ar()?'عرض':'Offer'),rejected:(ar()?'مرفوض':'Rejected'),hired:(ar()?'تم التعيين':'Hired')})[stat]||(ar()?'تم التقديم':'Applied');
     var ago='';try{ago=(function(d){var m=Math.floor((Date.now()-new Date(d))/60000);if(m<60)return ar()?'منذ قليل':'Just now';var h=Math.floor(m/60);if(h<24)return ar()?('منذ '+h+' ساعة'):(h+'h ago');var dd=Math.floor(h/24);return ar()?('منذ '+dd+' يوم'):(dd+'d ago')})(j.created_at)}catch(e){}
     var meta=[ago,(ar()?cnt+' متقدم':cnt+' applicant'+(cnt===1?'':'s'))].filter(Boolean).join(' · ');
     var html='<button class="btn o rvback" onclick="rvGoJobs()">\u2190 '+(ar()?'رجوع':'Back')+'</button>'+
