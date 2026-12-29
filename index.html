@@ -6201,7 +6201,7 @@ html body #openjobs .rvoj>.ojrow *{word-break:normal!important;overflow-wrap:bre
 html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-space:normal!important}
 </style>
 <script id="rv908js">(function(){
-  var BUILD='rv923';
+  var BUILD='rv924';
   try{window.RV_BUILD=BUILD}catch(e){}
   // a new build takes over without the user knowing to hard-reload
   function reloadOnce(){
@@ -6601,5 +6601,53 @@ html body.booted #rvveil{display:none!important;visibility:hidden!important;poin
   }
   if(document.readyState!=='loading')hide(); else document.addEventListener('DOMContentLoaded',hide);
   setInterval(hide,1200);
+})();</script>
+<script id="rv924js">(function(){
+  // opening the notifications panel or screen marks everything read for real.
+  // A document-level capture listener is not enough: an earlier listener on this
+  // page stops the click before it reaches us, so bind the bell itself and also
+  // watch for the panel being on screen.
+  var busy=false;
+  function openSurface(){
+    try{
+      if(document.getElementById('rvbellbd'))return true;
+      if(typeof page!=='undefined'&&page==='alerts')return true;
+      var btns=[].slice.call(document.querySelectorAll('button,a'));
+      for(var i=0;i<btns.length;i++){
+        var tx=(btns[i].textContent||'').trim();
+        if(/^(Mark all read|تحديد الكل كمقروء)$/.test(tx)&&btns[i].getBoundingClientRect().width>0)return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  async function clearAll(){
+    try{
+      if(busy)return;
+      if(typeof sb==='undefined'||!sb)return;
+      var u=await sb.auth.getUser();
+      var uid=u&&u.data&&u.data.user?u.data.user.id:null;
+      if(!uid)return;
+      var c=await sb.from('notifications').select('*',{count:'exact',head:true}).eq('user_id',uid).eq('read',false).neq('kind','message');
+      if(!c.count)return;
+      busy=true;
+      var r=await sb.from('notifications').update({read:true}).eq('user_id',uid).eq('read',false).neq('kind','message');
+      busy=false;
+      if(r.error)return;
+      document.querySelectorAll('.newalert').forEach(function(e){e.classList.remove('newalert')});
+      var b=document.querySelector('#topalerts b'); if(b)b.remove();
+      try{ if(typeof poll==='function')poll() }catch(e){}
+    }catch(e){ busy=false }
+  }
+  function bind(){
+    try{
+      var bell=document.getElementById('topalerts');
+      if(bell&&!bell.__rv924){
+        bell.__rv924=1;
+        bell.addEventListener('click',function(){setTimeout(clearAll,500);setTimeout(clearAll,2000)},{capture:true});
+      }
+    }catch(e){}
+  }
+  bind(); setInterval(bind,1500);
+  setInterval(function(){ if(openSurface())clearAll() },2000);
 })();</script>
 </body></html>
