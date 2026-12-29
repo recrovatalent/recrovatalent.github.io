@@ -6112,7 +6112,14 @@ body:not(.signed-in) header .bar #rvsignin{display:inline-flex!important;visibil
       set(bar,'padding-left','8px'); set(bar,'padding-right','8px'); set(bar,'gap','4px');
       var logo=bar.querySelector('.logo');
       if(logo){ set(logo,'max-width','none'); set(logo,'min-width','0');
-        var sp=logo.querySelector('span'); if(sp)set(sp,'display','none'); }
+        var sp=logo.querySelector('span'); if(sp)set(sp,'display','none');
+        // the wordmark is a bare text node in this header, not a span: blank it here
+        [].slice.call(logo.childNodes).forEach(function(n){
+          if(n.nodeType!==3)return;
+          if(!n.__rvOrig)n.__rvOrig=n.textContent;
+          if(n.textContent.replace(/\s/g,'')!=='')n.textContent='';
+        });
+      }
       var sr=bar.querySelector('#topsearch');
       if(sr){ set(sr,'margin-left','auto'); set(sr,'margin-right','auto');
         set(sr,'flex','1 1 auto'); set(sr,'min-width','0'); set(sr,'max-width','300px'); }
@@ -6194,7 +6201,7 @@ html body #openjobs .rvoj>.ojrow *{word-break:normal!important;overflow-wrap:bre
 html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-space:normal!important}
 </style>
 <script id="rv908js">(function(){
-  var BUILD='rv920';
+  var BUILD='rv921';
   try{window.RV_BUILD=BUILD}catch(e){}
   // a new build takes over without the user knowing to hard-reload
   function reloadOnce(){
