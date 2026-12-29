@@ -833,7 +833,7 @@
         acts.appendChild(b);
         return b;
       }
-      var LBL = { profile: lang === 'ar' ? '\u0627\u0644\u0645\u0644\u0641' : 'Profile', dl: lang === 'ar' ? '\u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0633\u064a\u0631\u0629' : 'Download CV', acc: lang === 'ar' ? '\u0642\u0628\u0648\u0644' : 'Accept', rej: lang === 'ar' ? '\u0631\u0641\u0636' : 'Reject', msg: lang === 'ar' ? '\u0631\u0633\u0627\u0644\u0629' : 'Message', sum: lang === 'ar' ? '\u0645\u0644\u062e\u0635 \u0630\u0643\u064a' : 'Smart summary' };
+      var LBL = { profile: lang === 'ar' ? '\u0627\u0644\u0645\u0644\u0641' : 'Profile', dl: lang === 'ar' ? '\u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0633\u064a\u0631\u0629' : 'Download CV', acc: lang === 'ar' ? '\u0642\u0628\u0648\u0644' : 'Accept', rej: lang === 'ar' ? '\u0631\u0641\u0636' : 'Reject', msg: lang === 'ar' ? '\u0631\u0633\u0627\u0644\u0629' : 'Message', iv: lang === 'ar' ? '\u0645\u0642\u0627\u0628\u0644\u0629' : 'Interview', sum: lang === 'ar' ? '\u0645\u0644\u062e\u0635 \u0630\u0643\u064a' : 'Smart summary' };
       if (app.applicant_id) actBtn(LBL.profile, '', function () { if (window.openUser) window.openUser(app.applicant_id); });
       if (app.cv_path) {
         actBtn(t.cvTitle, '', function () { if (window.rvOpenCv) window.rvOpenCv('recrova-cvs', app.cv_path, (app.cv_name || app.name || 'CV') + '.pdf'); });
@@ -842,6 +842,7 @@
       actBtn(LBL.acc, 'ok', function () { if (window.rvSetAppStatus) { window.rvSetAppStatus(app.id, 'accepted'); closeSheet(); } });
       actBtn(LBL.rej, 'bad', function () { if (window.rvSetAppStatus) { window.rvSetAppStatus(app.id, 'rejected'); closeSheet(); } });
       if (app.applicant_id) actBtn(LBL.msg, '', function () { try { window.chatWith = app.applicant_id; closeSheet(); go('msgs'); } catch (e) {} });
+      actBtn(LBL.iv, '', function () { try { if (window.rvInterviewSheet) window.rvInterviewSheet(app); } catch (e) {} });
       if (typeof window.RVAI === 'function') actBtn(LBL.sum, '', function () { try { window.RVAI(app.id); } catch (e) {} });
       s.appendChild(acts);
 
