@@ -6066,4 +6066,36 @@ body:not(.signed-in) header .bar #rvsignin{display:inline-flex!important;visibil
   body:not(.signed-in) header .bar #rvsignin{padding:6px 10px!important;font-size:12px!important;white-space:nowrap!important}
 }
 </style>
+<style id="rv900css">
+/* header row must fit 360 with nothing clipped: the search pill absorbs the squeeze */
+@media(max-width:430px){
+  html body header .bar{gap:3px!important;padding-inline:8px!important;overflow:visible!important}
+  html body header .bar .logo{flex:0 1 auto!important;min-width:0!important;max-width:86px!important;overflow:hidden!important}
+  html body header .bar .logo span{max-width:56px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:11px!important}
+  html body header .bar #topsearch{flex:1 1 44px!important;width:auto!important;min-width:44px!important;max-width:none!important}
+  html body header .bar #topsearch span,html body header .bar #topsearch .ph{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+  html body header .bar #topmessages,html body header .bar #topalerts,html body header .bar #topme,html body header .bar #morebtn,html body header .bar #rvsignin{flex:0 0 auto!important}
+  html body header .bar #rvsignin{padding:6px 10px!important;font-size:12px!important;white-space:nowrap!important;max-width:120px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  html body header .bar .lang{padding:6px 8px!important;font-size:11px!important}
+}
+@media(max-width:360px){
+  html body header .bar .logo{max-width:74px!important}
+  html body header .bar .logo span{max-width:46px!important}
+}
+</style>
+<script id="rv900js">(function(){
+  // signed out, an action that needs an account opens the sign-in screen instead of
+  // doing nothing at all when it is tapped
+  function signedIn(){return document.body.classList.contains('signed-in')}
+  document.addEventListener('click',function(e){
+    try{
+      if(signedIn())return;
+      var t=e.target;
+      var hit=t&&t.closest?t.closest('.rvpost-acts .rvact, .rvpost-dots, .rvpost-follow, .rvpost-likes, .card.composer .btn'):null;
+      if(!hit)return;
+      e.preventDefault();e.stopPropagation();
+      try{ if(typeof go==='function')go('login') }catch(x){ location.href='?screen=login' }
+    }catch(err){}
+  },true);
+})();</script>
 </body></html>
