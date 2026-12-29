@@ -6110,31 +6110,60 @@ body:not(.signed-in) header .bar #rvsignin{display:inline-flex!important;visibil
       bar.style.setProperty('gap','4px','important');
       var logo=bar.querySelector('.logo');
       if(logo){
-        logo.style.setProperty('max-width','84px','important');
+        logo.style.setProperty('max-width','none','important');
         logo.style.setProperty('min-width','0','important');
-        logo.style.setProperty('overflow','hidden','important');
         var sp=logo.querySelector('span');
-        if(sp){sp.style.setProperty('max-width','52px','important');sp.style.setProperty('overflow','hidden','important');sp.style.setProperty('text-overflow','ellipsis','important');sp.style.setProperty('white-space','nowrap','important');sp.style.setProperty('font-size','11px','important')}
+        if(sp){sp.style.setProperty('display','none','important')}
       }
       var s=bar.querySelector('#topsearch');
       if(s){
-        s.style.setProperty('margin-left','2px','important');
-        s.style.setProperty('margin-right','0','important');
-        s.style.setProperty('flex','1 1 36px','important');
+        s.style.setProperty('margin-left','auto','important');
+        s.style.setProperty('margin-right','auto','important');
+        s.style.setProperty('flex','1 1 auto','important');
         s.style.setProperty('min-width','0','important');
-        s.style.setProperty('max-width','none','important');
+        s.style.setProperty('max-width','300px','important');
       }
       var sg=bar.querySelector('#rvsignin');
       if(sg){sg.style.setProperty('max-width','96px','important');sg.style.setProperty('padding','6px 9px','important');sg.style.setProperty('font-size','12px','important')}
-      // last resort: if it still does not fit, shrink the wordmark away
-      if(bar.scrollWidth>window.innerWidth+1&&logo){
-        logo.style.setProperty('max-width','34px','important');
-      }
+
     }catch(e){}
   }
   if(document.readyState!=='loading')fit(); else document.addEventListener('DOMContentLoaded',fit);
   setTimeout(fit,300); setTimeout(fit,1500);
   window.addEventListener('resize',fit);
   try{var mo=new MutationObserver(function(){fit()});var b=document.querySelector('header .bar');if(b)mo.observe(b,{childList:true,subtree:true})}catch(e){}
+})();</script>
+<style id="rv902css">
+html body .rvpost-dots::before,html body .rvpost-dots::after{content:none!important;display:none!important}
+@media(max-width:430px){
+  html body header .bar .logo{max-width:none!important;overflow:visible!important}
+  html body header .bar .logo span{display:none!important}
+  html body header .bar #topsearch{margin-left:auto!important;margin-right:auto!important;flex:1 1 auto!important;min-width:0!important;max-width:300px!important}
+}
+</style>
+<script id="rv902js">(function(){
+  function clearAll(){
+    try{
+      if(typeof sb==='undefined'||typeof me==='undefined'||!me)return;
+      sb.from('notifications').update({read:true}).eq('user_id',me.id).eq('read',false).neq('kind','message').then(function(res){
+        if(res&&res.error)return;
+        document.querySelectorAll('.newalert').forEach(function(e){e.classList.remove('newalert')});
+        var b=document.querySelector('#topalerts b'); if(b)b.remove();
+        try{ if(typeof poll==='function')poll() }catch(e){}
+      });
+    }catch(e){}
+  }
+  document.addEventListener('click',function(e){
+    try{
+      var t=e.target;
+      if(!t||!t.closest)return;
+      if(t.closest('#topalerts')||t.closest('[data-screen="alerts"]')){setTimeout(clearAll,700);setTimeout(clearAll,2500)}
+    }catch(err){}
+  },true);
+  // landing straight on the notifications screen counts as opening it too
+  function maybePage(){
+    try{ if(location.search.indexOf('screen=alerts')>-1)setTimeout(clearAll,1200) }catch(e){}
+  }
+  if(document.readyState!=='loading')maybePage(); else document.addEventListener('DOMContentLoaded',maybePage);
 })();</script>
 </body></html>
