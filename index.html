@@ -6219,11 +6219,6 @@ html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-spa
   // the build is readable on the phone: footer stamp and a line in Settings
   function stamp(){
     try{
-      var f=document.querySelector('footer#rvfoot .lg');
-      if(f&&f.getAttribute('data-rvb')!==BUILD){
-        f.setAttribute('data-rvb',BUILD);
-        f.textContent=f.textContent.replace(/\s*·\s*rv\d+$/,'')+' · '+BUILD;
-      }
       var app=document.getElementById('app');
       if(app&&!document.getElementById('rvbuildrow')){
         var h=app.querySelector('h2');
@@ -6293,5 +6288,24 @@ html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-spa
       open(id);
     }catch(e){}
   },true);
+})();</script>
+<script id="rv910js">(function(){
+  // a build id must never be visible on the site: only the Settings screen shows it
+  function clean(){
+    try{
+      document.querySelectorAll('footer#rvfoot .lg,[data-rvb]').forEach(function(el){
+        var t=(el.textContent||'').replace(/\s*·\s*rv\d+\s*$/,'');
+        if(t!==el.textContent){el.textContent=t;el.removeAttribute('data-rvb')}
+      });
+    }catch(e){}
+    // an empty carousel card is never shown
+    try{
+      document.querySelectorAll('#openjobs .rvoj>.ojrow').forEach(function(c){
+        if(!(c.textContent||'').trim())c.style.display='none';
+      });
+    }catch(e){}
+  }
+  if(document.readyState!=='loading')clean(); else document.addEventListener('DOMContentLoaded',clean);
+  setTimeout(clean,800); setTimeout(clean,2500);
 })();</script>
 </body></html>
