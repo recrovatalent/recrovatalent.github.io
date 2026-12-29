@@ -6054,4 +6054,16 @@ html:not([data-theme=dark]) #nav{background-color:#ffffff!important;box-shadow:0
 body:not(.signed-in) nav#nav{display:none!important}
 body:not(.signed-in) #app{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}
 </style>
+<style id="rv899css">
+/* signed out, the header carries only what a visitor needs */
+body:not(.signed-in) header .bar #topmessages,
+body:not(.signed-in) header .bar #topalerts,
+body:not(.signed-in) header .bar #topme,
+body:not(.signed-in) header .bar #morebtn{display:none!important}
+body:not(.signed-in) header .bar #rvsignin{display:inline-flex!important;visibility:visible!important;align-items:center;gap:6px}
+@media(max-width:430px){
+  body:not(.signed-in) header .bar{gap:6px!important}
+  body:not(.signed-in) header .bar #rvsignin{padding:6px 10px!important;font-size:12px!important;white-space:nowrap!important}
+}
+</style>
 </body></html>
