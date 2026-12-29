@@ -6008,4 +6008,32 @@ html:not([data-theme=dark]) body nav#nav{background:#ffffff!important;background
 #nav *{opacity:1}
 html:not([data-theme=dark]) #nav{background-color:#ffffff!important;box-shadow:0 -1px 0 rgba(18,16,79,.10)!important}
 </style>
+<script id="rv897js">(function(){
+  // the app stamps the dock's translucent background inline with !important, so the
+  // only way to keep it opaque is to write the same inline property back
+  function want(){
+    var dark=(document.documentElement.getAttribute('data-theme')==='dark');
+    return dark? 'rgb(28, 25, 51)' : 'rgb(255, 255, 255)';
+  }
+  function fix(){
+    try{
+      var n=document.getElementById('nav'); if(!n||!n.style) return;
+      var w=want();
+      if(n.style.getPropertyValue('background-color')!==w) n.style.setProperty('background-color',w,'important');
+      if(n.style.getPropertyValue('background')!==w) n.style.setProperty('background',w,'important');
+      if(n.style.getPropertyValue('backdrop-filter')!=='none') n.style.setProperty('backdrop-filter','none','important');
+    }catch(e){}
+  }
+  function hook(){
+    fix();
+    try{
+      var n=document.getElementById('nav');
+      if(n&&!n.__rvOpaque){n.__rvOpaque=1;new MutationObserver(fix).observe(n,{attributes:true,attributeFilter:['style','class']})}
+    }catch(e){}
+  }
+  var t=0;function soon(){clearTimeout(t);t=setTimeout(hook,120)}
+  setTimeout(hook,300);setTimeout(hook,1200);setTimeout(hook,3000);
+  try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  try{new MutationObserver(fix).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
+})();</script>
 </body></html>
