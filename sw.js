@@ -1,13 +1,15 @@
 /* Recrova Talent service worker - v6: cache versioned per build (bump C on every deploy), network-first HTML + app scripts */
-const C='rv-809';
+const C='rv-908';
+const BUILD='rv908';
 const acked=new Set();
-self.addEventListener('message',e=>{try{if(e.data&&e.data.rvack&&e.source&&e.source.id)acked.add(e.source.id)}catch(_){}});
+self.addEventListener('message',e=>{try{if(e.data==='RV_SKIP'){self.skipWaiting();return}if(e.data&&e.data.rvack&&e.source&&e.source.id)acked.add(e.source.id)}catch(_){}});
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['/index.html','/favicon.svg']).catch(()=>{})))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
  const ks=await caches.keys();
  await Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)));
  await self.clients.claim();
  const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+ for(const c of cs){try{c.postMessage({rv:'build',build:BUILD})}catch(_){}}
 })())});
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return;
