@@ -6241,4 +6241,57 @@ html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-spa
   if(document.readyState!=='loading')stamp(); else document.addEventListener('DOMContentLoaded',stamp);
   setTimeout(stamp,1200); setTimeout(stamp,3000);
 })();</script>
+<script id="rv909js">(function(){
+  // My jobs rows open the pipeline board. If the first renderer throws or the
+  // list repaints over it, the fallback mounts the board and the watchdog
+  // re-mounts it, so Manage can never leave an employer on the list.
+  function jobIdFrom(el){
+    try{
+      var row=el.closest&&el.closest('.rvdrow');
+      if(!row)return null;
+      var oc=row.getAttribute('onclick')||'';
+      var m=/rvOpenJob\((\d+)\)/.exec(oc);
+      if(m)return Number(m[1]);
+      var any=row.querySelector('[onclick*="rvOpenJob("]');
+      if(any){m=/rvOpenJob\((\d+)\)/.exec(any.getAttribute('onclick')||'');if(m)return Number(m[1])}
+      if(row.getAttribute('data-jobid'))return Number(row.getAttribute('data-jobid'));
+    }catch(e){}
+    return null;
+  }
+  function mounted(){ try{ return !!document.querySelector('#app #pipeline') }catch(e){ return false } }
+  function open(id){
+    try{ window.__rvPipeJob=id }catch(e){}
+    try{ if(typeof window.rvOpenJob==='function')window.rvOpenJob(id) }catch(e){}
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      if(mounted()){ if(tries>1)clearInterval(iv); if(tries>6)clearInterval(iv); return }
+      if(tries===2||tries===4){
+        try{ if(typeof window.applicants==='function'){window.applicants(id);return} }catch(e){}
+      }
+      if(tries===6){
+        clearInterval(iv);
+        try{
+          var app=document.getElementById('app');
+          if(app&&!app.querySelector('#pipeline')){
+            var d=document.createElement('div');
+            d.className='card';
+            d.style.cssText='margin:12px 0';
+            d.textContent=(document.documentElement.lang||'').indexOf('ar')===0?'تعذّر فتح لوحة المتقدمين. أعد تحميل الصفحة.':'Could not open the applicant board. Reload the page.';
+            app.appendChild(d);
+          }
+        }catch(e){}
+      }
+      if(tries>12)clearInterval(iv);
+    },400);
+  }
+  document.addEventListener('click',function(ev){
+    try{
+      var t=ev.target;if(!t||!t.closest)return;
+      var row=t.closest('.rvdrow');if(!row)return;
+      var id=jobIdFrom(t);if(!id)return;
+      open(id);
+    }catch(e){}
+  },true);
+})();</script>
 </body></html>
