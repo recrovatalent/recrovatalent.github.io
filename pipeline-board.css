@@ -846,3 +846,15 @@
 .rvpb .rvpb-col-h .rvpb-col-name[data-kind="rejected"]{color:#ffd7d7!important}
 .rvpb .rvpb-col-h .rvpb-fitsort select{color:#12104f!important;background:#ffffff!important;border-radius:8px}
 html[data-theme=dark] .rvpb .rvpb-col-h .rvpb-col-name{color:#ffffff!important}
+
+/* rv970: an empty stage says so instead of showing a blank column */
+.rvpb-col-empty {
+  margin: 6px 4px;
+  padding: 14px 10px;
+  border: 1px dashed var(--rvpb-line);
+  border-radius: var(--rvpb-r-card);
+  color: var(--rvpb-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+}
