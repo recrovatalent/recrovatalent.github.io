@@ -6185,4 +6185,11 @@ html body .authcard,html body .authwrap,html body #auth{margin-bottom:calc(40px 
 /* a tap must not move the page: this animation ran on every render and read as a shake */
 html body #app.rvpg>*,html body #app.rvpg{animation:none!important;transform:none!important}
 </style>
+<style id="rv907css">
+/* a carousel card keeps its own width instead of shrinking into a column */
+html body #openjobs .rvoj{overflow-x:auto!important;overflow-y:hidden!important;max-width:100%!important}
+html body #openjobs .rvoj>.ojrow{flex:0 0 auto!important;width:min(78vw,300px)!important;min-width:min(78vw,300px)!important;max-width:none!important;overflow-wrap:normal!important;word-break:normal!important}
+html body #openjobs .rvoj>.ojrow *{word-break:normal!important;overflow-wrap:break-word!important;min-width:0}
+html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-space:normal!important}
+</style>
 </body></html>
