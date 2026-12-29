@@ -1,6 +1,6 @@
 /* Recrova Talent service worker - v6: cache versioned per build (bump C on every deploy), network-first HTML + app scripts */
-const C='rv-978';
-const BUILD='rv978';
+const C='rv-979';
+const BUILD='rv979';
 const acked=new Set();
 self.addEventListener('message',e=>{try{if(e.data==='RV_SKIP'){self.skipWaiting();return}if(e.data&&e.data.rvack&&e.source&&e.source.id)acked.add(e.source.id)}catch(_){}});
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['/index.html','/favicon.svg']).catch(()=>{})))});
