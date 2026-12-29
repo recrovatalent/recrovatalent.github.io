@@ -6194,7 +6194,7 @@ html body #openjobs .rvoj>.ojrow *{word-break:normal!important;overflow-wrap:bre
 html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-space:normal!important}
 </style>
 <script id="rv908js">(function(){
-  var BUILD='rv919';
+  var BUILD='rv920';
   try{window.RV_BUILD=BUILD}catch(e){}
   // a new build takes over without the user knowing to hard-reload
   function reloadOnce(){
@@ -6554,4 +6554,30 @@ html body #rvtlist .rvtsel{flex:0 0 auto!important;width:auto!important;max-widt
 html body #rvtlist .rvtdel{flex:0 0 auto!important;white-space:nowrap}
 html body #rvtmtab{white-space:nowrap}
 </style>
+<style id="rv920css">
+/* one pull indicator only, and it may never sit over the page when idle */
+html body #rvptr{display:none!important}
+html body #rvpull{pointer-events:none!important}
+html body #rvpull:not(.spin):not(.ready){opacity:0!important}
+/* the boot splash must never come back once the app has booted */
+html body.booted #rvveil{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style>
+<script id="rv920js">(function(){
+  // if a refresh indicator is left on screen after its gesture ended, put it away
+  var lastTouch=Date.now();
+  ['touchstart','touchend','touchcancel','pointerdown','pointerup','scroll'].forEach(function(ev){
+    window.addEventListener(ev,function(){lastTouch=Date.now()},{passive:true,capture:true});
+  });
+  setInterval(function(){
+    try{
+      if(Date.now()-lastTouch<2500)return;
+      var p=document.getElementById('rvpull');
+      if(p&&!p.classList.contains('spin')&&parseFloat(getComputedStyle(p).opacity)>0.02){
+        p.classList.remove('ready');p.style.opacity='0';p.style.transform='translate(-50%,-64px)';
+      }
+      var q=document.getElementById('rvptr');
+      if(q){q.style.opacity='0';q.classList.remove('spin')}
+    }catch(e){}
+  },1200);
+})();</script>
 </body></html>
