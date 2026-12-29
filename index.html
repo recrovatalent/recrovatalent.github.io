@@ -6166,4 +6166,10 @@ html body .rvpost-dots::before,html body .rvpost-dots::after{content:none!import
   }
   if(document.readyState!=='loading')maybePage(); else document.addEventListener('DOMContentLoaded',maybePage);
 })();</script>
+<style id="rv903css">
+/* the bottom dock is fixed, so the page has to keep its last line clear of it */
+html body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+html body>footer,html body footer#rvfoot,html body .sitefooter{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
+html body .authcard,html body .authwrap,html body #auth{margin-bottom:calc(40px + env(safe-area-inset-bottom,0px))!important}
+</style>
 </body></html>
