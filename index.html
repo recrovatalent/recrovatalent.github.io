@@ -4710,7 +4710,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   setTimeout(boot,900);
   document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot,80); });
 })();</script>
-<script id="rvpushagainjs">window.rvPushAgain=function(){try{localStorage.removeItem('rvpush_x')}catch(e){}var d=document.getElementById('rvpush');if(d)d.remove();location.reload()};(function(){function ar(){try{return typeof lang!=="undefined"&&lang==="ar"}catch(e){return true}}function add(){try{var l=document.querySelector(".rvsetlist");if(!l||l.querySelector(".rvpushrow"))return;var b=document.createElement("button");b.className="rvpushrow";b.type="button";b.innerHTML=(ar()?"الإشعارات":"Notifications")+" <span>\u203a</span>";b.onclick=function(){window.rvPushAgain()};var adm=l.querySelector('button[onclick="settings(25)"]');if(adm&&adm.nextSibling){l.insertBefore(b,adm.nextSibling)}else{l.appendChild(b)}}catch(e){}}setInterval(add,700)})();</script><style id="rvdockfixcss">
+<script id="rvpushagainjs">window.rvPushAgain=function(){try{localStorage.removeItem('rvpush_x')}catch(e){}var d=document.getElementById('rvpush');if(d)d.remove();location.reload()};(function(){function ar(){try{return typeof lang!=="undefined"&&lang==="ar"}catch(e){return true}}function add(){try{var l=document.querySelector(".rvsetlist");if(!l||l.querySelector('.rvpushrow,button[onclick="rvPushAgain()"]'))return;var b=document.createElement("button");b.className="rvpushrow";b.type="button";b.innerHTML=(ar()?"الإشعارات":"Notifications")+" <span>\u203a</span>";b.onclick=function(){window.rvPushAgain()};var adm=l.querySelector('button[onclick="settings(25)"]');if(adm&&adm.nextSibling){l.insertBefore(b,adm.nextSibling)}else{l.appendChild(b)}}catch(e){}}setInterval(add,700)})();</script><style id="rvdockfixcss">
 /* nothing scrolls under the floating dock: content padding = dock height + gap + safe area */
 #app{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
 @media(min-width:900px){#app{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}}
@@ -6461,7 +6461,7 @@ html body label[for="avatarfile"],html body .rvupavatar,html body button[onclick
       var row=document.getElementById('rvmjrow');
       if(row&&!document.getElementById('rvtmtab')){
         var a=document.createElement('button');
-        a.type='button';a.id='rvtmtab';a.className='rvmjact';
+        a.type='button';a.id='rvtmtab';a.className='btn o';
         a.textContent=T('فريقي','My Team');
         a.onclick=function(){window.rvMyTeam()};
         row.appendChild(a);
@@ -6473,7 +6473,7 @@ html body label[for="avatarfile"],html body .rvupavatar,html body button[onclick
     var row=document.getElementById('rvmjrow');
     if(row&&!document.getElementById('rvtmtab')){
       var a=document.createElement('button');
-      a.type='button';a.id='rvtmtab';a.className='rvmjact';
+      a.type='button';a.id='rvtmtab';a.className='btn o';
       a.textContent=T('فريقي','My Team');
       a.onclick=function(){window.rvMyTeam()};
       row.appendChild(a);
@@ -6563,7 +6563,7 @@ body.rv-out header .bar .logo span{display:none!important}
       }
       if(!host)return;
       var b=document.createElement('button');
-      b.type='button';b.id='rvtmtab';
+      b.type='button';b.id='rvtmtab';b.className='btn o';
       b.className=(ref&&ref.className)||'btn o';
       b.textContent=T('فريقي','My Team');
       b.onclick=function(){try{window.rvMyTeam&&window.rvMyTeam()}catch(e){}};
