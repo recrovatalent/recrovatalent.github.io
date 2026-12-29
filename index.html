@@ -6344,7 +6344,7 @@ html body label[for="avatarfile"],html body .rvupavatar,html body button[onclick
       list.innerHTML=rows.map(function(x){
         var isOwner=x.role==='owner';
         var sel=isOwner?('<span class="chip">'+T('المالك','Owner')+'</span>'):('<select data-uid="'+x.user_id+'" class="inp rvtsel" style="padding:6px 8px">'+
-          ['admin','recruiter','viewer'].map(function(r){return '<option value="'+r+'"'+(x.role===r?' selected':'')+'>'+({admin:T('مدير','Admin'),recruiter:T('مسؤول توظيف','Recruiter'),viewer:T('مشاهدة','Viewer')}[r])+'</option>'}).join('')+'</select>');
+          ['admin','manager'].map(function(r){return '<option value="'+r+'"'+(x.role===r?' selected':'')+'>'+({admin:T('مدير','Admin'),manager:T('مشرف توظيف','Hiring manager')}[r])+'</option>'}).join('')+'</select>');
         return '<div class="rvdrow" style="display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(140,130,190,.18)">'+
           '<span class="av" style="width:38px;height:38px;flex:0 0 38px"><span class="rvini">'+esc(ini(x.name))+'</span></span>'+
           '<div style="min-width:0;flex:1"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.name||T('بلا اسم','No name'))+'</b>'+
@@ -6394,10 +6394,10 @@ html body label[for="avatarfile"],html body .rvupavatar,html body button[onclick
         res.querySelectorAll('.rvtadd').forEach(function(b){
           b.onclick=async function(){
             b.disabled=true;
-            var rr=await sb.rpc('rv_team_add',{pid:meId,uid:b.getAttribute('data-uid'),new_role:'recruiter'});
+            var rr=await sb.rpc('rv_team_add',{pid:meId,uid:b.getAttribute('data-uid'),new_role:'manager'});
             b.disabled=false;
             if(rr.error||!rr.data||rr.data.ok!==true){msg(m,(rr.error&&rr.error.message)||(rr.data&&rr.data.error)||'error',true);return}
-            msg(m,T('تمت الإضافة كمسؤول توظيف.','Added as a recruiter.'));
+            msg(m,T('تمت الإضافة كمشرف توظيف.','Added as a hiring manager.'));
             q.value='';res.innerHTML='';load();
           };
         });
@@ -6502,6 +6502,12 @@ body.rv-out header .bar .logo span{display:none!important}
       if(document.getElementById('rvtmtab'))return;
       var ref=document.querySelector('.rvjappbtn');
       var host=ref?ref.parentElement:(document.getElementById('rvmjrow')||null);
+      if(!host){
+        var cands=[].slice.call(document.querySelectorAll('button,a')).filter(function(x){
+          return /^(Mine|Browse all jobs|My applications|وظائفي|طلباتي|كل الوظائف)$/.test((x.textContent||'').trim());
+        });
+        if(cands.length)host=cands[0].parentElement;
+      }
       if(!host)return;
       var b=document.createElement('button');
       b.type='button';b.id='rvtmtab';
