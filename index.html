@@ -6201,7 +6201,7 @@ html body #openjobs .rvoj>.ojrow *{word-break:normal!important;overflow-wrap:bre
 html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-space:normal!important}
 </style>
 <script id="rv908js">(function(){
-  var BUILD='rv927';
+  var BUILD='rv928';
   try{window.RV_BUILD=BUILD}catch(e){}
   // a new build takes over without the user knowing to hard-reload
   function reloadOnce(){
@@ -6750,5 +6750,30 @@ html body #openjobs .rvoj>.ojrow{flex:0 0 100%!important;width:100%!important;mi
   align(); setInterval(align,1200);
   // a new render resets the flag so it aligns again
   document.addEventListener('click',function(){document.querySelectorAll('#openjobs .rvoj').forEach(function(r){r.dataset.rvAligned=''})},true);
+})();</script>
+<script id="rv928js">(function(){
+  // Manage and a job row must open the applicants board. The click handlers call
+  // rvOpenJob, whose own render path leaves the list up, so rvOpenJob is routed
+  // to the renderer that actually mounts the board.
+  var wrapped=null;
+  function wrap(){
+    try{
+      if(typeof window.rvOpenJob!=='function')return;
+      if(window.rvOpenJob===wrapped)return;
+      var orig=window.rvOpenJob;
+      wrapped=function(id){
+        try{
+          if(typeof window.applicants==='function'&&id){
+            window.__rvPipeJob=id;
+            try{history.replaceState(null,'','?screen=jobs&job='+id)}catch(e){}
+            return window.applicants(id);
+          }
+        }catch(e){}
+        return orig.apply(this,arguments);
+      };
+      window.rvOpenJob=wrapped;
+    }catch(e){}
+  }
+  wrap(); setInterval(wrap,900);
 })();</script>
 </body></html>
