@@ -1934,7 +1934,7 @@ function isAr(){var l=(document.documentElement.getAttribute('lang')||'').toLowe
 function build(host,id,n){
  if(host.dataset.rvlb)return;host.dataset.rvlb='1';
  try{
-  sb.from('likes').select('user_id,profiles(name)').eq('post_id',id).limit(4).then(function(r){
+  (window.__rvLikesRows?window.__rvLikesRows(id,4):sb.from('likes').select('user_id,profiles(name)').eq('post_id',id).limit(4)).then(function(r){
    var rows=(r&&r.data||[]);if(!rows.length)return;
    var myid=(typeof me!=='undefined'&&me&&me.id)||null;
    var mine=rows.some(function(x){return x.user_id===myid});
@@ -3156,7 +3156,7 @@ html body .dmlog::-webkit-scrollbar,html body .dmthreads::-webkit-scrollbar,html
   return ar?('أعجب بـ '+list[0]):('Liked by '+list[0]);
  }
  function render(postId,count,host){
-  sb.from('likes').select('user_id,profiles(name)').eq('post_id',postId).limit(12).then(function(r){
+  (window.__rvLikesRows?window.__rvLikesRows(postId,12):sb.from('likes').select('user_id,profiles(name)').eq('post_id',postId).limit(12)).then(function(r){
    var rows=(r&&r.data)||[];
    var names=rows.map(function(x){var n=((x.profiles&&x.profiles.name)||'').trim();return {id:x.user_id,name:n}}).filter(function(x){return x.name});
    var text=label(names,meId(),count);
@@ -6201,7 +6201,7 @@ html body #openjobs .rvoj>.ojrow *{word-break:normal!important;overflow-wrap:bre
 html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-space:normal!important}
 </style>
 <script id="rv908js">(function(){
-  var BUILD='rv925';
+  var BUILD='rv926';
   try{window.RV_BUILD=BUILD}catch(e){}
   // a new build takes over without the user knowing to hard-reload
   function reloadOnce(){
@@ -6657,4 +6657,77 @@ html body .postmenu-btn::before,html body .postmenu-btn::after{content:none!impo
 html body .postmenu-btn{font-size:0!important}
 html body .postmenu-btn::marker{content:none!important}
 </style>
+<script id="rv926js">(function(){
+  // ---- one likes query for the whole page instead of one per post
+  window.__rvLikesCache={};
+  var waiting={},timer=null;
+  window.__rvLikesRows=function(id,limit){
+    id=String(id);
+    if(window.__rvLikesCache[id])return Promise.resolve({data:window.__rvLikesCache[id]});
+    return new Promise(function(resolve){
+      (waiting[id]=waiting[id]||[]).push(resolve);
+      clearTimeout(timer);
+      timer=setTimeout(function(){
+        var ids=Object.keys(waiting), batch=waiting; waiting={};
+        if(typeof sb==='undefined'||!sb){ids.forEach(function(k){(batch[k]||[]).forEach(function(f){f({data:[]})})});return}
+        sb.from('likes').select('post_id,user_id,profiles(name)').in('post_id',ids.map(Number)).limit(1000).then(function(r){
+          var rows=(r&&r.data)||[],by={};
+          rows.forEach(function(x){(by[x.post_id]=by[x.post_id]||[]).push(x)});
+          ids.forEach(function(k){
+            var arr=by[k]||[];window.__rvLikesCache[k]=arr;
+            (batch[k]||[]).forEach(function(f){f({data:arr})});
+          });
+        },function(){
+          ids.forEach(function(k){(batch[k]||[]).forEach(function(f){f({data:[]})})});
+        });
+      },40);
+    });
+  };
+  // a like or unlike invalidates that post's cached rows
+  document.addEventListener('click',function(e){
+    try{
+      var b=e.target.closest&&e.target.closest('[onclick^="like("]');
+      if(!b)return;
+      var m=/like\((\d+)/.exec(b.getAttribute('onclick')||'');
+      if(m)delete window.__rvLikesCache[m[1]];
+    }catch(err){}
+  },true);
+
+  // ---- the app draws its own glyph on a menu button that already shows one
+  var styled=0;
+  function killDoubledGlyphs(){
+    try{
+      document.querySelectorAll('button').forEach(function(b){
+        if(b.__rvglyph)return;
+        var c=getComputedStyle(b,'::before').content||'';
+        if(c.indexOf('⋮')<0&&c.indexOf('\u22ee')<0)return;
+        var own=(b.textContent||'').replace(/[\s•·.]/g,'').length>0||b.querySelector('svg,img');
+        if(!own)return;
+        b.__rvglyph=1;
+        var cls='rvglyph'+(++styled);
+        b.classList.add(cls);
+        var st=document.createElement('style');
+        st.textContent='.'+cls+'::before{content:none!important;display:none!important}'+
+                       '.'+cls+'::after{content:none!important;display:none!important}';
+        document.head.appendChild(st);
+      });
+    }catch(e){}
+  }
+
+  // ---- a carousel shows only real cards
+  function fixCarousel(){
+    try{
+      document.querySelectorAll('#openjobs .rvoj').forEach(function(row){
+        [].slice.call(row.children).forEach(function(ch){
+          if(!ch.classList.contains('ojrow')){ch.style.display='none';return}
+          var tx=(ch.textContent||'').replace(/\s+/g,' ').trim();
+          if(tx.length<8)ch.style.display='none';
+          else if(ch.style.display==='none')ch.style.display='';
+        });
+      });
+    }catch(e){}
+  }
+  killDoubledGlyphs(); fixCarousel();
+  setInterval(function(){killDoubledGlyphs();fixCarousel()},1500);
+})();</script>
 </body></html>
