@@ -6466,4 +6466,51 @@ body.rv-out header .bar .logo span{display:none!important}
     }catch(e){}
   },2000);
 })();</script>
+<script id="rv914js">(function(){
+  var ar=function(){try{return lang==='ar'}catch(e){return (document.documentElement.lang||'ar').indexOf('ar')===0}};
+  function T(a,b){return ar()?a:b}
+  function idOf(row){
+    try{
+      var m=/rvOpenJob\((\d+)\)/.exec(row.getAttribute('onclick')||'');
+      if(m)return Number(m[1]);
+      var b=row.querySelector('[onclick*="rvOpenJob("]');
+      if(b){m=/rvOpenJob\((\d+)\)/.exec(b.getAttribute('onclick')||'');if(m)return Number(m[1])}
+      if(row.getAttribute('data-jobid'))return Number(row.getAttribute('data-jobid'));
+    }catch(e){}
+    return null;
+  }
+  function openBoard(id){
+    try{ window.__rvPipeJob=id }catch(e){}
+    try{ history.replaceState(null,'','?screen=jobs&job='+id) }catch(e){}
+    var go2=function(){ try{ if(typeof window.applicants==='function')window.applicants(id) }catch(e){} };
+    go2();
+    setTimeout(go2,900); setTimeout(go2,2200);
+  }
+  document.addEventListener('click',function(ev){
+    try{
+      var t=ev.target;if(!t||!t.closest)return;
+      var row=t.closest('#rvmylist .rvdrow');if(!row)return;
+      var id=idOf(row);if(!id)return;
+      ev.preventDefault();ev.stopPropagation();
+      openBoard(id);
+    }catch(e){}
+  },true);
+
+  // the My Team tab belongs in the jobs tab row, wherever that row is
+  function addTab(){
+    try{
+      if(document.getElementById('rvtmtab'))return;
+      var ref=document.querySelector('.rvjappbtn');
+      var host=ref?ref.parentElement:(document.getElementById('rvmjrow')||null);
+      if(!host)return;
+      var b=document.createElement('button');
+      b.type='button';b.id='rvtmtab';
+      b.className=(ref&&ref.className)||'btn o';
+      b.textContent=T('فريقي','My Team');
+      b.onclick=function(){try{window.rvMyTeam&&window.rvMyTeam()}catch(e){}};
+      host.appendChild(b);
+    }catch(e){}
+  }
+  setInterval(addTab,1200);
+})();</script>
 </body></html>
