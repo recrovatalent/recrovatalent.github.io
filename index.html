@@ -6201,7 +6201,7 @@ html body #openjobs .rvoj>.ojrow *{word-break:normal!important;overflow-wrap:bre
 html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-space:normal!important}
 </style>
 <script id="rv908js">(function(){
-  var BUILD='rv924';
+  var BUILD='rv925';
   try{window.RV_BUILD=BUILD}catch(e){}
   // a new build takes over without the user knowing to hard-reload
   function reloadOnce(){
@@ -6650,4 +6650,11 @@ html body.booted #rvveil{display:none!important;visibility:hidden!important;poin
   bind(); setInterval(bind,1500);
   setInterval(function(){ if(openSurface())clearAll() },2000);
 })();</script>
+<style id="rv925css">
+/* the app draws its own glyph on every dots button; the restored post menu already
+   shows its own three dots, so the app's glyph is switched off there too */
+html body .postmenu-btn::before,html body .postmenu-btn::after{content:none!important;display:none!important}
+html body .postmenu-btn{font-size:0!important}
+html body .postmenu-btn::marker{content:none!important}
+</style>
 </body></html>
