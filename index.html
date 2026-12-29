@@ -6312,4 +6312,120 @@ html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-spa
 /* the photo already opens from the avatar; the separate button in the middle of the profile is gone */
 html body label[for="avatarfile"],html body .rvupavatar,html body button[onclick*="avatarfile"]{display:none!important}
 </style>
+<script id="rv912js">(function(){
+  var ar=function(){try{return lang==='ar'}catch(e){return (document.documentElement.lang||'ar').indexOf('ar')===0}};
+  function T(a,b){return ar()?a:b}
+  function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function ini(n){n=String(n||'').trim();if(!n)return 'R';var p=n.split(/\s+/);return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase()}
+  function msg(el,txt,bad){try{el.textContent=txt;el.className='help'+(bad?' err':'');el.style.color=bad?'#e2557a':''}catch(e){}}
+
+  window.rvMyTeam=async function(){
+    var app=document.getElementById('app');if(!app)return;
+    var meId=(typeof me!=='undefined'&&me&&me.id)?me.id:null;
+    app.innerHTML='<button class="btn o rvback" onclick="go(\'jobs\')">'+T('رجوع','Back')+'</button>'+
+      '<div class="card"><div class="rvjdhead" style="display:flex;align-items:center;justify-content:space-between;gap:10px">'+
+      '<div><h2 class="rvdht">'+T('فريقي','My Team')+'</h2><div class="rvdhs" id="rvtms">'+T('جارٍ التحميل...','Loading...')+'</div></div></div>'+
+      '<div id="rvtlist"><div class="muted" style="padding:12px 2px">'+T('جارٍ التحميل...','Loading...')+'</div></div>'+
+      '<div id="rvtmsg" class="help" style="margin-top:8px"></div></div>'+
+      '<div class="card"><h3 style="margin:0 0 8px">'+T('إضافة عضو','Add a member')+'</h3>'+
+      '<input id="rvtq" class="inp" placeholder="'+T('ابحث بالاسم','Search by name')+'" autocomplete="off" style="width:100%">'+
+      '<div id="rvtres" style="margin-top:8px"></div></div>';
+    try{history.replaceState(null,'','?screen=jobs&view=team')}catch(e){}
+    var m=document.getElementById('rvtmsg');
+    if(!meId){msg(m,T('سجّل الدخول أولاً.','Sign in first.'),true);return}
+    async function load(){
+      var r=await sb.rpc('rv_team_list',{pid:meId});
+      var list=document.getElementById('rvtlist');if(!list)return;
+      if(r.error){msg(m,r.error.message,true);list.innerHTML='';return}
+      var rows=r.data||[];
+      var st=document.getElementById('rvtms');
+      if(st)st.textContent=rows.length+T(' عضو',' member'+(rows.length===1?'':'s'));
+      if(!rows.length){list.innerHTML='<div class="muted" style="padding:12px 2px">'+T('لا يوجد أعضاء بعد.','No members yet.')+'</div>';return}
+      list.innerHTML=rows.map(function(x){
+        var isOwner=x.role==='owner';
+        var sel=isOwner?('<span class="chip">'+T('المالك','Owner')+'</span>'):('<select data-uid="'+x.user_id+'" class="inp rvtsel" style="padding:6px 8px">'+
+          ['admin','recruiter','viewer'].map(function(r){return '<option value="'+r+'"'+(x.role===r?' selected':'')+'>'+({admin:T('مدير','Admin'),recruiter:T('مسؤول توظيف','Recruiter'),viewer:T('مشاهدة','Viewer')}[r])+'</option>'}).join('')+'</select>');
+        return '<div class="rvdrow" style="display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(140,130,190,.18)">'+
+          '<span class="av" style="width:38px;height:38px;flex:0 0 38px"><span class="rvini">'+esc(ini(x.name))+'</span></span>'+
+          '<div style="min-width:0;flex:1"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.name||T('بلا اسم','No name'))+'</b>'+
+          '<small class="muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.headline||'')+'</small></div>'+
+          sel+(isOwner?'':'<button class="btn o rvtdel" data-uid="'+x.user_id+'" style="padding:6px 10px">'+T('إزالة','Remove')+'</button>')+
+          '</div>';
+      }).join('');
+      list.querySelectorAll('.rvtsel').forEach(function(sel2){
+        sel2.onchange=async function(){
+          var uid=sel2.getAttribute('data-uid'),role=sel2.value;
+          sel2.disabled=true;
+          var rr=await sb.rpc('rv_team_set_role',{pid:meId,uid:uid,new_role:role});
+          sel2.disabled=false;
+          if(rr.error||!rr.data||rr.data.ok!==true){msg(m,(rr.error&&rr.error.message)||(rr.data&&rr.data.error)||'error',true);load();return}
+          msg(m,T('تم تحديث الدور.','Role updated.'));
+        };
+      });
+      list.querySelectorAll('.rvtdel').forEach(function(b){
+        b.onclick=async function(){
+          var uid=b.getAttribute('data-uid');
+          if(!confirm(T('إزالة هذا العضو من الفريق؟','Remove this person from the team?')))return;
+          b.disabled=true;
+          var rr=await sb.rpc('rv_team_remove',{pid:meId,uid:uid});
+          b.disabled=false;
+          if(rr.error||!rr.data||rr.data.ok!==true){msg(m,(rr.error&&rr.error.message)||(rr.data&&rr.data.error)||'error',true);load();return}
+          msg(m,T('تمت الإزالة.','Removed.'));load();
+        };
+      });
+    }
+    await load();
+    var q=document.getElementById('rvtq'),res=document.getElementById('rvtres');
+    var tmr=null;
+    if(q)q.oninput=function(){
+      clearTimeout(tmr);
+      var v=q.value.trim();
+      if(v.length<2){res.innerHTML='';return}
+      tmr=setTimeout(async function(){
+        var r=await sb.from('profiles').select('id,name,headline').ilike('name','%'+v+'%').limit(8);
+        if(r.error){res.innerHTML='<div class="help err">'+esc(r.error.message)+'</div>';return}
+        var rows=(r.data||[]).filter(function(x){return x.id!==meId});
+        if(!rows.length){res.innerHTML='<div class="muted">'+T('لا نتائج.','No matches.')+'</div>';return}
+        res.innerHTML=rows.map(function(x){
+          return '<div style="display:flex;align-items:center;gap:10px;padding:8px 2px"><span class="av" style="width:32px;height:32px;flex:0 0 32px"><span class="rvini">'+esc(ini(x.name))+'</span></span>'+
+          '<div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.name||'')+'</b><small class="muted">'+esc(x.headline||'')+'</small></div>'+
+          '<button class="btn rvtadd" data-uid="'+x.id+'" style="padding:6px 10px">'+T('إضافة','Add')+'</button></div>';
+        }).join('');
+        res.querySelectorAll('.rvtadd').forEach(function(b){
+          b.onclick=async function(){
+            b.disabled=true;
+            var rr=await sb.rpc('rv_team_add',{pid:meId,uid:b.getAttribute('data-uid'),new_role:'recruiter'});
+            b.disabled=false;
+            if(rr.error||!rr.data||rr.data.ok!==true){msg(m,(rr.error&&rr.error.message)||(rr.data&&rr.data.error)||'error',true);return}
+            msg(m,T('تمت الإضافة كمسؤول توظيف.','Added as a recruiter.'));
+            q.value='';res.innerHTML='';load();
+          };
+        });
+      },260);
+    };
+    // the tab row, when the jobs screen is present
+    try{
+      var row=document.getElementById('rvmjrow');
+      if(row&&!document.getElementById('rvtmtab')){
+        var a=document.createElement('button');
+        a.type='button';a.id='rvtmtab';a.className='rvmjact';
+        a.textContent=T('فريقي','My Team');
+        a.onclick=function(){window.rvMyTeam()};
+        row.appendChild(a);
+      }
+    }catch(e){}
+  };
+  // add the tab whenever the My jobs tabs are painted
+  function tab(){try{
+    var row=document.getElementById('rvmjrow');
+    if(row&&!document.getElementById('rvtmtab')){
+      var a=document.createElement('button');
+      a.type='button';a.id='rvtmtab';a.className='rvmjact';
+      a.textContent=T('فريقي','My Team');
+      a.onclick=function(){window.rvMyTeam()};
+      row.appendChild(a);
+    }
+  }catch(e){}}
+  setInterval(tab,1500);
+})();</script>
 </body></html>
