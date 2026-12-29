@@ -6036,4 +6036,22 @@ html:not([data-theme=dark]) #nav{background-color:#ffffff!important;box-shadow:0
   try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}
   try{new MutationObserver(fix).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
 })();</script>
+<style id="rv898css">
+/* the header row fits a phone: nothing clipped, no sideways scroll */
+@media(max-width:430px){
+  header .bar{gap:3px!important;padding-inline:8px!important}
+  header .bar .logo{flex:0 1 auto!important;min-width:0!important;max-width:96px!important;overflow:hidden!important}
+  header .bar .logo span{max-width:64px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+  header .bar #topsearch{flex:1 1 auto!important;width:auto!important;min-width:44px!important;max-width:none!important}
+  header .bar #topsearch span,header .bar #topsearch .ph{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+  header .bar #topmessages,header .bar #topalerts,header .bar #topme,header .bar #morebtn{flex:0 0 auto!important}
+}
+@media(max-width:360px){
+  header .bar .logo{max-width:84px!important}
+  header .bar .logo span{max-width:52px!important}
+}
+/* the bottom dock is for signed-in pages only: it covered the sign-in card */
+body:not(.signed-in) nav#nav{display:none!important}
+body:not(.signed-in) #app{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}
+</style>
 </body></html>
