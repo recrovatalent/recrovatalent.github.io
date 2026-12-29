@@ -350,7 +350,7 @@ function rvPrefetch(){if(!me)return;try{window.__preFeed=window.__preFeed||Promi
 setTimeout(function rvPfT(){if(window.me){rvPrefetch()}else if(!window.__rvpfstop){setTimeout(rvPfT,1200)}},2500);
 async function loadPosts(){if(!$('posts')){if(page==='profile'||page==='user')return render();return}const bmQ=sb.from('bookmarks').select('post_id').eq('user_id',me.id),rpQ=sb.from('reposts').select('post_id,user_id,profiles!reposts_user_id_fkey(name,headline,avatar_path,photo_frame,verified)').order('created_at',{ascending:false}).limit(100);let pq=sb.from("posts").select("id,body,image_path,created_at,author_id,profiles!posts_author_id_fkey(name,kind,headline,avatar_path,photo_frame,verified),likes(user_id)").order("created_at",{ascending:false}).limit(50);pq=pq.is("archived_at",null);const specific=new URLSearchParams(location.search).get("post");let bm,rp,ps,postLoadError;if(!specific&&!window.onlySaved){const r3=await(window.__preFeed||Promise.all([bmQ,rpQ,pq]));window.__preFeed=null;bm=r3[0].data;rp=r3[1].data;ps=r3[2].data;postLoadError=r3[2].error}else{const r1=await Promise.all([bmQ,rpQ]);bm=r1[0].data;rp=r1[1].data;const sv0=new Set((bm||[]).map(x=>x.post_id));if(specific&&/^\d+$/.test(specific))pq=pq.eq("id",specific);if(window.onlySaved)pq=pq.in('id',[...sv0].length?[...sv0]:[-1]);const r2=await pq;ps=r2.data;postLoadError=r2.error}const saved=new Set((bm||[]).map(x=>x.post_id)),mineReposted=new Set((rp||[]).filter(x=>x.user_id===me.id).map(x=>x.post_id));
 let followingSet=new Set();try{const fq=await sb.from('follows').select('followee_id').eq('follower_id',me.id);(fq&&fq.data||[]).forEach(x=>followingSet.add(x.followee_id))}catch(e){}
-window.feedPosts=ps||[];if(postLoadError){$("posts").innerHTML=`<div class="card err">${esc(postLoadError.message)}</div>`;return}$("posts").innerHTML='<div class="rvfeed">'+(window.RVPost?RVPost.many(ps||[],{meId:me.id,saved:saved,reposted:mineReposted,reposts:rp||[],following:followingSet}):((ps||[]).map(p=>`<div class="card"><p>${esc(p.body||"")}</p></div>`).join("")))+((ps&&ps.length)?'':`<div class="card muted">${t("No posts yet. Be the first.")}</div>`)+"</div>";try{window.RVPost&&RVPost.enhance($("posts"))}catch(e){}}
+window.feedPosts=ps||[];if(postLoadError){$("posts").innerHTML=`<div class="card err">${esc(postLoadError.message)}</div>`;return}$("posts").innerHTML=(ps||[]).map(p=>{const sl=socialLabels();const liked=p.likes.some(l=>l.user_id==me.id);return `<div class="card" style="position:relative">${(rp||[]).filter(r=>r.post_id===p.id).map(r=>`<div class="repostline row"><span class="av" style="cursor:pointer" onclick="openUser('${r.user_id}')">${avatar(r.profiles)}</span><div>${lk(r.user_id,r.profiles.name,r.profiles.verified)}<div class="muted">${esc(r.profiles.headline||'')}</div><small>${lang==='ar'?'أعاد النشر':'reposted'}</small></div></div>`).join('')}<div class="row"><div class="av" style="cursor:pointer" onclick="openUser('${p.author_id}')">${avatar(p.profiles)}</div><div><b>${lk(p.author_id,p.profiles.name,p.profiles.verified)}</b><div class="muted">${esc(p.profiles.headline||'')}</div><div class="muted"><span title="${esc(fmt12(p.created_at))}">${esc(relDate(p.created_at))}</span></div></div></div><p>${esc(p.body)}</p>${postImage(p.image_path)}${actionBar(p.id,p.likes.length,liked,saved.has(p.id),mineReposted.has(p.id))}<div id="comments-${p.id}"></div> <button class="postmenu-btn" data-postmenu="${p.id}" aria-label="Post options" onclick="postMenu(${p.id})">•••</button></div>`}).join("")||`<div class="card muted">${t("No posts yet. Be the first.")}</div>`;}
 async function addPost(){const v=$("np").value.trim(),files=[...$("postfile").files].slice(0,4);if(!v&&!files.length)return;$("postbtn").disabled=true;window.rvSpin($("posterr"));let path=null;const ups=[];try{for(const f of files)ups.push(await putFile(f,"recrova-images","post"));path=ups.length?ups.join('|'):null;const {error}=await sb.from("posts").insert({author_id:me.id,body:v,image_path:path});if(error)throw error;feed()}catch(e){if(ups.length)await sb.storage.from("recrova-images").remove(ups);$("posterr").textContent=e.message||t("Something went wrong. Please try again.");$("postbtn").disabled=false}}
 async function delPost(id){const {data:p}=await sb.from("posts").select("image_path").eq("id",id).single();const {error}=await sb.from("posts").delete().eq("id",id);if(!error&&p?.image_path)await sb.storage.from("recrova-images").remove(String(p.image_path).split('|'));loadPosts()}
 async function like(id,liked){const nl=!liked;setLikeIcon(id,nl);let r;if(liked){r=await sb.from("likes").delete().eq("post_id",id).eq("user_id",me.id)}else{r=await sb.from("likes").insert({post_id:id,user_id:me.id})}if(r&&r.error){if(!liked&&(r.error.code==="23505"||/duplicate/i.test(r.error.message||""))){setLikeIcon(id,true);return}setLikeIcon(id,liked);rvAlert(r.error.message);return}setLikeCount(id,nl)}
@@ -4541,7 +4541,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
 })();</script><link rel="stylesheet" href="pipeline-board.css?v=884">
-<link rel="stylesheet" href="feed-post.css?v=889"><script src="feed-post.js?v=889"></script><script src="pipeline-board.js?v=884"></script>
+<script src="pipeline-board.js?v=884"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -6092,7 +6092,7 @@ body:not(.signed-in) header .bar #rvsignin{display:inline-flex!important;visibil
     try{
       if(signedIn())return;
       var t=e.target;
-      var hit=t&&t.closest?t.closest('.rvpost-acts .rvact, .rvpost-dots, .rvpost-follow, .rvpost-likes, .card.composer .btn'):null;
+      var hit=t&&t.closest?t.closest('.rvpost-acts .rvact, .rvpost-dots, .rvpost-follow, .rvpost-likes, .actbar .act, .actbar button, .postmenu-btn, .card.composer .btn'):null;
       if(!hit)return;
       e.preventDefault();e.stopPropagation();
       try{ if(typeof go==='function')go('login') }catch(x){ location.href='?screen=login' }
@@ -6201,7 +6201,7 @@ html body #openjobs .rvoj>.ojrow *{word-break:normal!important;overflow-wrap:bre
 html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-space:normal!important}
 </style>
 <script id="rv908js">(function(){
-  var BUILD='rv922';
+  var BUILD='rv923';
   try{window.RV_BUILD=BUILD}catch(e){}
   // a new build takes over without the user knowing to hard-reload
   function reloadOnce(){
