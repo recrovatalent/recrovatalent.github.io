@@ -6428,4 +6428,42 @@ html body label[for="avatarfile"],html body .rvupavatar,html body button[onclick
   }catch(e){}}
   setInterval(tab,1500);
 })();</script>
+<style id="rv913css">
+/* the header follows the real session, not a leftover body class: if there is no
+   session the account chrome is gone and Sign in is what a visitor sees */
+body.rv-out header .bar #topmessages,body.rv-out header .bar #topalerts,body.rv-out header .bar #topme,body.rv-out header .bar #morebtn{display:none!important}
+body.rv-out header .bar #rvsignin{display:inline-flex!important;align-items:center;justify-content:center;padding:7px 12px!important;border-radius:999px!important;background:#5b2de8!important;color:#fff!important;font-weight:700;font-size:12.5px;text-decoration:none;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+body.rv-out header .bar .logo span{display:none!important}
+</style>
+<script id="rv913js">(function(){
+  var last=null;
+  function apply(out){
+    if(out===last)return;
+    last=out;
+    try{
+      document.body.classList.toggle('rv-out',out);
+      if(out)document.body.classList.remove('signed-in');
+      var sg=document.getElementById('rvsignin');
+      if(sg){sg.textContent=(document.documentElement.lang||'ar').indexOf('ar')===0?'دخول':'Sign in'}
+    }catch(e){}
+  }
+  async function check(){
+    try{
+      if(typeof sb==='undefined'||!sb||!sb.auth)return;
+      var r=await sb.auth.getSession();
+      var has=!!(r&&r.data&&r.data.session);
+      apply(!has);
+    }catch(e){}
+  }
+  check();
+  setInterval(check,4000);
+  try{ if(typeof sb!=='undefined'&&sb.auth&&sb.auth.onAuthStateChange)sb.auth.onAuthStateChange(function(){setTimeout(check,50)}) }catch(e){}
+  // the sign-in screen itself is proof there is no session on screen
+  setInterval(function(){
+    try{
+      var authOnScreen=!!document.querySelector('#app .authshell, #app .authbtn, #app #authbtn');
+      if(authOnScreen)apply(true);
+    }catch(e){}
+  },2000);
+})();</script>
 </body></html>
