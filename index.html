@@ -6201,7 +6201,7 @@ html body #openjobs .rvoj>.ojrow *{word-break:normal!important;overflow-wrap:bre
 html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-space:normal!important}
 </style>
 <script id="rv908js">(function(){
-  var BUILD='rv926';
+  var BUILD='rv927';
   try{window.RV_BUILD=BUILD}catch(e){}
   // a new build takes over without the user knowing to hard-reload
   function reloadOnce(){
@@ -6729,5 +6729,26 @@ html body .postmenu-btn::marker{content:none!important}
   }
   killDoubledGlyphs(); fixCarousel();
   setInterval(function(){killDoubledGlyphs();fixCarousel()},1500);
+})();</script>
+<style id="rv927css">
+/* one full card at rest, so the row never shows the edge of the next card */
+html body #openjobs .rvoj{gap:8px!important;scroll-snap-type:x mandatory!important;scroll-padding-inline:0!important}
+html body #openjobs .rvoj>.ojrow{flex:0 0 100%!important;width:100%!important;min-width:100%!important;max-width:100%!important;scroll-snap-align:start!important;scroll-snap-stop:always!important}
+</style>
+<script id="rv927js">(function(){
+  // the row starts at its first card, in either direction
+  function align(){
+    try{
+      document.querySelectorAll('#openjobs .rvoj').forEach(function(row){
+        if(row.dataset.rvAligned==='1')return;
+        row.dataset.rvAligned='1';
+        var rtl=(document.documentElement.getAttribute('dir')||'ltr')==='rtl';
+        row.scrollLeft = rtl ? row.scrollWidth : 0;
+      });
+    }catch(e){}
+  }
+  align(); setInterval(align,1200);
+  // a new render resets the flag so it aligns again
+  document.addEventListener('click',function(){document.querySelectorAll('#openjobs .rvoj').forEach(function(r){r.dataset.rvAligned=''})},true);
 })();</script>
 </body></html>
