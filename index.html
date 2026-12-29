@@ -6100,38 +6100,29 @@ body:not(.signed-in) header .bar #rvsignin{display:inline-flex!important;visibil
 })();</script>
 <script id="rv901js">(function(){
   // the header row is stamped with inline styles from the app, so a stylesheet
-  // cannot make it fit a 360 phone; set the widths inline and keep them set.
+  // cannot make it fit a phone. Set them once, only when a value is wrong, and
+  // never from an observer: a fit that writes on every mutation feeds the app's
+  // own re-render loop and freezes the main thread, which is what killed taps.
+  function set(el,p,v){try{if(el&&el.style.getPropertyValue(p)!==v)el.style.setProperty(p,v,'important')}catch(e){}}
   function fit(){
     try{
       if(window.innerWidth>430)return;
       var bar=document.querySelector('header .bar'); if(!bar)return;
-      bar.style.setProperty('padding-left','8px','important');
-      bar.style.setProperty('padding-right','8px','important');
-      bar.style.setProperty('gap','4px','important');
+      set(bar,'padding-left','8px'); set(bar,'padding-right','8px'); set(bar,'gap','4px');
       var logo=bar.querySelector('.logo');
-      if(logo){
-        logo.style.setProperty('max-width','none','important');
-        logo.style.setProperty('min-width','0','important');
-        var sp=logo.querySelector('span');
-        if(sp){sp.style.setProperty('display','none','important')}
-      }
-      var s=bar.querySelector('#topsearch');
-      if(s){
-        s.style.setProperty('margin-left','auto','important');
-        s.style.setProperty('margin-right','auto','important');
-        s.style.setProperty('flex','1 1 auto','important');
-        s.style.setProperty('min-width','0','important');
-        s.style.setProperty('max-width','300px','important');
-      }
+      if(logo){ set(logo,'max-width','none'); set(logo,'min-width','0');
+        var sp=logo.querySelector('span'); if(sp)set(sp,'display','none'); }
+      var sr=bar.querySelector('#topsearch');
+      if(sr){ set(sr,'margin-left','auto'); set(sr,'margin-right','auto');
+        set(sr,'flex','1 1 auto'); set(sr,'min-width','0'); set(sr,'max-width','300px'); }
       var sg=bar.querySelector('#rvsignin');
-      if(sg){sg.style.setProperty('max-width','96px','important');sg.style.setProperty('padding','6px 9px','important');sg.style.setProperty('font-size','12px','important')}
-
+      if(sg){ set(sg,'max-width','96px'); set(sg,'padding','6px 9px'); set(sg,'font-size','12px'); }
     }catch(e){}
   }
   if(document.readyState!=='loading')fit(); else document.addEventListener('DOMContentLoaded',fit);
-  setTimeout(fit,300); setTimeout(fit,1500);
-  window.addEventListener('resize',fit);
-  try{var mo=new MutationObserver(function(){fit()});var b=document.querySelector('header .bar');if(b)mo.observe(b,{childList:true,subtree:true})}catch(e){}
+  setTimeout(fit,400); setTimeout(fit,1800);
+  var t=null;
+  window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fit,180)});
 })();</script>
 <style id="rv902css">
 html body .rvpost-dots::before,html body .rvpost-dots::after{content:none!important;display:none!important}
