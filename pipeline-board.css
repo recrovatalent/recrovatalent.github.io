@@ -840,3 +840,9 @@
 /* ---- rv853: a card foot that never truncates its chips ---- */
 .rvpb-c-foot { flex-wrap: wrap; row-gap: 4px; }
 .rvpb-c-foot .rvpb-chip { flex: 0 0 auto; }
+
+/* the column header sits on a dark gradient, so its name has to be light */
+.rvpb .rvpb-col-h .rvpb-col-name{color:#ffffff!important}
+.rvpb .rvpb-col-h .rvpb-col-name[data-kind="rejected"]{color:#ffd7d7!important}
+.rvpb .rvpb-col-h .rvpb-fitsort select{color:#12104f!important;background:#ffffff!important;border-radius:8px}
+html[data-theme=dark] .rvpb .rvpb-col-h .rvpb-col-name{color:#ffffff!important}
