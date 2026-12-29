@@ -6194,7 +6194,7 @@ html body #openjobs .rvoj>.ojrow *{word-break:normal!important;overflow-wrap:bre
 html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-space:normal!important}
 </style>
 <script id="rv908js">(function(){
-  var BUILD='rv918';
+  var BUILD='rv919';
   try{window.RV_BUILD=BUILD}catch(e){}
   // a new build takes over without the user knowing to hard-reload
   function reloadOnce(){
@@ -6529,7 +6529,23 @@ body.rv-out header .bar .logo span{display:none!important}
       if(after&&after.nextSibling)host.insertBefore(b,after.nextSibling); else host.appendChild(b);
     }catch(e){}
   }
-  setInterval(addTab,1200);
+  function dedupeRow(){
+    try{
+      var hosts=[document.getElementById('rvjsrow'),document.getElementById('rvmjrow')];
+      hosts.forEach(function(h){
+        if(!h)return;
+        var seen={};
+        [].slice.call(h.children).forEach(function(ch){
+          var tx=(ch.textContent||'').trim();
+          if(!tx)return;
+          if(seen[tx]){ch.remove();return}
+          seen[tx]=1;
+        });
+      });
+    }catch(e){}
+  }
+  setInterval(function(){addTab();dedupeRow()},1200);
+  setTimeout(dedupeRow,2500);
 })();</script>
 <style id="rv916css">
 html body #rvtlist .rvdrow{display:flex;align-items:center;gap:10px}
