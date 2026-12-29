@@ -6201,7 +6201,7 @@ html body #openjobs .rvoj>.ojrow *{word-break:normal!important;overflow-wrap:bre
 html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-space:normal!important}
 </style>
 <script id="rv908js">(function(){
-  var BUILD='rv921';
+  var BUILD='rv922';
   try{window.RV_BUILD=BUILD}catch(e){}
   // a new build takes over without the user knowing to hard-reload
   function reloadOnce(){
@@ -6586,5 +6586,20 @@ html body.booted #rvveil{display:none!important;visibility:hidden!important;poin
       if(q){q.style.opacity='0';q.classList.remove('spin')}
     }catch(e){}
   },1200);
+})();</script>
+<script id="rv922js">(function(){
+  // the photo already opens from the avatar; the picker button under it is gone
+  function hide(){
+    try{
+      var inp=document.getElementById('avatarfile');
+      if(!inp)return;
+      var box=inp.closest?inp.closest('.rvup'):null;
+      if(!box&&inp.previousElementSibling&&inp.previousElementSibling.classList.contains('rvup'))box=inp.previousElementSibling;
+      if(!box&&inp.parentElement)box=inp.parentElement.querySelector('.rvup');
+      if(box&&box.style.display!=='none')box.style.display='none';
+    }catch(e){}
+  }
+  if(document.readyState!=='loading')hide(); else document.addEventListener('DOMContentLoaded',hide);
+  setInterval(hide,1200);
 })();</script>
 </body></html>
