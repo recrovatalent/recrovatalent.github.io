@@ -359,7 +359,7 @@ function applyJobDate(){var sel=document.getElementById('jdp'),v=window.__jobDat
 async function loadJobs(){if(!$("jl")){window.__rvLJN=(window.__rvLJN||0)+1;if(window.__rvLJN<24){setTimeout(loadJobs,250);return}}else{window.__rvLJN=0}const q=($("q")?.value||"").toLowerCase();const {data:js}=await sb.from("jobs").select("*,profiles(name)").order("created_at",{ascending:false});const {data:ap}=await sb.from("applications").select("job_id").eq("applicant_id",me.id);const applied=new Set((ap||[]).map(a=>a.job_id));
 const list=(js||[]).filter(j=>(j.title+j.profiles.name).toLowerCase().includes(q));
 $("jl").innerHTML=list.map(j=>`<div class="card row"><div class="av sq">${ini(j.profiles.name)}</div><div><b>${esc(j.title)}</b><div class="muted">${lk(j.company_id,j.profiles.name)} · ${esc(j.location||"")} · ${esc(j.job_type||"")}</div><div>${esc(j.description||"")}</div></div>${prof.kind=="person"?`<button class="btn ${applied.has(j.id)?"o":""}" style="margin-left:auto" ${applied.has(j.id)?"disabled":""} onclick="apply(${j.id})">${applied.has(j.id)?t("Applied ✓"):t("Apply")}</button>`:j.company_id==me.id?`<button class="btn o" style="margin-left:auto" onclick="delJob(${j.id})">${t("Remove")}</button>`:""}</div>`).join("")||`<div class="card muted">${t("No jobs yet.")}</div>`}
-async function apply(id){await sb.from("applications").insert({job_id:id,applicant_id:me.id});loadJobs()}
+async function apply(id){const res=await sb.from('applications').insert({job_id:id,applicant_id:me.id}).select('id').maybeSingle();const error=res&&res.error;if(!socialError(error)){loadJobs();let aid=res&&res.data&&res.data.id;if(!aid){try{const q=await sb.from('applications').select('id').eq('job_id',id).eq('applicant_id',me.id).maybeSingle();aid=q&&q.data&&q.data.id}catch(e){}}if(aid){try{window.rvIndexCvForApplication&&window.rvIndexCvForApplication(Number(aid))}catch(e){}}}}
 async function delJob(id){var _ar=lang==='ar';if(!await rvConfirm(_ar?"\u0644\u0646 \u062a\u0642\u062f\u0631 \u062a\u0631\u062c\u0639\u0647 \u0628\u0639\u062f \u0627\u0644\u062d\u0630\u0641.":"This cannot be undone.",{title:_ar?"\u062d\u0630\u0641 \u0627\u0644\u0648\u0638\u064a\u0641\u0629\u061f":"Delete this job?",ok:_ar?"\u062d\u0630\u0641":"Delete",danger:true}))return;await sb.from("jobs").delete().eq("id",id);loadJobs()}
 function post(){$("app").innerHTML=`<div class="card"><h3 style="margin-top:0">${t("Post a job")}</h3><label>${t("Job title")}</label><input id="jt"><label>${t("Location")}</label><input id="jlo" placeholder="Cairo, Giza, Remote..."><label>${t("Type")}</label><select id="jy"><option value="Full-time">${t("Full-time")}</option><option value="Part-time">${t("Part-time")}</option><option value="Contract">${t("Contract")}</option></select><label>${t("Description")}</label><textarea id="jd" rows="4"></textarea><button class="btn" onclick="addJob()">${t("Publish")}</button></div>`}
 async function addJob(){const t=$("jt").value.trim();if(!t)return;await sb.from("jobs").insert({company_id:me.id,title:t,location:$("jlo").value,job_type:$("jy").value,description:$("jd").value});go("jobs")}
@@ -430,7 +430,7 @@ async function loadOwnPosts(){const {data,error}=await sb.from('posts').select('
 let myCV=null;
 function cvEditor(){return `<div class="card"><b>${t('CV / Resume')}</b><div class="help">${t('Private. Only you and employers whose jobs you apply to can open this file. PDF, up to 5 MB.')}</div><div id="cvstate" class="help"></div><input id="cvfile" type="file" accept="application/pdf" data-rvlabel="${lang==='ar'?'اختيار ملف السيرة':'Choose CV file'}" data-rvauto="uploadCV"> <button class="btn o" onclick="openCV()">${t('Open my CV')}</button> <button class="btn o" onclick="removeCV()">${t('Remove CV')}</button><div id="cvmsg" class="help" role="status"></div></div>`}
 async function loadCV(){const {data,error}=await sb.from('resumes').select('path,filename').eq('user_id',me.id).maybeSingle();myCV=data;if($('cvstate'))$('cvstate').textContent=error?error.message:(data?.filename||t('No CV uploaded.'))}
-async function uploadCV(){const f=$('cvfile').files[0];if(!f){$('cvmsg').textContent=t('Choose a file first.');return}let path;try{window.rvSpin($('cvmsg'));path=await putFile(f,'recrova-cvs','cv');const {error}=await sb.from('resumes').upsert({user_id:me.id,path,filename:f.name,updated_at:new Date().toISOString()});if(error)throw error;if(myCV?.path)await sb.storage.from('recrova-cvs').remove([myCV.path]);await loadCV();$('cvmsg').textContent=t('Saved.')}catch(e){if(path)await sb.storage.from('recrova-cvs').remove([path]);$('cvmsg').textContent=e.message}}
+async function uploadCV(){const f=$('cvfile').files[0];if(!f){$('cvmsg').textContent=t('Choose a file first.');return}let path;try{window.rvSpin($('cvmsg'));path=await putFile(f,'recrova-cvs','cv');const {error}=await sb.from('resumes').upsert({user_id:me.id,path,filename:f.name,updated_at:new Date().toISOString()});if(error)throw error;if(myCV?.path)await sb.storage.from('recrova-cvs').remove([myCV.path]);await loadCV();try{window.rvIndexMyApplications&&window.rvIndexMyApplications()}catch(e){};$('cvmsg').textContent=t('Saved.')}catch(e){if(path)await sb.storage.from('recrova-cvs').remove([path]);$('cvmsg').textContent=e.message}}
 async function openCV(){if(!myCV){$('cvmsg').textContent=t('No CV uploaded.');return}const {data,error}=await sb.storage.from('recrova-cvs').createSignedUrl(myCV.path,60);if(error){$('cvmsg').textContent=error.message;return}$('cvmsg').innerHTML=`<button class="btn o" type="button" onclick="rvOpenCv('recrova-cvs','${esc(myCV.path)}','CV.pdf')">${t('Open my CV')}</button>`}
 async function removeCV(){if(!myCV)return;const {error}=await sb.storage.from('recrova-cvs').remove([myCV.path]);if(error){$('cvmsg').textContent=error.message;return}const r=await sb.from('resumes').delete().eq('user_id',me.id);if(r.error){$('cvmsg').textContent=r.error.message;return}myCV=null;loadCV()}
 
@@ -548,8 +548,8 @@ $('jl').innerHTML=__recHTML+(((js||[]).filter(j=>(!j.closed||j.company_id===me.i
 async function toggleJob(id,closed){return rvToggleJob(id,closed)}
 async function rvToggleJob(id,closed){var ar0=(typeof lang!=='undefined'&&lang==='ar');var res=await sb.from('jobs').update({closed}).eq('id',id).eq('company_id',me.id).select('id');var err=res&&res.error,rows=res&&res.data;if(err||!rows||!rows.length){try{socialError(err||{message:(ar0?'مش قادرين نغيّر حالة الوظيفة، جرّب تاني':'Could not change the job status. Try again.')})}catch(e){rvAlert(ar0?'مش قادرين نغيّر حالة الوظيفة':'Could not change the job status')}return}var j=(window.loadedJobs||[]).find(function(x){return x.id==id});if(j)j.closed=closed;var ar=(typeof lang!=='undefined'&&lang==='ar');document.querySelectorAll('button[onclick^="toggleJob('+id+',"]').forEach(function(b){b.setAttribute('onclick','toggleJob('+id+','+(!closed)+')');var sp=b.querySelector('span');var txt=closed?(ar?'إعادة فتح':'Reopen'):(ar?'إغلاق':'Close');if(sp)sp.textContent=txt;else b.textContent=txt;});var any=document.querySelector('button[onclick^="toggleJob('+id+',"]');if(any){var c=any.closest('.card');if(c){var pill=c.querySelector('.tag.rvopen,.tag.rvclosed');if(pill){pill.className='tag '+(closed?'rvclosed':'rvopen');pill.textContent=closed?(ar?'مغلقة':'Closed'):(ar?'مفتوحة':'Open');}if(closed){var ap=c.querySelector('a.btn[target="_blank"],button[onclick^="apply("]');if(ap&&ap.parentNode)ap.parentNode.removeChild(ap);}}}}
 function delJobConfirm(id){var ar=(typeof lang!=='undefined'&&lang==='ar');var d=document.createElement('dialog');d.className='cropdialog';d.innerHTML='<h2>'+(ar?'حذف الوظيفة':'Delete job')+'</h2><p>'+(ar?'الوظيفة هتتمسح خالص ومش هينفع ترجعها. متأكد؟':'This job will be deleted permanently. Are you sure?')+'</p>'+'<button class="btn" id="rvdelyes">'+(ar?'احذف':'Delete')+'</button> <button class="btn o" id="rvdelno">'+(ar?'إلغاء':'Cancel')+'</button>';document.body.append(d);try{d.showModal()}catch(e){};d.querySelector('#rvdelno').onclick=function(){d.remove()};d.querySelector('#rvdelyes').onclick=async function(){var r=await sb.from('jobs').delete().eq('id',id).eq('company_id',me.id);d.remove();if(r.error){rvAlert(r.error.message);return}loadJobs()}}
-async function apply(id){const {error}=await sb.from('applications').insert({job_id:id,applicant_id:me.id});if(!socialError(error))loadJobs()}
-async function applicants(id){const ar=lang==='ar';const {data,error}=await sb.from('applications').select('applicant_id,created_at,profiles(name,headline,verified)').eq('job_id',id).order('created_at',{ascending:false});let cvs={};if(!error&&data&&data.length){const ids=data.map(a=>a.applicant_id);const {data:rs}=await sb.from('resumes').select('user_id,path,filename').in('user_id',ids);for(const r of (rs||[])){const v=await sb.storage.from('recrova-cvs').createSignedUrl(r.path,900);const d=await sb.storage.from('recrova-cvs').createSignedUrl(r.path,900,{download:r.filename||'cv.pdf'});if(v.data&&d.data)cvs[r.user_id]={v:v.data.signedUrl,d:d.data.signedUrl,n:r.filename||'CV',p:r.path}}}$('app').innerHTML=`<button class="btn o rvback" onclick="go('jobs')">${t('Back')}</button><div id="pipeline"></div><div class="card"><h2>${ar?'المتقدمون':'Applicants'}</h2>${error?esc(error.message):(data||[]).map(a=>{const c=cvs[a.applicant_id];return `<p>${lk(a.applicant_id,a.profiles.name,a.profiles.verified)}<br>${esc(a.profiles.headline||'')}<br>${c?`<button class="btn o" type="button" onclick="rvOpenCv('recrova-cvs','${esc(c.p)}','${esc(c.n)}')">${ar?'عرض السيرة الذاتية':'View CV'}</button> <button class="btn o" type="button" onclick="rvCvDownloadFrom('recrova-cvs','${esc(c.p)}','${esc(c.n)}')">${ar?'تحميل السيرة الذاتية':'Download CV'}</button> `:`<span class="muted">${ar?'لم يرفع سيرة ذاتية':'No CV uploaded'}</span> `}<button class="btn o" onclick="chatWith='${a.applicant_id}';go('msgs')">${t('Message')}</button></p>`}).join('')||`<p>${t('None yet.')}</p>`}</div>`}
+async function apply(id){const res=await sb.from('applications').insert({job_id:id,applicant_id:me.id}).select('id').maybeSingle();const error=res&&res.error;if(!socialError(error)){loadJobs();let aid=res&&res.data&&res.data.id;if(!aid){try{const q=await sb.from('applications').select('id').eq('job_id',id).eq('applicant_id',me.id).maybeSingle();aid=q&&q.data&&q.data.id}catch(e){}}if(aid){try{window.rvIndexCvForApplication&&window.rvIndexCvForApplication(Number(aid))}catch(e){}}}}
+async function applicants(id){const ar=lang==='ar';const {data,error}=await sb.from('applications').select('id,applicant_id,created_at,cv_path,profiles(name,headline,verified)').eq('job_id',id).order('created_at',{ascending:false});let cvs={};if(!error&&data&&data.length){const withCv=data.filter(a=>a.cv_path);for(const a of withCv){const nm=String(a.cv_path).split('/').pop()||'CV';const v=await sb.storage.from('recrova-cvs').createSignedUrl(a.cv_path,900);const d=await sb.storage.from('recrova-cvs').createSignedUrl(a.cv_path,900,{download:nm});if(v.data&&d.data)cvs[a.applicant_id]={v:v.data.signedUrl,d:d.data.signedUrl,n:nm,p:a.cv_path}}const noCv=data.filter(a=>!a.cv_path).map(a=>a.applicant_id);if(noCv.length){const {data:rs}=await sb.from('resumes').select('user_id,path,filename').in('user_id',noCv);for(const r of (rs||[])){const v=await sb.storage.from('recrova-cvs').createSignedUrl(r.path,900);const d=await sb.storage.from('recrova-cvs').createSignedUrl(r.path,900,{download:r.filename||'cv.pdf'});if(v.data&&d.data)cvs[r.user_id]={v:v.data.signedUrl,d:d.data.signedUrl,n:r.filename||'CV',p:r.path}}}}const rows=(data||[]).map(a=>{const c=cvs[a.applicant_id];return `<p>${lk(a.applicant_id,a.profiles.name,a.profiles.verified)}<br>${esc(a.profiles.headline||'')}<br>${c?`<button class="btn o" type="button" onclick="rvOpenCv('recrova-cvs','${esc(c.p)}','${esc(c.n)}')">${ar?'عرض السيرة الذاتية':'View CV'}</button> <button class="btn o" type="button" onclick="rvCvDownloadFrom('recrova-cvs','${esc(c.p)}','${esc(c.n)}')">${ar?'تحميل السيرة الذاتية':'Download CV'}</button> `:`<span class="muted">${ar?'لم يرفع سيرة ذاتية':'No CV uploaded'}</span> `}<button class="btn o" onclick="chatWith='${a.applicant_id}';go('msgs')">${t('Message')}</button></p>`}).join('')||`<p>${t('None yet.')}</p>`;$('app').innerHTML=`<button class="btn o rvback" onclick="go('jobs')">${t('Back')}</button><div id="pipeline"></div><div id="rvcvsearch"></div><div class="card"><h2>${ar?'المتقدمون':'Applicants'}</h2>${error?esc(error.message):rows}</div>`;try{window.rvCvSearchMount&&window.rvCvSearchMount(id)}catch(e){}}
 
 async function savePost(id,on){document.querySelectorAll('button[onclick^="savePost('+id+',"]').forEach(b=>{const ar=lang==='ar',saved=!on,txt=saved?(ar?'\u062a\u0645 \u0627\u0644\u062d\u0641\u0638':'Saved'):(ar?'\u062d\u0641\u0638':'Save');b.classList.toggle('on',saved);const sp=b.querySelector('span');if(sp)sp.textContent=txt;else b.textContent=(saved?'\u25C6 ':'\u25C7 ')+txt;b.setAttribute('onclick','savePost('+id+','+!on+')')});const {error}=on?await sb.from('bookmarks').delete().eq('post_id',id).eq('user_id',me.id):await sb.from('bookmarks').insert({post_id:id,user_id:me.id});if(socialError(error))loadPosts()}
 async function repost(id,on){const d=document.createElement('dialog');d.className='cropdialog';d.innerHTML=`<h2>${lang==='ar'?'إعادة نشر':'Repost'}</h2><p>${on?(lang==='ar'?'إلغاء إعادة النشر؟':'Remove your repost?'):(lang==='ar'?'إعادة نشر هذا المنشور لمتابعيك؟':'Repost this post to your followers?')}</p><button class="btn" id="confirmrepost">${lang==='ar'?'تأكيد':'Confirm'}</button> <button class="btn o" onclick="this.closest('dialog').remove()">${t('Cancel')}</button><p role="status"></p>`;document.body.append(d);d.showModal();d.querySelector('#confirmrepost').onclick=async()=>{var ar0=(typeof lang!=='undefined'&&lang==='ar');var res=on?await sb.from('reposts').delete().eq('post_id',id).eq('user_id',me.id).select('post_id'):await sb.from('reposts').insert({post_id:id,user_id:me.id}).select('post_id');var err=res&&res.error,rows=res&&res.data;if(err||!rows||!rows.length){d.querySelector('[role=status]').textContent=(err&&err.message)||(ar0?'\u0645\u0634 \u0642\u0627\u062f\u0631\u064a\u0646 \u0646\u062d\u062f\u0651\u062b \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0646\u0634\u0631\u060c \u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a':'Could not update the repost. Try again.');return}d.remove();var now=!on;const U=['Undo repost','\u0625\u0644\u063a\u0627\u0621 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0646\u0634\u0631'],R=['Repost','\u0625\u0639\u0627\u062f\u0629 \u0646\u0634\u0631'];document.querySelectorAll('button[onclick^="repost('+id+',"]').forEach(function(b){b.classList.toggle('on',now);var sp=b.querySelector('span');var cur=sp?sp.textContent:b.textContent;for(var k=0;k<2;k++){var f=on?U[k]:R[k],t2=on?R[k]:U[k];if(cur&&cur.indexOf(f)>=0){cur=cur.replace(f,t2);break}}if(sp)sp.textContent=cur;else b.textContent=cur;b.setAttribute('onclick','repost('+id+','+now+')')});try{var cb=document.querySelector('button[onclick^="repost('+id+',"]');var card=cb?cb.closest('.card'):null;if(card){var head=card.querySelector('.rvrephead');if(now){if(!head){var pr=(typeof prof!=='undefined'&&prof)?prof:null;var nm=pr?pr.name:((typeof me!=='undefined'&&me&&me.name)?me.name:'You');var hl=pr?(pr.headline||''):'';var avh='';try{avh=(pr&&typeof avatar==='function')?avatar(pr):''}catch(e){}var hr=document.createElement('div');hr.className='row rvrephead';hr.style.cssText='align-items:center;gap:8px;margin:0 0 6px';hr.innerHTML='<div class="av" style="cursor:pointer" onclick="openUser('+(pr&&pr.id?pr.id:me.id)+')">'+avh+'</div><div><b>'+nm+'</b><div class="muted">'+hl+'</div><small>'+(ar0?'\u0623\u0639\u0627\u062f \u0627\u0644\u0646\u0634\u0631':'reposted')+'</small></div>';card.insertBefore(hr,card.firstChild)}}else{if(head&&head.parentNode)head.parentNode.removeChild(head)}}}catch(e){}}}
@@ -4540,8 +4540,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   window.rvAdminPanel=open;
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
-})();</script><link rel="stylesheet" href="pipeline-board.css?v=929">
-<script src="pipeline-board.js?v=929"></script>
+})();</script><link rel="stylesheet" href="pipeline-board.css?v=930">
+<script src="pipeline-board.js?v=930"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -6201,7 +6201,7 @@ html body #openjobs .rvoj>.ojrow *{word-break:normal!important;overflow-wrap:bre
 html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-space:normal!important}
 </style>
 <script id="rv908js">(function(){
-  var BUILD='rv929';
+  var BUILD='rv930';
   try{window.RV_BUILD=BUILD}catch(e){}
   // a new build takes over without the user knowing to hard-reload
   function reloadOnce(){
@@ -6775,5 +6775,96 @@ html body #openjobs .rvoj>.ojrow{flex:0 0 100%!important;width:100%!important;mi
     }catch(e){}
   }
   wrap(); setInterval(wrap,900);
+})();</script>
+
+<style id="rv930css">
+.rvcvbox .rvcvrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+.rvcvbox .rvcvrow input{flex:1 1 220px;min-width:0}
+.rvcvhit{border-top:1px solid rgba(127,127,127,.22);padding:10px 0}
+.rvcvhit:first-child{border-top:0}
+.rvcvhit-h{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rvcvsnip{font-size:13px;line-height:1.5;opacity:.85;margin-top:4px;word-break:break-word}
+.rvcvsnip b{font-weight:700;opacity:1}
+</style>
+<script id="rv930js">(function(){
+  function ar(){try{return lang==='ar'}catch(e){return true}}
+  function T(a,b){return ar()?a:b}
+  function esc2(s){try{return esc(s)}catch(e){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}}
+  function snip(h){return esc2(h).replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>')}
+  function jobId(){try{return Number(window.__rvPipeJob||new URLSearchParams(location.search).get('job'))||0}catch(e){return 0}}
+  var names=null,namesFor=0;
+  function loadNames(jid){
+    if(namesFor===jid&&names)return Promise.resolve(names);
+    return Promise.resolve(sb.from('applications').select('id,applicant_id,cv_path,profiles(name,headline)').eq('job_id',jid)).then(function(r){
+      var m={};(r&&r.data||[]).forEach(function(a){m[Number(a.id)]={name:(a.profiles&&a.profiles.name)||'',cv:a.cv_path||null}});
+      names=m;namesFor=jid;return m;
+    },function(){return {}});
+  }
+  function mount(jid){
+    var host=document.getElementById('rvcvsearch');if(!host)return;
+    if(host.getAttribute('data-jid')===String(jid))return;
+    host.setAttribute('data-jid',String(jid));
+    host.innerHTML='<div class="card rvcvbox"><h2>'+T('ابحث في السير الذاتية','Search CVs')+'</h2>'+
+      '<div class="rvcvrow"><input id="rvcvq" type="search" autocomplete="off" placeholder="'+T('كلمة في السيرة، مثل Django أو Excel أو عربي','a word from the CV, e.g. Django, Excel, Arabic')+'" aria-label="'+T('كلمة البحث في السير','Search keyword in CVs')+'"><button class="btn" type="button" id="rvcvgo">'+T('بحث','Search')+'</button></div>'+
+      '<div id="rvcvres" role="status" aria-live="polite"></div></div>';
+    var inp=host.querySelector('#rvcvq'),btn=host.querySelector('#rvcvgo');
+    btn.addEventListener('click',function(){run(jid,inp.value)});
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();run(jid,inp.value)}});
+  }
+  function run(jid,q){
+    var out=document.getElementById('rvcvres');if(!out)return;
+    q=String(q||'').trim();
+    if(q.length<2){out.innerHTML='<p class="muted">'+T('اكتب حرفين على الأقل.','Type at least two characters.')+'</p>';return}
+    out.innerHTML='<p class="muted">'+T('جاري البحث…','Searching…')+'</p>';
+    Promise.all([Promise.resolve(sb.rpc('ats_search_cv',{p_job_id:jid,p_query:q,p_limit:20})),loadNames(jid)]).then(function(r){
+      var res=r[0],map=r[1]||{};
+      if(res&&res.error){out.innerHTML='<p class="muted">'+esc2(res.error.message||'error')+'</p>';return}
+      var rows=(res&&res.data)||[];
+      if(!rows.length){out.innerHTML='<p class="muted">'+T('مفيش سيرة في الوظيفة دي فيها ','No CV in this job mentions ')+'&laquo;'+esc2(q)+'&raquo;</p>';return}
+      out.innerHTML=rows.map(function(x){
+        var m=map[Number(x.application_id)]||{};
+        var cv=m.cv?'<button class="btn o" type="button" data-cv="'+esc2(m.cv)+'" data-nm="'+esc2(m.name||'CV')+'">'+T('عرض السيرة','Open CV')+'</button>':'<span class="muted">'+T('مفيش ملف سيرة','No CV file')+'</span>';
+        return '<div class="rvcvhit"><div class="rvcvhit-h"><b>'+esc2(m.name||T('متقدم','Applicant'))+'</b>'+cv+'</div><div class="rvcvsnip">'+snip(x.headline||'')+'</div></div>';
+      }).join('');
+      [].slice.call(out.querySelectorAll('button[data-cv]')).forEach(function(b){b.addEventListener('click',function(){try{window.rvOpenCv('recrova-cvs',b.getAttribute('data-cv'),b.getAttribute('data-nm'))}catch(e){}})});
+    },function(e){out.innerHTML='<p class="muted">'+esc2(String((e&&e.message)||e))+'</p>'});
+  }
+  window.rvCvSearchMount=mount;
+  function extract(file,name){
+    return import('./cv-extract.js').then(function(mod){
+      return mod.extractCvText(file,{filename:name,pdfjs:(window.pdfjsLib||null)});
+    });
+  }
+  function indexOne(appId){
+    return Promise.resolve(sb.from('resumes').select('path,filename').eq('user_id',me.id).maybeSingle()).then(function(r){
+      var row=r&&r.data;if(!row||!row.path)return {ok:false,reason:'no-cv'};
+      return Promise.resolve(sb.storage.from('recrova-cvs').download(row.path)).then(function(d){
+        if(d.error||!d.data)return {ok:false,reason:'download'};
+        var nm=row.filename||'cv.pdf';
+        var file=new File([d.data],nm,{type:d.data.type||'application/pdf'});
+        return extract(file,nm).then(function(ex){
+          if(!ex||!ex.ok||!ex.text)return {ok:false,reason:(ex&&ex.reason)||'extract'};
+          return Promise.resolve(sb.rpc('ats_save_cv_text',{p_application_id:appId,p_text:ex.text,p_pages:ex.pages||null,p_source_path:row.path,p_extractor:ex.extractor||'cv-extract'})).then(function(sv){return (sv&&sv.data)||{ok:false}},function(e){return {ok:false,reason:String((e&&e.message)||e)}});
+        });
+      });
+    },function(e){return {ok:false,reason:String((e&&e.message)||e)}});
+  }
+  window.rvIndexCvForApplication=function(appId){try{return indexOne(Number(appId))}catch(e){return Promise.resolve({ok:false})}};
+  window.rvIndexMyApplications=function(){
+    try{
+      return Promise.resolve(sb.from('applications').select('id').eq('applicant_id',me.id)).then(function(r){
+        var ids=((r&&r.data)||[]).map(function(x){return Number(x.id)});
+        return ids.reduce(function(p,id){return p.then(function(){return indexOne(id).then(function(){},function(){})})},Promise.resolve());
+      });
+    }catch(e){return Promise.resolve()}
+  };
+  function ensure(){
+    try{
+      var host=document.getElementById('rvcvsearch');if(!host)return;
+      var jid=jobId();if(!jid)return;
+      mount(jid);
+    }catch(e){}
+  }
+  setInterval(ensure,700);
 })();</script>
 </body></html>
