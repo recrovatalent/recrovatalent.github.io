@@ -6194,7 +6194,7 @@ html body #openjobs .rvoj>.ojrow *{word-break:normal!important;overflow-wrap:bre
 html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-space:normal!important}
 </style>
 <script id="rv908js">(function(){
-  var BUILD='rv917';
+  var BUILD='rv918';
   try{window.RV_BUILD=BUILD}catch(e){}
   // a new build takes over without the user knowing to hard-reload
   function reloadOnce(){
@@ -6514,6 +6514,16 @@ body.rv-out header .bar .logo span{display:none!important}
       b.className=(ref&&ref.className)||'btn o';
       b.textContent=T('فريقي','My Team');
       b.onclick=function(){try{window.rvMyTeam&&window.rvMyTeam()}catch(e){}};
+      // one of each tab only: the app can paint the same tab twice
+      try{
+        var seen={};
+        [].slice.call(host.children).forEach(function(ch){
+          var tx=(ch.textContent||'').trim();
+          if(!tx)return;
+          if(seen[tx]){ch.remove();return}
+          seen[tx]=1;
+        });
+      }catch(e){}
       var apps=[].slice.call(host.children).filter(function(x){return /^(My applications|طلباتي)$/.test((x.textContent||'').trim())});
       var after=apps.length?apps[apps.length-1]:null;
       if(after&&after.nextSibling)host.insertBefore(b,after.nextSibling); else host.appendChild(b);
