@@ -6514,9 +6514,18 @@ body.rv-out header .bar .logo span{display:none!important}
       b.className=(ref&&ref.className)||'btn o';
       b.textContent=T('فريقي','My Team');
       b.onclick=function(){try{window.rvMyTeam&&window.rvMyTeam()}catch(e){}};
-      host.appendChild(b);
+      var apps=[].slice.call(host.children).filter(function(x){return /^(My applications|طلباتي)$/.test((x.textContent||'').trim())});
+      var after=apps.length?apps[apps.length-1]:null;
+      if(after&&after.nextSibling)host.insertBefore(b,after.nextSibling); else host.appendChild(b);
     }catch(e){}
   }
   setInterval(addTab,1200);
 })();</script>
+<style id="rv916css">
+html body #rvtlist .rvdrow{display:flex;align-items:center;gap:10px}
+html body #rvtlist .rvdrow>div{min-width:0;flex:1 1 auto}
+html body #rvtlist .rvtsel{flex:0 0 auto!important;width:auto!important;max-width:190px!important;min-width:120px!important;padding:6px 8px!important;font-size:13px!important}
+html body #rvtlist .rvtdel{flex:0 0 auto!important;white-space:nowrap}
+html body #rvtmtab{white-space:nowrap}
+</style>
 </body></html>
