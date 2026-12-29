@@ -488,7 +488,13 @@
     }
 
     function recount(rec) {
-      var n = rec.body.childElementCount;
+      var n = rec.body.querySelectorAll('.rvpb-card').length;
+      var ph = rec.body.querySelector('.rvpb-col-empty');
+      if (n === 0) {
+        if (!ph) { ph = el('div', 'rvpb-col-empty', t.empty); rec.body.appendChild(ph); }
+      } else if (ph && ph.parentNode) {
+        ph.parentNode.removeChild(ph);
+      }
       var txt = String(n);
       rec.countEl.textContent = txt;
       rec.pillCountEl.textContent = txt;
