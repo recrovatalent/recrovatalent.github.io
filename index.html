@@ -1984,8 +1984,8 @@ function build(host,id,n){
    var ar=isAr();
    var others=n-(mine?1:0);
    function full(name){
-     if(mine){ return ar?('أعجبك أنت و'+name+(others>1?(' و'+(others-1)+' آخرين'):'')):('Liked by you and '+name+(others>1?(' and '+(others-1)+' others'):'')); }
-     return ar?('أعجب بـ '+name+(others>1?(' و'+(others-1)+' آخرين'):'')):('Liked by '+name+(others>1?(' and '+(others-1)+' others'):''));
+     if(mine){ return ar?('أعجبك أنت و'+name+(others>1?(' و'+window.rvNum(others-1)+' آخرين'):'')):('Liked by you and '+name+(others>1?(' and '+(others-1)+' others'):'')); }
+     return ar?('أعجب بـ '+name+(others>1?(' و'+window.rvNum(others-1)+' آخرين'):'')):('Liked by '+name+(others>1?(' and '+(others-1)+' others'):''));
    }
    sp.textContent=full(nm);
    d.appendChild(ic);d.appendChild(sp);
@@ -1999,7 +1999,7 @@ function build(host,id,n){
        var fw=nm.split(/\s+/)[0];
        sp.textContent=full(fw);
        if(sp.scrollWidth>sp.clientWidth+1){
-         sp.textContent = mine ? (ar?('أعجبك أنت و'+(others)+' آخرين'):('Liked by you and '+others+' others')) : (ar?('أعجب بـ '+(others)+' آخرين'):('Liked by '+others+' others'));
+         sp.textContent = mine ? (ar?('أعجبك أنت و'+window.rvNum(others)+' آخرين'):('Liked by you and '+others+' others')) : (ar?('أعجب بـ '+window.rvNum(others)+' آخرين'):('Liked by '+others+' others'));
        }
      }
    }catch(e){} };
