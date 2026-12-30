@@ -3170,13 +3170,13 @@ html body .dmlog::-webkit-scrollbar,html body .dmthreads::-webkit-scrollbar,html
    if(list.length===1) return ar?('أعجبك أنت و'+list[0]):('Liked by you and '+list[0]);
    if(list.length===2) return ar?('أعجبك أنت و'+list[0]+' و'+list[1]):('Liked by you, '+list[0]+' and '+list[1]);
    var rest=Math.max(1,count-2);
-   return ar?('أعجبك أنت و'+list[0]+' و'+rest+' آخرين'):('Liked by you, '+list[0]+' and '+rest+' others');
+   return ar?('أعجبك أنت و'+list[0]+' و'+window.rvNum(rest)+' آخرين'):('Liked by you, '+list[0]+' and '+rest+' others');
   }
-  if(!list.length) return ar?(count+' إعجاب'):(count+(count===1?' like':' likes'));
+  if(!list.length) return ar?(window.rvNum(count)+' إعجاب'):(count+(count===1?' like':' likes'));
   if(list.length===1) return ar?('أعجب بـ '+list[0]):('Liked by '+list[0]);
   if(list.length===2) return ar?('أعجب بـ '+list[0]+' و'+list[1]):('Liked by '+list[0]+' and '+list[1]);
   var n=Math.max(1,count-1);
-  return ar?('أعجب بـ '+list[0]+' و'+n+' آخرين'):('Liked by '+list[0]+' and '+n+' others');
+  return ar?('أعجب بـ '+list[0]+' و'+window.rvNum(n)+' آخرين'):('Liked by '+list[0]+' and '+n+' others');
  }
  function firstWord(n){ return String(n||'').trim().split(/\s+/)[0]||''; }
  function labelShort(names,me,count){
@@ -3186,11 +3186,11 @@ html body .dmlog::-webkit-scrollbar,html body .dmthreads::-webkit-scrollbar,html
   var list=others.map(function(x){return firstWord(x.name)});
   if(mine){
    if(!list.length) return ar?'أعجبك هذا':'Liked by you';
-   if(count>2){ var r=Math.max(1,count-2); return ar?('أعجبك أنت و'+list[0]+' و'+r+' آخرين'):('Liked by you, '+list[0]+' and '+r+' others'); }
+   if(count>2){ var r=Math.max(1,count-2); return ar?('أعجبك أنت و'+list[0]+' و'+window.rvNum(r)+' آخرين'):('Liked by you, '+list[0]+' and '+r+' others'); }
    return ar?('أعجبك أنت و'+list[0]):('Liked by you and '+list[0]);
   }
-  if(!list.length) return ar?(count+' إعجاب'):(count+(count===1?' like':' likes'));
-  if(count>1){ var n=Math.max(1,count-1); return ar?('أعجب بـ '+list[0]+' و'+n+' آخرين'):('Liked by '+list[0]+' and '+n+' others'); }
+  if(!list.length) return ar?(window.rvNum(count)+' إعجاب'):(count+(count===1?' like':' likes'));
+  if(count>1){ var n=Math.max(1,count-1); return ar?('أعجب بـ '+list[0]+' و'+window.rvNum(n)+' آخرين'):('Liked by '+list[0]+' and '+n+' others'); }
   return ar?('أعجب بـ '+list[0]):('Liked by '+list[0]);
  }
  function render(postId,count,host){
@@ -3226,7 +3226,7 @@ html body .dmlog::-webkit-scrollbar,html body .dmthreads::-webkit-scrollbar,html
        t.textContent = labelShort(names, meId(), count);
        if(t.scrollWidth > t.clientWidth+1){
          var arx=isAr();
-         t.textContent = arx ? ('أعجبك أنت و'+count+' آخرين') : ('Liked by you and '+count+' others');
+         t.textContent = arx ? ('أعجبك أنت و'+window.rvNum(count)+' آخرين') : ('Liked by you and '+count+' others');
        }
      }
    }catch(e){}
