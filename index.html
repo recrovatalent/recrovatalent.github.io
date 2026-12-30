@@ -3904,7 +3904,7 @@ html body #rvfoot{margin-top:0!important}
     var p=el.closest(".card")||el.parentElement;
     var n=nOf(p,id);
     if(n>0&&!el.querySelector(".rvlbc")){
-     var b=document.createElement("b");b.className="rvlbc";b.textContent=n;el.appendChild(b);
+     var b=document.createElement("b");b.className="rvlbc";b.textContent=window.rvNum(n);el.appendChild(b);
     }
     el.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();try{window.rvLikers&&window.rvLikers(+id)}catch(e){}});
    });
