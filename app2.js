@@ -46,7 +46,7 @@ var oj=window.jobs;if(typeof oj==="function"){window.jobs=function(){var r=oj.ap
   window.shSuggest=async function(){
     var A=ar();
     try{
-      var p=await sb.from('profiles').select('id,name,kind,headline,avatar_path,photo_frame,verified').neq('id',(typeof me!=='undefined'&&me)?me.id:'00000000-0000-0000-0000-000000000000').order('created_at',{ascending:false}).limit(5);
+      var p=await sb.from('profiles').select('id,name,kind,headline,avatar_path,photo_frame,verified').neq('id',(typeof me!=='undefined'&&me)?me.id:'00000000-0000-0000-0000-000000000000').eq('is_test',false).order('created_at',{ascending:false}).limit(5);
       var el=document.getElementById('shPeople');
       if(el){var rows=p.data||[];el.className='';el.innerHTML=rows.length?rows.map(function(x){return '<div class="shrow" data-nm="'+esc(x.name||'')+'" onclick="openUser(\''+x.id+'\')"><span class="av shav">'+avatar(x)+'</span><span class="t">'+esc(x.name||'')+(x.headline?'<small style="display:block;opacity:.7;font-weight:400">'+esc(x.headline)+'</small>':'')+'</span></div>'}).join(''):'<p class="muted">'+(A?'لا أحد بعد':'Nobody yet')+'</p>'}
     }catch(e){}
