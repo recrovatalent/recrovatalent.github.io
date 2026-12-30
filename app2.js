@@ -10,6 +10,7 @@ if(/invalid.*email|email.*invalid|unable to validate email/i.test(m))return T("�
 if(c==="over_request_rate_limit"||c==="over_email_send_rate_limit"||/rate limit|too many/i.test(m))return T("محاولات كثيرة. حاول بعد قليل.","Too many attempts. Try again in a few minutes.");
 if(/anonymous.*disabled|anonymous sign/i.test(m))return T("تعذّر إنشاء الحساب الآن. حاول مرة أخرى بعد قليل.","Could not create the account right now. Please try again in a moment.");
 if(/signups? not allowed|signup.*disabled|signups?.*disabled/i.test(m))return T("التسجيل غير متاح حاليًا. حاول مرة أخرى بعد قليل.","Sign-ups are unavailable right now. Try again in a moment.");
+if(/not accepting messages/i.test(m))return T("هذا الشخص لا يستقبل رسائل من الجميع.","This person is not accepting messages from everyone.");
 if(/token has expired|invalid.*token|otp.*expired|expired.*otp/i.test(m))return T("الرمز خاطئ أو منتهي. اطلب رمزًا جديدًا.","That code is wrong or expired. Request a new one.");
 if(/user not found/i.test(m))return T("لا يوجد حساب بهذا البريد.","No account with this email.");
 if(/email.*already|already.*in use/i.test(m))return T("هذا البريد مستخدم بالفعل.","That email is already in use.");
