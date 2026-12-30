@@ -5175,7 +5175,7 @@ html[dir="rtl"] #app .rvmjrow>button,html[dir="rtl"] #app .rvmjrow>a{font-size:1
     txt(b,label);return b;
   }
   async function myIds(){
-    var ids=[];try{if(window.me&&me&&me.id)ids.push(me.id)}catch(e){}
+    var ids=[];try{if(typeof me!=='undefined'&&me&&me.id)ids.push(me.id)}catch(e){}
     try{var pr=await sb.from('page_roles').select('page_id').eq('user_id',me.id);(pr.data||[]).forEach(function(x){if(x.page_id&&ids.indexOf(x.page_id)<0)ids.push(x.page_id)})}catch(e){}
     return ids;
   }
@@ -5210,7 +5210,7 @@ html[dir="rtl"] #app .rvmjrow>button,html[dir="rtl"] #app .rvmjrow>a{font-size:1
       }
       var ids=await myIds();
       var q=sb.from('jobs').select('id,title,closed,company_name,created_at').order('created_at',{ascending:false}).limit(50);
-      if(ids.length)q=q.or('company_id.in.('+ids.join(',')+'),company_profile_id.in.('+ids.join(',')+')');
+      if(ids.length)q=q.or('company_id.in.('+ids.join(',')+'),company_profile_id.in.('+ids.join(',')+')');else q=q.eq('company_id','00000000-0000-0000-0000-000000000000');
       var r=await q;
       var cnt={},tot=0;try{var c=await sb.rpc('job_applicant_counts');(c.data||[]).forEach(function(x){cnt[x.job_id]=Number(x.n)})}catch(e){}
       var jobs=r.data||[];
