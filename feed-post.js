@@ -175,7 +175,7 @@
     var t = L();
     return '<div class="rvpost-proof">' +
       '<button type="button" class="rvpost-likes" data-likes="' + p.id + '" data-n="' + count + '" onclick="rvLikers(' + p.id + ')">' +
-        (count ? '<span class="rvpost-thumb">👍</span><span class="rvpost-likes-n">' + count + '</span>' : '') +
+        (count ? '<span class="rvpost-thumb">👍</span><span class="rvpost-likes-n">' + window.rvNum(count) + '</span>' : '') +
       '</button>' +
       '<span class="rvpost-cc" data-cc="' + p.id + '"></span>' +
     '</div>';
