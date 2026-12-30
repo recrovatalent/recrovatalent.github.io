@@ -4433,10 +4433,29 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
       setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 3800);
     }catch(e){}
   }
-  async function reportPost(id){
+  window.rvAskReason=function(){
+  return new Promise(function(res){
+    var A=document.documentElement.lang==='ar';
+    var d=document.createElement('dialog'); d.className='cropdialog';
+    d.innerHTML='<h2>'+(A?'سبب الإبلاغ':'Why are you reporting this?')+'</h2>'
+      +'<p class="help">'+(A?'اختياري. يساعدنا نراجع أسرع.':'Optional. It helps us review faster.')+'</p>'
+      +'<label for="rvrr">'+(A?'السبب':'Reason')+'</label>'
+      +'<textarea id="rvrr" rows="3" maxlength="300"></textarea>'
+      +'<div class="row" style="gap:8px;margin-top:12px"><button class="btn" id="rvrok">'+(A?'إرسال البلاغ':'Send report')+'</button>'
+      +'<button class="btn o" id="rvrno">'+(A?'إلغاء':'Cancel')+'</button></div>';
+    document.body.appendChild(d);
+    var done=function(v){ try{d.close();d.remove()}catch(e){} res(v) };
+    d.querySelector('#rvrok').onclick=function(){ var v=(d.querySelector('#rvrr').value||'').trim(); done(v||(A?'بلاغ':'report')) };
+    d.querySelector('#rvrno').onclick=function(){ done(null) };
+    d.oncancel=function(e){ e.preventDefault(); done(null) };
+    d.showModal();
+    setTimeout(function(){ try{d.querySelector('#rvrr').focus()}catch(e){} },50);
+  });
+};
+async function reportPost(id){
     try{
       if(typeof sb==='undefined' || typeof me==='undefined' || !me){ toast(ar()?'سجّل الدخول أولاً':'Sign in first'); return; }
-      var r = await sb.from('post_reports').insert({post_id:Number(id), reporter_id: me.id, reason:'user'});
+      var r = await sb.from('post_reports').insert({post_id:Number(id), reporter_id: me.id, reason:(await window.rvAskReason())||''});
       if(r && r.error){
         if(String(r.error.code)==='23505'){ toast(ar()?'تم الإبلاغ عن هذا المنشور بالفعل':'You already reported this post'); return; }
         toast((ar()?'تعذر إرسال البلاغ: ':'Could not send the report: ')+(r.error.message||''));
@@ -4482,7 +4501,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   async function reportPost(id){
     try{
       if(typeof sb==='undefined' || typeof me==='undefined' || !me){ toast(ar()?'سجّل الدخول أولاً':'Sign in first'); return; }
-      var r = await sb.from('post_reports').insert({post_id:Number(id), reporter_id: me.id, reason:'user'});
+      var r = await sb.from('post_reports').insert({post_id:Number(id), reporter_id: me.id, reason:(await window.rvAskReason())||''});
       if(r && r.error){
         if(String(r.error.code)==='23505'){ toast(ar()?'تم الإبلاغ عن هذا المنشور بالفعل':'You already reported this post'); return; }
         toast((ar()?'تعذر إرسال البلاغ: ':'Could not send the report: ')+(r.error.message||'')); return;
@@ -4537,8 +4556,8 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
   async function load(){
     var body=document.getElementById('rvadmbody'); if(!body) return;
     body.innerHTML='<div class="card muted">'+ (ar()?'جار التحميل…':'Loading…') +'</div>';
-    var reps=[], hid=[];
-    try{ var r1=await sb.from('post_reports').select('id,post_id,reporter_id,reason,created_at,reviewed_at').order('created_at',{ascending:false}).limit(100); reps=(r1&&r1.data)||[]; }catch(e){}
+    var reps=[], hid=[], repName={};
+    try{ var r1=await sb.from('post_reports').select('id,post_id,reporter_id,reason,created_at,reviewed_at').order('created_at',{ascending:false}).limit(100); reps=(r1&&r1.data)||[]; try{ var rn=await sb.from('profiles').select('id,name').in('id',reps.map(function(x){return x.reporter_id}).filter(Boolean)); (rn&&rn.data||[]).forEach(function(p){ repName[p.id]=p.name }); }catch(e){} }catch(e){}
     try{ var r2=await sb.from('posts').select('id,body,author_id,hidden_at,archived_at').not('hidden_at','is',null).order('id',{ascending:false}).limit(100); hid=(r2&&r2.data)||[]; }catch(e){}
     var byPost={};
     reps.forEach(function(r){ (byPost[r.post_id]=byPost[r.post_id]||[]).push(r); });
@@ -4553,7 +4572,7 @@ html body .actbar .act i{width:22px!important;height:22px!important;min-width:22
     h+='<div class="card"><h3 style="margin:0 0 8px">'+(ar()?'البلاغات':'Reports')+' ('+reps.length+')</h3>';
     h+= reps.length? reps.map(function(r){
       return '<div style="border-top:1px solid #e6e1f3;padding:10px 0;font-size:13px">'+
-        '<div>#'+r.id+' · '+(ar()?'منشور':'post')+' #'+r.post_id+' · '+(r.reviewed_at?(ar()?'تمت المراجعة':'reviewed'):(ar()?'بانتظار المراجعة':'pending'))+'</div>'+
+        '<div>#'+r.id+' · '+(ar()?'منشور':'post')+' #'+r.post_id+' · '+esc(repName[r.reporter_id]||'')+'</div>'+'<div style="opacity:.8;margin-top:2px">'+esc((r.reason||'').trim()||(ar()?'بلا سبب':'no reason'))+'</div>'+'<div style="opacity:.7;margin-top:2px;font-size:12px">'+(r.reviewed_at?(ar()?'تمت المراجعة':'reviewed'):(ar()?'بانتظار المراجعة':'pending'))+'</div>'+
         '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn o" data-act="hide" data-id="'+r.post_id+'">'+(ar()?'إخفاء المنشور':'Hide post')+'</button>'+
         '<button class="btn o" data-act="review" data-id="'+r.id+'">'+(ar()?'تمت المراجعة':'Mark reviewed')+'</button></div></div>';
     }).join('') : '<div class="muted">'+(ar()?'لا بلاغات':'No reports')+'</div>';
