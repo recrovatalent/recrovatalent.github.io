@@ -320,10 +320,10 @@ function dmPreview(m){if(!m)return'';var _b=(m.body||'').trim();if(_b&&/^[\s\p{P
 (function(){let tm=null;const ask=async el=>{if(!el)return;if(window.rvMsgDeleteSheet){window.rvMsgDeleteSheet(String(el.dataset.mid),el.dataset.own==='1');return}if(el.dataset.own!=='1')return;const ar=lang==='ar';if(!await rvConfirm(ar?'حذف هذه الرسالة؟':'Delete this message?'))return;const {error}=await sb.rpc('delete_message',{mid:Number(el.dataset.mid)});if(error){rvAlert(window.rvErrMsg(error));return}msgs()};document.addEventListener('touchstart',e=>{const el=e.target.closest&&e.target.closest('.dmentry');if(!el||e.target.closest('.dmbubble,button,a,audio,video,textarea,input'))return;clearTimeout(tm);tm=setTimeout(()=>ask(el),650)},{passive:true});['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(tm),{passive:true}));document.addEventListener('contextmenu',e=>{const el=e.target.closest&&e.target.closest('.dmentry');if(el&&!e.target.closest('.dmbubble,audio,video,img,button,a,input,textarea')){e.preventDefault();ask(el)}})})();
 function relDate(d){var ar=typeof lang!=="undefined"&&lang==="ar",t=new Date(d),ms=Date.now()-t.getTime(),m=Math.floor(ms/60000),h=Math.floor(m/60),dy=Math.floor(h/24);
 if(m<1)return ar?"الآن":"now";
-if(m<60)return ar?(m===1?"منذ دقيقة":"منذ "+m+" دقيقة"):(m===1?"1 min ago":m+" mins ago");
-if(h<24)return ar?(h===1?"منذ ساعة":"منذ "+h+" ساعة"):(h===1?"1 hour ago":h+" hours ago");
+if(m<60)return ar?(m===1?"منذ دقيقة":"منذ "+window.rvNum(m)+" دقيقة"):(m===1?"1 min ago":m+" mins ago");
+if(h<24)return ar?(h===1?"منذ ساعة":"منذ "+window.rvNum(h)+" ساعة"):(h===1?"1 hour ago":h+" hours ago");
 if(dy<2)return ar?"أمس":"yesterday";
-if(dy<7)return ar?(dy===2?"منذ يومين":"منذ "+dy+" أيام"):dy+" days ago";
+if(dy<7)return ar?(dy===2?"منذ يومين":"منذ "+window.rvNum(dy)+" أيام"):dy+" days ago";
 var o={day:"numeric",month:"long"},loc=ar?"ar-EG":"en-US",sameYear=t.getFullYear()===new Date().getFullYear();
 if(!sameYear)o.year="numeric";
 return new Intl.DateTimeFormat(loc,o).format(t)}
@@ -5144,8 +5144,8 @@ html[data-theme="dark"] #jl .jcard{border-bottom-color:#3b3470!important}
     var coAv=avatar(cp||{name:nm});
     var seen=!!(ap&&ap.reviewed_at),stat=ap?(ap.status||'new'):'';
     var stLbl=({new:(ar()?'جديد':'New'),pending:(ar()?'تم التقديم':'Applied'),screening:(ar()?'قيد المراجعة':'In review'),interview:(ar()?'مقابلة':'Interview'),offer:(ar()?'عرض':'Offer'),rejected:(ar()?'مرفوض':'Rejected'),hired:(ar()?'تم التعيين':'Hired')})[stat]||(ar()?'تم التقديم':'Applied');
-    var ago='';try{ago=(function(d){var m=Math.floor((Date.now()-new Date(d))/60000);if(m<60)return ar()?'منذ قليل':'Just now';var h=Math.floor(m/60);if(h<24)return ar()?('منذ '+h+' ساعة'):(h+'h ago');var dd=Math.floor(h/24);return ar()?('منذ '+dd+' يوم'):(dd+'d ago')})(j.created_at)}catch(e){}
-    var meta=[ago,(ar()?cnt+' متقدم':cnt+' applicant'+(cnt===1?'':'s'))].filter(Boolean).join(' · ');
+    var ago='';try{ago=(function(d){var m=Math.floor((Date.now()-new Date(d))/60000);if(m<60)return ar()?'منذ قليل':'Just now';var h=Math.floor(m/60);if(h<24)return ar()?('منذ '+window.rvNum(h)+' ساعة'):(h+'h ago');var dd=Math.floor(h/24);return ar()?('منذ '+window.rvNum(dd)+' يوم'):(dd+'d ago')})(j.created_at)}catch(e){}
+    var meta=[ago,(ar()?window.rvNum(cnt)+' متقدم':cnt+' applicant'+(cnt===1?'':'s'))].filter(Boolean).join(' · ');
     var html='<button class="btn o rvback" onclick="rvGoJobs()">\u2190 '+(ar()?'رجوع':'Back')+'</button>'+
       '<div class="card jobhead"><div class="jobco"><span class="av '+((cp&&cp.kind==='company')?'companylogo':'')+'" data-nm="'+esc(nm)+'" style="width:54px;height:54px;flex:none">'+coAv+'</span><div style="min-width:0"><a href="#" class="pl jobc" onclick="openUser(\''+j.company_id+'\');return false" style="font-weight:700;text-decoration:none">'+esc(nm)+'</a>'+(cp&&cp.headline?'<div class="muted" style="font-size:12.5px">'+esc(cp.headline)+'</div>':'')+'</div></div>'+
       '<div class="jobt">'+esc(j.title)+'</div>'+
