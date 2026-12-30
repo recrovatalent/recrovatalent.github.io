@@ -6343,25 +6343,7 @@ html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-spa
       navigator.serviceWorker.getRegistration().then(function(r){ try{ r&&r.update() }catch(e){} });
     }
   }catch(e){}
-  // the build is readable on the phone: footer stamp and a line in Settings
-  function stamp(){
-    try{
-      var app=document.getElementById('app');
-      if(app&&!document.getElementById('rvbuildrow')){
-        var h=app.querySelector('h2');
-        var isSettings=h&&/^(Settings|الإعدادات)$/.test(h.textContent.trim());
-        if(isSettings){
-          var d=document.createElement('div');
-          d.id='rvbuildrow';d.className='muted';
-          d.style.cssText='font-size:12px;padding:10px 2px';
-          d.textContent=(document.documentElement.lang||'').indexOf('ar')===0?('الإصدار '+BUILD):('Version '+BUILD);
-          h.parentNode.appendChild(d);
-        }
-      }
-    }catch(e){}
-  }
-  if(document.readyState!=='loading')stamp(); else document.addEventListener('DOMContentLoaded',stamp);
-  setTimeout(stamp,1200); setTimeout(stamp,3000);
+
 })();</script>
 <script id="rv909js">(function(){
   // My jobs rows open the pipeline board. If the first renderer throws or the
