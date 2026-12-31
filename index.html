@@ -1916,7 +1916,7 @@ body.rvscrolling .appbadges{opacity:0!important;transform:translateY(16px)!impor
    if(el.querySelector(':scope > .rvini'))return;
    if(!el.querySelector('img')&&!el.getAttribute('data-name'))return;
    if(el.closest('.companylogo')||el.closest('.logo')||el.closest('#rvlb')||el.closest('.rvlikrow'))return;
-   var sp=document.createElement('span');sp.className='rvini';sp.textContent=initials(nameOf(el));
+   var _nm=initials(nameOf(el));if(!_nm||_nm==='?')return;var sp=document.createElement('span');sp.className='rvini';sp.textContent=_nm;
    el.insertBefore(sp,el.firstChild);
   }catch(e){}
  }
