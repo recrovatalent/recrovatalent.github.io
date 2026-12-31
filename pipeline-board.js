@@ -233,7 +233,13 @@
               if (!a.cv_path && q.path) a.cv_path = q.path;
             });
             return list;
-          }, function () { return list; });
+          }, function () { return list; }).then(function (l) {
+            var out = l || list;
+            return Promise.resolve(window.rvNames ? window.rvNames(ids) : {}).then(function (pm) {
+              try { out.forEach(function (a) { var p = pm[a.applicant_id]; if (p) a.profiles = p; }); } catch (e) {}
+              return out;
+            }, function () { return out; });
+          });
         }
         return run(base + ',application_ratings(score),application_notes(count)').then(function (r) {
           if (!r.error) return hydrate((r.data || []).map(pick));
