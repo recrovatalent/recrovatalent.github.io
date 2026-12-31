@@ -501,9 +501,12 @@
       } else if (ph && ph.parentNode) {
         ph.parentNode.removeChild(ph);
       }
-      var txt = numStr(n);
+      var zero = (n === 0 && !(rec.total > 0));
+      var txt = zero ? '' : numStr(n);
       rec.countEl.textContent = txt;
       rec.pillCountEl.textContent = txt;
+      rec.countEl.style.display = zero ? 'none' : '';
+      rec.pillCountEl.style.display = zero ? 'none' : '';
       // when the job has more applicants than the query returned, say so once
       var more = rec.total > n ? rec.total - n : 0;
       rec.footEl.textContent = more > 0 ? '+' + numStr(more) + ' ' + t.of + ' ' + numStr(rec.total) : '';
