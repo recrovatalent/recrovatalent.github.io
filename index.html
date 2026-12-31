@@ -993,13 +993,14 @@ function buildBar(){
  b.querySelector('.rvrsend').onclick=function(e){e.preventDefault();e.stopPropagation();try{if(M.rec&&M.rec.state==='recording')M.rec.stop()}catch(err){}};
  return b;
 }
+function rvDmErr(msg){try{var d=document.getElementById('dmerr');if(!d){d=document.createElement('div');d.id='dmerr';d.className='err';d.setAttribute('role','status');d.style.cssText='position:absolute;bottom:100%;left:0;right:0;margin:0 8px 4px;padding:6px 10px;font-size:12px;border-radius:10px;background:rgba(120,20,40,.92);color:#ffd9df';var c=document.querySelector('.dmcompose');if(c){if(getComputedStyle(c).position==='static')c.style.position='relative';c.appendChild(d)}else{document.body.appendChild(d)}}d.textContent=String(msg||'');clearTimeout(window.__rvDmErrT);window.__rvDmErrT=setTimeout(function(){try{d.textContent=''}catch(e){}},7000)}catch(e){}}
 window.recordVoice=async function(){
  if(M.rec&&M.rec.state==='recording'){try{M.rec.stop()}catch(e){}return}
- if(!window.MediaRecorder||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){var d0=document.getElementById('dmerr');if(d0)d0.textContent=ar()?'التسجيل غير متاح في المتصفح ده':'Voice recording is not available in this browser';return}
+ if(!window.MediaRecorder||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){rvDmErr(ar()?'التسجيل غير متاح في المتصفح ده':'Voice recording is not available in this browser');return}
  M.cancel=false;M.chunks=[];
- try{M.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){var d1=document.getElementById('dmerr');if(d1)d1.textContent=window.rvErrMsg(e);return}
+ try{M.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){rvDmErr(window.rvErrMsg(e));return}
  M.bar=buildBar();
- try{M.rec=new MediaRecorder(M.stream)}catch(e){var d2=document.getElementById('dmerr');if(d2)d2.textContent=window.rvErrMsg(e);stopTracks();clearUI();return}
+ try{M.rec=new MediaRecorder(M.stream)}catch(e){rvDmErr(window.rvErrMsg(e));stopTracks();clearUI();return}
  M.rec.ondataavailable=function(e){if(e.data&&e.data.size)M.chunks.push(e.data)};
  M.rec.onstop=function(){
   stopTracks();var wasCancel=M.cancel;clearUI();
@@ -1009,7 +1010,7 @@ window.recordVoice=async function(){
   try{dmVoice=new File(M.chunks,'voice-'+Date.now()+'.'+ext,{type:type})}catch(e){return}
   try{send()}catch(e){}
  };
- try{M.rec.start()}catch(e){var d3=document.getElementById('dmerr');if(d3)d3.textContent=window.rvErrMsg(e);stopTracks();clearUI();return}
+ try{M.rec.start()}catch(e){rvDmErr(window.rvErrMsg(e));stopTracks();clearUI();return}
  M.t0=Date.now();
  var cv=M.bar?M.bar.querySelector('.rvrw'):null,tm=M.bar?M.bar.querySelector('.rvrt'):null;
  M.tick=setInterval(function(){if(tm)tm.textContent=fmt(Date.now()-M.t0)},200);
