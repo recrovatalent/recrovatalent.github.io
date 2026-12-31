@@ -815,8 +815,8 @@
         foot.insertBefore(d, card.querySelector('.rvpb-move') || null);
       }
       var num = d.querySelector('span');
-      if (num) num.textContent = String(n);
-      d.setAttribute('title', t.secNotes + ' ' + n);
+      if (num) num.textContent = numStr(n);
+      d.setAttribute('title', t.secNotes + ' ' + numStr(n));
       d.setAttribute('aria-label', t.secNotes + ' ' + n);
     }
 
@@ -1292,7 +1292,7 @@
         var card = cards[i], n = String(i + 1);
         var b = card.querySelector('.rvpb-idx');
         if (!b) { b = document.createElement('span'); b.className = 'rvpb-idx'; card.appendChild(b); }
-        if (b.textContent !== n) b.textContent = n;
+        if (b.textContent !== numStr(n)) b.textContent = numStr(n);
         card.setAttribute('data-pos', n);
       }
     }
