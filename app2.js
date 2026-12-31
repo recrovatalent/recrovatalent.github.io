@@ -24,7 +24,7 @@ var list=document.getElementById("rvaplist");
 var r=await sb.from("applications").select("id,status,created_at,job_id,jobs(title,company_name,company_id,company_profile_id,location,job_type,closed,profiles(id,name,avatar_path,photo_frame,verified))").eq("applicant_id",me.id).order("created_at",{ascending:false});
 if(r.error){list.innerHTML='<div class="muted">'+esc(window.rvErrMsg(r.error))+'</div>';return}
 var rows=r.data||[];
-if(!rows.length){document.getElementById("rvapcount").textContent=ar?"لا طلبات بعد":"No applications yet";list.innerHTML='<div class="rvaempty">'+(ar?"لم تتقدم لأي وظيفة بعد.":"You have not applied to any jobs yet.")+'</div>';return}
+if(!rows.length){document.getElementById("rvapcount").textContent="";list.innerHTML='<div class="rvaempty">'+(ar?"لم تتقدم لأي وظيفة بعد.":"You have not applied to any jobs yet.")+'</div>';return}
 var nAct=rows.filter(function(a){return ["accepted","rejected"].indexOf(a.status)<0}).length;
 var nAcc=rows.filter(function(a){return a.status==="accepted"}).length;
 document.getElementById("rvapcount").textContent=(rows.length+(ar?" طلب":" application"+(rows.length===1?"":"s")))+" · "+(nAct+(ar?" قيد المراجعة":" in review"))+(nAcc?" · "+(nAcc+(ar?" مقبول":" accepted")):"");
