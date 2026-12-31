@@ -998,7 +998,7 @@ window.recordVoice=async function(){
  if(M.rec&&M.rec.state==='recording'){try{M.rec.stop()}catch(e){}return}
  if(!window.MediaRecorder||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){rvDmErr(ar()?'التسجيل غير متاح في المتصفح ده':'Voice recording is not available in this browser');return}
  M.cancel=false;M.chunks=[];
- try{M.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){rvDmErr(window.rvErrMsg(e));return}
+ try{M.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){var _pn=String((e&&e.name)||'')+' '+String((e&&e.message)||'');rvDmErr(/NotAllowed|Permission|denied|Security/i.test(_pn)?(ar()?'الميكروفون مش مسموح. اسمح بالوصول من إعدادات المتصفح.':'Microphone access is blocked. Allow it in your browser settings.'):window.rvErrMsg(e));return}
  M.bar=buildBar();
  try{M.rec=new MediaRecorder(M.stream)}catch(e){rvDmErr(window.rvErrMsg(e));stopTracks();clearUI();return}
  M.rec.ondataavailable=function(e){if(e.data&&e.data.size)M.chunks.push(e.data)};
