@@ -7263,7 +7263,7 @@ function money(min,max){if(min==null&&max==null)return '';var g=T(' ج.م',' EGP
 var CSS='<style id="rvpubcss">'+'.rvpubmode>header,.rvpubmode>footer,.rvpubmode>.appbadges,.rvpubmode>#rvbell,.rvpubmode>#rvpc,.rvpubmode>#rvptr,.rvpubmode>#rvnewpill{display:none!important}'+'.rvpubmode #app{padding-top:8px}'
 +'#app.rvpub{max-width:680px;margin:0 auto;padding:0 14px 40px}'
 +'.rvpubtop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 4px 10px}'
-+'.rvpubbrand{font-weight:800;font-size:17px;color:var(--tx,#12104F)}'
++'.rvpubbrand{font-weight:800;font-size:17px;color:inherit}'
 +'.rvpubcta{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}'
 +'.rvpubnote{font-size:12.5px;opacity:.7;margin-top:10px;line-height:1.6}'
 +'.rvpubh{font-size:20px;font-weight:800;margin:2px 0 6px}'
@@ -7300,12 +7300,12 @@ function paint(html){
 }
 function card(inner){return '<div class="card" style="padding:18px">'+inner+'</div>'}
 function jobView(j,co){
-  var meta=[loc([j.job_city,j.job_gov,j.job_country].filter(Boolean).join(', ')),ago(j.created_at),j.job_type,money(j.salary_min,j.salary_max)].filter(Boolean).join(' · ');
+  var meta=[esc(loc([j.job_city,j.job_gov,j.job_country].filter(Boolean).join(', '))),esc(ago(j.created_at)),esc(j.job_type||''),money(j.salary_min,j.salary_max)].filter(Boolean).join(' · ');
   var h='<div class="card jobhead" style="padding:18px">'
    +'<div class="rvpubrow">'+avatar(co,false)+'<div style="min-width:0"><div style="font-weight:700">'+esc(co?co.name:'')+'</div>'
    +(co&&co.headline?'<div class="muted" style="font-size:12.5px">'+esc(co.headline)+'</div>':'')+'</div></div>'
    +'<div class="rvpubh" style="margin-top:12px">'+esc(j.title)+'</div>'
-   +'<div class="rvpubm">'+esc(meta)+'</div>'
+   +'<div class="rvpubm">'+meta+'</div>'
    +'<button class="btn" id="rvpubcta">'+T('سجّل الدخول للتقديم','Sign in to apply')+'</button>'
    +'</div>';
   h+=card('<div class="rvpubsec" style="margin-top:0"><h4>'+T('عن الوظيفة','About the job')+'</h4><div class="rvpubbody">'+esc(j.description||'')+'</div></div>');
