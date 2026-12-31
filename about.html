@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>About Us - Recrova Talent</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>من نحن - Recrova Talent</title>
 <meta name="description" content="About Recrova Talent: a jobs and professional network platform founded on 24 November 2026 by founder & CEO Mostafa Ashraf. Connecting Talent. Creating Futures.">
 <link rel="canonical" href="https://recrovatalent.github.io/about.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Recrova Talent"><meta property="og:title" content="About Us - Recrova Talent"><meta property="og:description" content="About Recrova Talent: a jobs and professional network founded on 24 November 2026 by founder & CEO Mostafa Ashraf."><meta property="og:url" content="https://recrovatalent.github.io/about.html">
@@ -18,9 +18,9 @@ footer{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;text-alig
 html[lang=en] .la{display:none}html[lang=ar] .le{display:none}
 .btn{display:inline-block;background:var(--pr);color:#fff;border-radius:999px;padding:12px 22px;font-weight:700;font-size:15px;text-decoration:none}
 </style></head><body>
-<header><a class="lg" href="/">Recrova <span>Talent</span></a><button class="lb" id="lb" onclick="tg()">العربية</button></header>
+<header><a class="lg" href="/">Recrova <span>Talent</span></a><button class="lb" id="lb" onclick="tg()">English</button></header>
 <main id="m">
-<div id="c-en" lang="en" dir="ltr">
+<div id="c-en" lang="en" dir="ltr" style="display:none">
 <a class="bk" href="/">← Back to Recrova Talent</a>
 <h1>About Us</h1>
 <p class="sub">Recrova Talent - Connecting Talent. Creating Futures.</p>
@@ -55,7 +55,7 @@ html[lang=en] .la{display:none}html[lang=ar] .le{display:none}
 <div>© 2026 Recrova Talent</div>
 </footer>
 <script>
-var L=(function(){var p=(location.search.match(/[?&]lang=(ar|en)/)||[])[1];if(p)return p;var s=null;try{s=localStorage.lang||localStorage.getItem('lang')}catch(e){}if(s==='ar'||s==='en')return s;return (navigator.language||'').toLowerCase().indexOf('ar')===0?'ar':'en'})();
+var L=(function(){var p=(location.search.match(/[?&]lang=(ar|en)/)||[])[1];if(p)return p;var s=null;try{s=localStorage.lang||localStorage.getItem('lang')}catch(e){}if(s==='ar'||s==='en')return s;return 'ar'})();
 function tg(){L=L==='ar'?'en':'ar';localStorage.lang=L;try{localStorage.setItem('lang',L)}catch(e){}draw()}
 function draw(){
 document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
