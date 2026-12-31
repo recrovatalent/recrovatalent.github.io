@@ -52,7 +52,7 @@ html[lang=en] .la{display:none}html[lang=ar] .le{display:none}
 <a href="terms.html"><span class="le">Terms of Use</span><span class="la">شروط الاستخدام</span></a>
 <a href="help.html"><span class="le">Help Center</span><span class="la">مركز المساعدة</span></a>
 <a href="#"><span class="le">About Us</span><span class="la">من نحن</span></a>
-<div>© 2026 Recrova Talent</div>
+<div id="cpy">© ٢٠٢٦ Recrova Talent</div>
 </footer>
 <script>
 var L=(function(){var p=(location.search.match(/[?&]lang=(ar|en)/)||[])[1];if(p)return p;var s=null;try{s=localStorage.lang||localStorage.getItem('lang')}catch(e){}if(s==='ar'||s==='en')return s;return 'ar'})();
@@ -62,6 +62,6 @@ document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr
 document.getElementById('lb').textContent=L==='ar'?'English':'العربية';
 document.getElementById('c-en').style.display=L==='en'?'':'none';
 document.getElementById('c-ar').style.display=L==='ar'?'':'none';
-document.title=(L==='ar'?'من نحن':'About Us')+' - Recrova Talent'}
+document.title=(L==='ar'?'من نحن':'About Us')+' - Recrova Talent';var cp=document.getElementById('cpy');if(cp)cp.textContent='© '+(L==='ar'?'٢٠٢٦':'2026')+' Recrova Talent'}
 draw();
 </script></body></html>
