@@ -1459,7 +1459,7 @@ async function load(){
    (n.body?'<span class="rvbb">'+esc(String(n.body).slice(0,90))+'</span>':'')+
    '</span><span class="rvbm">'+fmt(n.created_at)+'</span></button>'}).join('')
   :'<div class="rvbempty">'+(ar()?'لا توجد إشعارات بعد.':'No notifications yet.')+'</div>';
- html+='</div><div class="rvbf"><button class="ghost" id="rvbmk">'+(ar()?'تحديد الكل كمقروء':'Mark all read')+'</button><button id="rvball">'+(ar()?'عرض الكل':'See all')+'</button></div>';
+ html+='</div><div class="rvbf">'+(ns.length?'<button class="ghost" id="rvbmk">'+(ar()?'تحديد الكل كمقروء':'Mark all read')+'</button>':'')+'<button id="rvball">'+(ar()?'عرض الكل':'See all')+'</button></div>';
  panel.innerHTML=html;
  panel.querySelectorAll('.rvbr').forEach(function(b){b.onclick=function(){close();try{openAlert(b.getAttribute('data-id'))}catch(e){}}});
  var mk=document.getElementById('rvbmk');
