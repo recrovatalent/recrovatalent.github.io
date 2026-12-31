@@ -242,7 +242,7 @@
           });
         }
         return run(base + ',application_ratings(score),application_notes(count)').then(function (r) {
-          if (!r.error) return hydrate((r.data || []).map(pick));
+          if (!r.error) return Promise.resolve(r.data || []).then(function (rows) { var aids = rows.map(function (a) { return a.applicant_id; }).filter(Boolean); if (!aids.length || !window.rvNames) return rows; return Promise.resolve(window.rvNames(aids)).then(function (pm) { rows.forEach(function (a) { var p = pm[a.applicant_id]; if (p) a.profiles = p; }); return rows; }, function () { return rows; }); }).then(function (rows) { return hydrate(rows.map(pick)); });
           // a project without the notes embed still gets ratings
           return run(base + ',application_ratings(score)').then(function (r2) {
             if (!r2.error) return hydrate((r2.data || []).map(function (a) {
