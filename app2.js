@@ -5,7 +5,7 @@ if(c==="invalid_credentials"||/invalid login/i.test(m))return T("البريد أ
 if(c==="email_not_confirmed"||/not confirmed/i.test(m))return T("يرجى تأكيد بريدك الإلكتروني أولاً.","Please confirm your email first. Check your inbox.");
 if(c==="user_already_exists"||/already registered|already been registered/i.test(m))return T("يوجد حساب بهذا البريد بالفعل. سجّل الدخول.","An account with this email already exists. Log in instead.");
 if(/should be different from the old|same.*password/i.test(m))return T("اختر كلمة مرور مختلفة عن القديمة.","Choose a password different from the old one.");
-if(c==="weak_password"||/password should be|password.*too short/i.test(m))return T("كلمة المرور قصيرة. استخدم 6 أحرف على الأقل.","Password is too short. Use at least 6 characters.");
+if(c==="weak_password"||/password should be|password.*too short/i.test(m))return T("كلمة المرور قصيرة. استخدم ٦ أحرف على الأقل.","Password is too short. Use at least 6 characters.");
 if(/invalid.*email|email.*invalid|unable to validate email/i.test(m))return T("أدخل بريداً إلكترونياً صحيحاً.","Enter a valid email address.");
 if(c==="over_request_rate_limit"||c==="over_email_send_rate_limit"||/rate limit|too many/i.test(m))return T("محاولات كثيرة. حاول بعد قليل.","Too many attempts. Try again in a few minutes.");
 if(/anonymous.*disabled|anonymous sign/i.test(m))return T("تعذّر إنشاء الحساب الآن. حاول مرة أخرى بعد قليل.","Could not create the account right now. Please try again in a moment.");
