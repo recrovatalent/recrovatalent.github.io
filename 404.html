@@ -7339,12 +7339,12 @@ async function run(){
   try{
     if(jid){
       var jr=await sb.from('jobs').select('id,title,description,company_id,job_city,job_gov,job_country,job_type,salary_min,salary_max,created_at,closed').eq('id',jid).maybeSingle();
-      var j=jr&&jr.data;if(!j)return;
+      var j=jr&&jr.data;if(!j){paint(card('<div class="rvpubh">'+T('هذه الوظيفة غير متاحة','This job is not available')+'</div><div class="rvpubnote" style="margin-top:6px">'+T('ربما أُغلقت أو لم تعد منشورة.','It may have been closed or unpublished.')+'</div><div class="rvpubcta"><button class="btn" id="rvpubcta">'+T('تصفّح الوظائف','Browse jobs')+'</button></div>'));return;}
       var co=null;try{var cr=await sb.rpc('public_profile',{p_id:j.company_id});co=cr&&cr.data}catch(e){}
       paint(jobView(j,co));
     }else{
       var pr=await sb.rpc('public_profile',{p_id:pid});
-      var p=pr&&pr.data;if(!p)return;
+      var p=pr&&pr.data;if(!p){paint(card('<div class="rvpubh">'+T('هذا الملف غير متاح','This profile is not available')+'</div><div class="rvpubnote" style="margin-top:6px">'+T('ربما حُذف أو أُوقف.','It may have been deleted or suspended.')+'</div><div class="rvpubcta"><button class="btn" id="rvpubcta">'+T('تسجيل الدخول','Sign in')+'</button></div>'));return;}
       paint(profView(p));
     }
     try{document.title=(jid?T('وظيفة','Job'):T('ملف','Profile'))+' - Recrova Talent'}catch(e){}
