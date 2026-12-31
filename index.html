@@ -309,7 +309,7 @@ frame();window.addEventListener('load',function(){ld=true});setTimeout(rm,3600)}
 <p><a href="about.html">About Recrova Talent - من نحن</a></p>
 <p><a href="/jobs.html">Jobs</a> · <a href="/signin.html">Sign in</a> · <a href="/join.html">Create account</a> · <a href="/about.html">About</a> · <a href="/help.html">Help</a></p>
 </section></main>
-<script defer src="app2.js?v=1119"></script><script defer src="app3.js?v=1016"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="app2.js?v=1120"></script><script defer src="app3.js?v=1016"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 async function chatMenu(id){const ar=lang==='ar';const [{data:b},{data:m}]=await Promise.all([sb.from('user_blocks').select('blocked_id').eq('blocker_id',me.id).eq('blocked_id',id),sb.from('user_mutes').select('muted_id').eq('muter_id',me.id).eq('muted_id',id)]);const blocked=!!(b&&b.length),muted=!!(m&&m.length);document.getElementById('chatmenu')?.remove();const d=document.createElement('div');d.id='chatmenu';d.style.cssText='position:fixed;inset:0;background:rgba(15,10,60,.45);z-index:9999;display:flex;align-items:flex-end;justify-content:center';d.onclick=e=>{if(e.target===d)d.remove()};const box=document.createElement('div');box.style.cssText='background:'+(document.documentElement.dataset.theme==='dark'?'#1c1933':'#fff')+';width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px;display:grid;gap:10px';const mk=(t,fnc)=>{const x=document.createElement('button');x.className='btn o';x.textContent=t;x.onclick=fnc;box.appendChild(x)};mk(ar?'عرض الملف الشخصي':'Show profile',()=>{d.remove();openUser(id)});mk(ar?'نسخ رابط الملف الشخصي':'Copy profile link',async()=>{const u=location.origin+location.pathname+'?profile='+id;try{await navigator.clipboard.writeText(u)}catch(e){rvPrompt('Profile link',u)}d.remove();rvAlert(ar?'تم نسخ الرابط':'Link copied')});mk(muted?(ar?'إلغاء الكتم':'Unmute'):(ar?'كتم':'Mute'),async()=>{const r=muted?await sb.from('user_mutes').delete().eq('muter_id',me.id).eq('muted_id',id):await sb.from('user_mutes').insert({muter_id:me.id,muted_id:id});d.remove();if(!r.error&&page==='msgs')msgs();rvAlert(r.error?window.rvErrMsg(r.error):(muted?(ar?'تم إلغاء الكتم':'Unmuted'):(ar?'تم الكتم: لن تصلك إشعاراته':'Muted: no notifications from this person')))});mk(blocked?(ar?'إلغاء الحظر':'Unblock'):(ar?'حظر':'Block'),async()=>{if(!blocked&&!await rvConfirm(ar?'حظر هذا الشخص؟ لن تتمكنوا من التراسل.':'Block this person? You will not be able to message each other.'))return;const r=blocked?await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id):await sb.from('user_blocks').insert({blocker_id:me.id,blocked_id:id});d.remove();rvAlert(r.error?window.rvErrMsg(r.error):(blocked?(ar?'تم إلغاء الحظر':'Unblocked'):(ar?'تم الحظر':'Blocked')))});d.appendChild(box);document.body.appendChild(d)}
 async function fillProfilePosts(boxId,posts,author){const box=document.getElementById(boxId);if(!box)return;if(!posts||!posts.length){box.innerHTML=`<p class="muted">${t('No posts yet.')}</p>`;return}const ids=posts.map(p=>p.id);const [{data:lks},{data:bm},{data:rp}]=await Promise.all([sb.from('likes').select('post_id,user_id').in('post_id',ids),me?sb.from('bookmarks').select('post_id').eq('user_id',me.id):Promise.resolve({data:[]}),me?sb.from('reposts').select('post_id').eq('user_id',me.id):Promise.resolve({data:[]})]);const saved=new Set((bm||[]).map(x=>x.post_id)),mineRe=new Set((rp||[]).map(x=>x.post_id));const sl=socialLabels(),ar=lang==='ar';box.innerHTML=posts.map(p=>{const pl=(lks||[]).filter(l=>l.post_id===p.id),liked=!!me&&pl.some(l=>l.user_id===me.id);return `<div class="expitem"><div class="row"><span class="av" style="cursor:pointer" onclick="openUser('${author.id}')">${avatar(author)}</span><div><b>${lk(author.id,author.name,author.verified)}</b><div class="muted">${esc(author.headline||'')}</div><small><span title="${esc(fmt12(p.created_at))}">${esc(relDate(p.created_at))}</span></small></div></div><p>${esc(p.body)}</p>${postImage(p.image_path)}${me?`${actionBar(p.id,pl.length,liked,saved.has(p.id),mineRe.has(p.id))}<div id="comments-${p.id}"></div><button class="postmenu-btn" data-postmenu="${p.id}" aria-label="Post options" onclick="postMenu(${p.id})">•••</button>`:`<a href="?post=${p.id}">${ar?'فتح المنشور':'Open post'}</a>`}</div>`}).join('')}
@@ -555,6 +555,7 @@ async function runSearch(){const g=window.gs,box=$('gres');if(!box)return;const 
 function appearanceSettings(){const ar=lang==='ar',m=localStorage.getItem('rt_theme')||'system';const opts=[['light',ar?'فاتح':'Light'],['dark',ar?'داكن':'Dark'],['system',ar?'حسب الجهاز':'System (follow device)']];$('app').innerHTML=`<button class="btn o" onclick="settingsRoot()">${ar?'رجوع إلى الإعدادات':'Back to Settings'}</button><div class="card"><h2>${ar?'المظهر':'Appearance'}</h2><div class="settingslist">${opts.map(o=>`<button onclick="setTheme('${o[0]}')">${m===o[0]?'● ':'○ '}${o[1]}</button>`).join('')}</div><p class="muted">${ar?'يُحفظ على هذا الجهاز.':'Saved on this device.'}</p></div>`;window.scrollTo(0,0)}
 function setTheme(m){localStorage.setItem('rt_theme',m);applyTheme();appearanceSettings()}
 async function rvNames(ids){try{if(!ids||!ids.length)return {};const {data}=await sb.rpc('rv_names',{ids});return Object.fromEntries((data||[]).map(p=>[p.id,p]))}catch(e){return {}}}
+async function rvWithNames(rows,idKey,path){try{if(!rows||!rows.length||!window.rvNames)return rows;var ids=rows.map(function(r){var o=path?r[path]:r;return o&&o[idKey]}).filter(Boolean);if(!ids.length)return rows;var pm=await rvNames(ids);rows.forEach(function(r){var o=path?r[path]:r;if(!o)return;var p=pm[o[idKey]];if(p){if(path)o.profiles=p;else r.profiles=p}})}catch(e){}return rows}
 async function rvBlockedSet(){try{const {data}=await sb.from('user_blocks').select('blocker_id,blocked_id');const s=new Set();(data||[]).forEach(b=>{if(b.blocker_id===me.id)s.add(b.blocked_id);if(b.blocked_id===me.id)s.add(b.blocker_id)});return s}catch(e){return new Set()}}
 async function blockedSettings(){const ar=lang==='ar';$('app').innerHTML=`<button class="btn o" onclick="settingsRoot()">${ar?'رجوع إلى الإعدادات':'Back to Settings'}</button><div class="card"><h2>${ar?'الحسابات المحظورة':'Blocked accounts'}</h2><div id="blockedlist" style="display:block">...</div></div>`;const {data,error}=await sb.rpc('my_blocks');const box=$('blockedlist');if(error){box.textContent=rvErrText(error);return}const ps=data||[];if(!ps.length){box.innerHTML=`<p class="muted">${ar?'لا يوجد أشخاص محظورون.':'You have not blocked anyone.'}</p>`;return}box.innerHTML=ps.map(p=>`<div class="row" style="display:flex;width:100%;align-items:center;gap:10px;margin:10px 0;font-size:15px"><span class="av">${avatar(p)}</span><div style="flex:1 1 auto;min-width:0;font-size:15px"><b style="font-size:15px">${lk(p.id,p.name)}</b><div class="muted">${esc(p.headline||'')}</div></div><button class="btn o" onclick="unblockFromList('${p.id}',this)">${ar?'إلغاء الحظر':'Unblock'}</button></div>`).join('')}
 async function unblockFromList(id,btn){if(btn)btn.disabled=true;const r=await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id);if(r.error){if(btn)btn.disabled=false;return rvAlert(window.rvErrMsg(r.error))}blockedSettings()}
@@ -4598,7 +4599,7 @@ async function reportPost(id){
   setInterval(addMenuEntry, 2500);
   setTimeout(addMenuEntry, 1500);
 })();</script><link rel="stylesheet" href="pipeline-board.css?v=1007">
-<script src="pipeline-board.js?v=1120"></script>
+<script src="pipeline-board.js?v=1121"></script>
 <script id="rv741js">(function(){
   function langNow(){ try{ return (typeof lang!=='undefined' && lang)?lang:'ar'; }catch(e){ return 'ar'; } }
   function mount(jobId){
@@ -5748,7 +5749,7 @@ html[data-theme=dark] .rvpb-card .rvfit-top-lbl{background:#12321f;color:#5fe3a1
     if(cache[jid])return cache[jid];
     cache[jid]=sb.from('jobs').select('id,title,description,location,job_city,job_type').eq('id',jid).maybeSingle().then(function(j){
       if(j.error||!j.data)return null;
-      return sb.from('applications').select('id,applicant_id,stage_id,profiles(name,skills,experience,education,location,headline)').eq('job_id',jid).then(function(a){
+      return sb.from('applications').select('id,applicant_id,stage_id,profiles(name,skills,experience,education,location,headline)').eq('job_id',jid).then(async function(a){a.data=await rvWithNames((a&&a.data)||[],'applicant_id');
         var rows=a.data||[];var out={job:j.data,fit:{}};
         rows.forEach(function(r){out.fit[Number(r.id)]=fit(j.data,r.profiles||{})});
         return out;
@@ -6916,7 +6917,7 @@ html body #openjobs .rvoj>.ojrow{flex:0 0 100%!important;width:100%!important;mi
   var names=null,namesFor=0;
   function loadNames(jid){
     if(namesFor===jid&&names)return Promise.resolve(names);
-    return Promise.resolve(sb.from('applications').select('id,applicant_id,cv_path,profiles(name,headline)').eq('job_id',jid)).then(function(r){
+    return Promise.resolve(sb.from('applications').select('id,applicant_id,cv_path,profiles(name,headline)').eq('job_id',jid)).then(async function(r){r.data=await rvWithNames((r&&r.data)||[],'applicant_id');
       var m={};(r&&r.data||[]).forEach(function(a){m[Number(a.id)]={name:(a.profiles&&a.profiles.name)||'',cv:a.cv_path||null}});
       names=m;namesFor=jid;return m;
     },function(){return {}});
@@ -7032,7 +7033,7 @@ html body #openjobs .rvoj>.ojrow{flex:0 0 100%!important;width:100%!important;mi
       .select('id,scheduled_at,duration_minutes,status,message,application_id,applications!inner(id,job_id,applicant_id,profiles(name))')
       .eq('applications.job_id',jobId).eq('status','scheduled')
       .gte('scheduled_at',new Date(Date.now()-3600*1000).toISOString())
-      .order('scheduled_at',{ascending:true}).limit(12)).then(function(r){return (r&&r.data)||[]},function(){return []});
+      .order('scheduled_at',{ascending:true}).limit(12)).then(async function(r){return await rvWithNames((r&&r.data)||[],'applicant_id','applications')},function(){return []});
   }
   function loadForApp(appId){
     return Promise.resolve(sb.from('interviews')
