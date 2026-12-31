@@ -167,6 +167,12 @@
     return (parts[0][0] || '') + (parts[1][0] || '');
   }
 
+  function numStr(v) {
+    var out = String(v);
+    if (lang !== 'ar') return out;
+    return out.replace(/[0-9]/g, function (d) { return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[+d]; });
+  }
+
   function starsText(score) {
     var n = Math.max(0, Math.min(5, Number(score) || 0));
     var out = '';
@@ -434,7 +440,7 @@
       var dot = el('span', 'rvpb-col-dot');
       dot.setAttribute('data-kind', stage.kind || 'active');
       var name = el('span', 'rvpb-col-name', stageLabel(stage, lang));
-      var count = el('span', 'rvpb-col-count', '0');
+      var count = el('span', 'rvpb-col-count', numStr(0));
       count.setAttribute('aria-hidden', 'true');
       head.appendChild(dot);
       head.appendChild(name);
@@ -456,7 +462,7 @@
       pill.setAttribute('data-stage-id', String(stage.id));
       pill.setAttribute('aria-selected', 'false');
       pill.appendChild(el('span', 'rvpb-pill-name', stageLabel(stage, lang)));
-      var pcount = el('span', 'rvpb-pill-count', '0');
+      var pcount = el('span', 'rvpb-pill-count', numStr(0));
       pill.appendChild(pcount);
       pill.addEventListener('click', function () { setActive(stage.id); });
       pills.appendChild(pill);
@@ -495,13 +501,13 @@
       } else if (ph && ph.parentNode) {
         ph.parentNode.removeChild(ph);
       }
-      var txt = String(n);
+      var txt = numStr(n);
       rec.countEl.textContent = txt;
       rec.pillCountEl.textContent = txt;
       // when the job has more applicants than the query returned, say so once
       var more = rec.total > n ? rec.total - n : 0;
-      rec.footEl.textContent = more > 0 ? '+' + more + ' ' + t.of + ' ' + rec.total : '';
-      rec.countEl.setAttribute('aria-label', txt + (more > 0 ? ' ' + t.of + ' ' + rec.total : ''));
+      rec.footEl.textContent = more > 0 ? '+' + numStr(more) + ' ' + t.of + ' ' + numStr(rec.total) : '';
+      rec.countEl.setAttribute('aria-label', txt + (more > 0 ? ' ' + t.of + ' ' + numStr(rec.total) : ''));
     }
 
     // ---- card
