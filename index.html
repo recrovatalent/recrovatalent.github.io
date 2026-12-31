@@ -7259,7 +7259,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function num(v){try{return window.rvNum?window.rvNum(v):String(v)}catch(e){return String(v)}}
 function loc(s){try{return window.rvLoc?window.rvLoc(s||''):(s||'')}catch(e){return s||''}}
 function ago(iso){try{var h=(Date.now()-new Date(iso).getTime())/36e5;if(!isFinite(h))return '';if(h<1)return T('الآن','Just now');if(h<24){var a=Math.floor(h);return T('منذ '+num(a)+' ساعة',a+'h ago')}var d=Math.floor(h/24);if(d<30)return T('منذ '+num(d)+' يوم',d+'d ago');var m=Math.floor(d/30);return T('منذ '+num(m)+' شهر',m+'mo ago')}catch(e){return ''}}
-function money(min,max){if(min==null&&max==null)return '';var g=T(' ج.م',' EGP');if(min!=null&&max!=null&&+max>+min)return '<bdi dir="ltr">'+num(min)+' - '+num(max)+'</bdi>'+g;return num(min!=null?min:max)+g}
+function money(min,max){if(min==null&&max==null)return '';var g=T(' ج.م',' EGP');if(min!=null&&max!=null&&+max>+min)return '<span style="white-space:nowrap"><bdi dir="ltr">'+num(min)+' - '+num(max)+'</bdi>'+g+'</span>';return '<span style="white-space:nowrap">'+num(min!=null?min:max)+g+'</span>'}
 var CSS='<style id="rvpubcss">'+'.rvpubmode>header,.rvpubmode>footer,.rvpubmode>.appbadges,.rvpubmode>#rvbell,.rvpubmode>#rvpc,.rvpubmode>#rvptr,.rvpubmode>#rvnewpill{display:none!important}'+'.rvpubmode #app{padding-top:8px}'
 +'#app.rvpub{max-width:680px;margin:0 auto;padding:0 14px 40px}'
 +'.rvpubtop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 4px 10px}'
