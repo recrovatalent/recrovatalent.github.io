@@ -1,5 +1,5 @@
 /* Recrova Talent service worker - v6: cache versioned per build (bump C on every deploy), network-first HTML + app scripts */
-const C='rv-1087';
+const C='rv-1088';
 const BUILD='rv1007';
 const acked=new Set();
 self.addEventListener('message',e=>{try{if(e.data==='RV_SKIP'){self.skipWaiting();return}if(e.data&&e.data.rvack&&e.source&&e.source.id)acked.add(e.source.id)}catch(_){}});
