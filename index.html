@@ -7277,10 +7277,10 @@ var CSS='<style id="rvpubcss">'+'.rvpubmode>header,.rvpubmode>footer,.rvpubmode>
 +'.rvpubsec{margin-top:14px}'
 +'.rvpubsec h4{margin:0 0 6px;font-size:14px}'
 +'</style>';
-function avatar(p,big){
+function avatar(p,big,nm){
   var cls='rvpubav'+(big?' r':'');
   if(p&&p.avatar_path){var u=window.rvAv?window.rvAv(p.avatar_path):null;if(u)return '<img class="'+cls+'" src="'+esc(u)+'" alt="">';}
-  var ini='';try{ini=window.rvIni?window.rvIni(p&&p.name):''}catch(e){}
+  var ini='';try{ini=window.rvIni?window.rvIni(nm||(p&&p.name)):''}catch(e){}
   return '<span class="'+cls+'" style="display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px">'+esc(ini||'R')+'</span>';
 }
 function bar(){
@@ -7305,14 +7305,14 @@ function jobView(j,co){
   var chead=(co&&co.headline&&!((j&&j.company_name)||'').trim())?co.headline:'';
   var meta=[esc(loc([j.job_city,j.job_gov,j.job_country].filter(Boolean).join(', '))),esc(ago(j.created_at)),esc(j.job_type||''),WM[j.work_mode]||'',money(j.salary_min,j.salary_max)].filter(Boolean).join(' · ');
   var h='<div class="card jobhead" style="padding:18px">'
-   +'<div class="rvpubrow">'+avatar(co,false)+'<div style="min-width:0"><div style="font-weight:700">'+esc(cname)+'</div>'
+   +'<div class="rvpubrow">'+avatar(co,false,cname)+'<div style="min-width:0"><div style="font-weight:700">'+esc(cname)+'</div>'
    +(chead?'<div class="muted" style="font-size:12.5px">'+esc(chead)+'</div>':'')+'</div></div>'
    +'<div class="rvpubh" style="margin-top:12px">'+esc(j.title)+'</div>'
    +'<div class="rvpubm">'+meta+'</div>'
    +'<button class="btn" id="rvpubcta">'+T('سجّل الدخول للتقديم','Sign in to apply')+'</button>'
    +'</div>';
   h+=card('<div class="rvpubsec" style="margin-top:0"><h4>'+T('عن الوظيفة','About the job')+'</h4><div class="rvpubbody">'+esc(j.description||'')+'</div></div>');
-  if(co||cname)h+=card('<div class="rvpubsec" style="margin-top:0"><h4>'+T('عن الشركة','About the company')+'</h4><div class="rvpubrow">'+avatar(co,false)+'<div><div style="font-weight:700">'+esc(cname)+'</div>'+(chead?'<div class="muted" style="font-size:12.5px">'+esc(chead)+'</div>':'')+'</div></div>'+(co&&co.about?'<div class="rvpubbody" style="margin-top:10px">'+esc(String(co.about).slice(0,600))+'</div>':'')+'</div>');
+  if(co||cname)h+=card('<div class="rvpubsec" style="margin-top:0"><h4>'+T('عن الشركة','About the company')+'</h4><div class="rvpubrow">'+avatar(co,false,cname)+'<div><div style="font-weight:700">'+esc(cname)+'</div>'+(chead?'<div class="muted" style="font-size:12.5px">'+esc(chead)+'</div>':'')+'</div></div>'+(co&&co.about?'<div class="rvpubbody" style="margin-top:10px">'+esc(String(co.about).slice(0,600))+'</div>':'')+'</div>');
   h+='<div class="rvpubnote">'+T('للتقديم على هذه الوظيفة سجّل الدخول أو أنشئ حساباً مجانياً.','Sign in or create a free account to apply for this job.')+'</div>';
   return h;
 }
