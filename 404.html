@@ -6328,7 +6328,7 @@ html body #openjobs .rvoj>.ojrow *{word-break:normal!important;overflow-wrap:bre
 html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-space:normal!important}
 </style>
 <script id="rv908js">(function(){
-  var BUILD='rv1007';
+  var BUILD=(function(){try{var s=document.querySelector('script[src*="app3.js"]');var m=s&&String(s.getAttribute('src')).match(/[?&]v=([^&]+)/);return (m&&m[1])||'rv1007'}catch(e){return 'rv1007'}})();
   try{window.RV_BUILD=BUILD}catch(e){}
   // a new build takes over without the user knowing to hard-reload
   function reloadOnce(){
@@ -6339,6 +6339,12 @@ html body #openjobs .rvoj>.ojrow b,html body #openjobs .rvoj>.ojrow h4{white-spa
     }catch(e){}
     try{location.reload()}catch(e){}
   }
+  var _rvPend=false;
+  function _rvBusy(){try{var a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'||a.isContentEditable)&&a.value&&String(a.value).trim())return true;var c=document.getElementById('mi');if(c&&c.value&&String(c.value).trim())return true;if(window.dmReply)return true}catch(e){}return false}
+  function _rvCheck(){try{fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){try{var s2=document.querySelector('script[src*="app3.js"]');var m2=s2&&String(s2.getAttribute('src')).match(/[?&]v=([^&]+)/);var v=m2&&m2[1];if(!j||!j.a||!v||j.a===v)return;if(_rvBusy()){_rvPend=true;return}_rvPend=false;reloadOnce()}catch(e){}}).catch(function(){})}catch(e){}}
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)_rvCheck()});
+  document.addEventListener('input',function(){if(_rvPend&&!_rvBusy())_rvCheck()},true);
+  setTimeout(_rvCheck,8000);setInterval(function(){if(!document.hidden)_rvCheck()},240000);
   try{
     if('serviceWorker' in navigator){
       navigator.serviceWorker.addEventListener('message',function(ev){
