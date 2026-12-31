@@ -288,9 +288,10 @@
             .select('id,body,created_at,author_id,profiles(name)')
             .eq('application_id', Number(appId))
             .order('created_at', { ascending: false })
-        ).then(function (r) {
+        ).then(async function (r) {
           if (r.error) throw r.error;
-          return r.data || [];
+          var rows = r.data || [];
+          return await (window.rvWithNames ? window.rvWithNames(rows, 'author_id') : rows);
         });
       },
       addNote: function (appId, body, byId) {
@@ -300,9 +301,11 @@
               .insert({ application_id: Number(appId), body: String(body), author_id: uid })
               .select('id,body,created_at,author_id,profiles(name)')
               .single()
-          ).then(function (r) {
+          ).then(async function (r) {
             if (r.error) throw r.error;
-            return r.data;
+            var row = r.data;
+            try { if (row && window.rvNames) { var pm = await window.rvNames([row.author_id]); if (pm[row.author_id]) row.profiles = pm[row.author_id]; } } catch (e) {}
+            return row;
           });
         });
       },
