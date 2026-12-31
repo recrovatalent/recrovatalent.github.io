@@ -817,7 +817,7 @@
       var num = d.querySelector('span');
       if (num) num.textContent = numStr(n);
       d.setAttribute('title', t.secNotes + ' ' + numStr(n));
-      d.setAttribute('aria-label', t.secNotes + ' ' + n);
+      d.setAttribute('aria-label', t.secNotes + ' ' + numStr(n));
     }
 
     function openSheet(card, focusSec) {
@@ -1282,6 +1282,11 @@
 
 /* ---- rv831: per-column numbering, mouse/trackpad horizontal scroll, drag ---- */
 (function () {
+  function idxNum(v) {
+    var s = String(v);
+    try { if (((document.documentElement.getAttribute('lang') || 'ar').toLowerCase().indexOf('ar') !== 0)) return s; } catch (e) { return s; }
+    return s.replace(/[0-9]/g, function (d) { return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[+d]; });
+  }
   function number() {
     var cols = document.querySelectorAll('.rvpb-col');
     for (var c = 0; c < cols.length; c++) {
@@ -1292,7 +1297,7 @@
         var card = cards[i], n = String(i + 1);
         var b = card.querySelector('.rvpb-idx');
         if (!b) { b = document.createElement('span'); b.className = 'rvpb-idx'; card.appendChild(b); }
-        if (b.textContent !== numStr(n)) b.textContent = numStr(n);
+        if (b.textContent !== idxNum(n)) b.textContent = idxNum(n);
         card.setAttribute('data-pos', n);
       }
     }
