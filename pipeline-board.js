@@ -502,6 +502,32 @@
       });
     }
 
+    // one count, computed from the cards themselves, painted to every surface at once
+    function stageTotals() {
+      var m = {};
+      board.cards.forEach(function (card) {
+        var sid = String(card.getAttribute('data-stage-id'));
+        m[sid] = (m[sid] || 0) + 1;
+      });
+      return m;
+    }
+    function paintCounts() {
+      var m = stageTotals();
+      board.cols.forEach(function (rec, sid) {
+        var n = m[String(sid)] || 0;
+        if (n > (rec.total || 0)) rec.total = n;
+        var zero = (n === 0 && !(rec.total > 0));
+        var txt = zero ? '' : numStr(n);
+        rec.countEl.textContent = txt;
+        rec.pillCountEl.textContent = txt;
+        rec.countEl.style.display = zero ? 'none' : '';
+        rec.pillCountEl.style.display = zero ? 'none' : '';
+        var more = rec.total > n ? rec.total - n : 0;
+        rec.footEl.textContent = more > 0 ? '+' + numStr(more) + ' ' + t.of + ' ' + numStr(rec.total) : '';
+        rec.countEl.setAttribute('aria-label', txt + (more > 0 ? ' ' + t.of + ' ' + numStr(rec.total) : ''));
+      });
+    }
+
     function recount(rec) {
       var n = rec.body.querySelectorAll('.rvpb-card').length;
       var ph = rec.body.querySelector('.rvpb-col-empty');
@@ -510,16 +536,7 @@
       } else if (ph && ph.parentNode) {
         ph.parentNode.removeChild(ph);
       }
-      var zero = (n === 0 && !(rec.total > 0));
-      var txt = zero ? '' : numStr(n);
-      rec.countEl.textContent = txt;
-      rec.pillCountEl.textContent = txt;
-      rec.countEl.style.display = zero ? 'none' : '';
-      rec.pillCountEl.style.display = zero ? 'none' : '';
-      // when the job has more applicants than the query returned, say so once
-      var more = rec.total > n ? rec.total - n : 0;
-      rec.footEl.textContent = more > 0 ? '+' + numStr(more) + ' ' + t.of + ' ' + numStr(rec.total) : '';
-      rec.countEl.setAttribute('aria-label', txt + (more > 0 ? ' ' + t.of + ' ' + numStr(rec.total) : ''));
+      paintCounts();
     }
 
     // ---- card
